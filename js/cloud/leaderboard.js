@@ -107,7 +107,8 @@
                 puzzles[puzzle]=stats;
             }
             const streak=window.timer._calculateStreakMetrics?.().current||0,user=window.CubeAuth.getCurrentUser(),local=AppStorage.getJSON('authUser')||{};
-            return{nickname:local.nickname||user.displayName||'Cuber',titleId:window.progression?.state?.equippedTitle||null,global:{coins:window.progression?.coins||0,streak,totalSolves:stamps.length,trainingTime},puzzles};
+            const nickname=[local.nickname,user.displayName].find(name=>name&&name!==user.email)||'Cuber';
+            return{nickname,titleId:window.progression?.state?.equippedTitle||null,global:{coins:window.progression?.coins||0,streak,totalSolves:stamps.length,trainingTime},puzzles};
         }
     }
     window.addEventListener('DOMContentLoaded',()=>{window.leaderboard=new LeaderboardClient();window.leaderboard.init();});

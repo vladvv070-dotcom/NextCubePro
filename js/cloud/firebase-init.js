@@ -69,8 +69,9 @@ function usageBump(kind, n = 1) {
 const readCost = (snap) => Math.max(1, snap.size);
 
 // Ники хранятся в нижнем регистре как id документа в коллекции
-// "usernames" -> { uid, email }. Это и обеспечивает уникальность,
-// и позволяет резолвить "ник или почта" в реальный email для входа.
+// "usernames" -> { uid }. Это обеспечивает уникальность ников. Почту сюда
+// писать нельзя: ник проверяется ещё до входа, поэтому коллекция видна снаружи
+// (правила доступа -- firestore.rules).
 const normalizeNickname = (nick) => nick.trim().toLowerCase();
 
 // Ник становится id документа Firestore, поэтому нельзя допускать "/",
@@ -98,20 +99,44 @@ function nicknameInUseError() {
   return err;
 }
 
+// Чужой ник правила прочитать не дают, поэтому отказ означает "занят".
+async function readNickname(read) {
+  try {
+    return await read();
+  } catch (e) {
+    if (e?.code === "permission-denied") throw nicknameInUseError();
+    throw e;
+  }
+}
+
 // Атомарное резервирование ника: проверка и запись в одной транзакции,
 // чтобы два человека не могли занять один ник одновременно.
-async function reserveNickname(nickname, uid, email) {
+async function reserveNickname(nickname, uid) {
   const ref = doc(db, "usernames", normalizeNickname(nickname));
   await runTransaction(db, async (tx) => {
-    const snap = await tx.get(ref);
+    const snap = await readNickname(() => tx.get(ref));
     if (snap.exists() && snap.data().uid !== uid) throw nicknameInUseError();
-    tx.set(ref, { uid, email });
+    tx.set(ref, { uid });
   });
 }
 
-async function findEmailByNickname(nickname) {
-  const snap = await getDoc(doc(db, "usernames", normalizeNickname(nickname)));
-  return snap.exists() ? snap.data().email : null;
+// До версии 2.14.1 рядом с ником лежала почта. Убираем её из своих записей
+// один раз на устройство (1 чтение и 1 запись).
+async function removeEmailFromNicknames(uid) {
+  const flag = `nicknameEmailRemoved:${uid}`;
+  try {
+    if (localStorage.getItem(flag)) return;
+    const snap = await getDocs(query(collection(db, "usernames"), where("uid", "==", uid)));
+    usageBump("reads", readCost(snap));
+    for (const item of snap.docs) {
+      if (!("email" in item.data())) continue;
+      await setDoc(item.ref, { uid });
+      usageBump("writes");
+    }
+    localStorage.setItem(flag, "1");
+  } catch (e) {
+    console.warn("removeEmailFromNicknames:", e?.code || e);
+  }
 }
 
 // --- Публичный интерфейс для обычных (не-module) скриптов ---
@@ -124,12 +149,12 @@ window.CubeAuth = {
     const nickname = validateNickname(nicknameRaw);
     // Дешёвая предпроверка (1 чтение), чтобы в обычном случае не создавать
     // аккаунт зря. Окончательное решение принимает транзакция ниже.
-    const taken = await getDoc(doc(db, "usernames", normalizeNickname(nickname)));
+    const taken = await readNickname(() => getDoc(doc(db, "usernames", normalizeNickname(nickname))));
     if (taken.exists()) throw nicknameInUseError();
 
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     try {
-      await reserveNickname(nickname, cred.user.uid, email);
+      await reserveNickname(nickname, cred.user.uid);
     } catch (e) {
       // Проиграли гонку за ник (или сеть отвалилась): не оставляем аккаунт
       // без профиля — удаляем только что созданного пользователя.
@@ -139,12 +164,6 @@ window.CubeAuth = {
     await updateProfile(cred.user, { displayName: nickname });
     await setDoc(doc(db, "users", cred.user.uid), { nickname, email }, { merge: true });
     return cred.user;
-  },
-
-  // "Ник или почта" -> реальный email для signIn. null, если ника нет.
-  resolveEmailForLogin: async (loginId) => {
-    if (loginId.includes("@")) return loginId;
-    return findEmailByNickname(loginId);
   },
 
   loginWithEmail: (email, password) =>
@@ -163,15 +182,14 @@ window.CubeAuth = {
 
   loginWithGoogle: () => signInWithPopup(auth, googleProvider),
 
-  // Для входа через Google своего "ника" нет — придумываем на основе
-  // имени/почты и сохраняем при первом входе, чтобы дальше можно было
-  // логиниться по нему тоже.
+  // Для входа через Google своего "ника" нет — придумываем на основе имени
+  // и сохраняем при первом входе. Почту не используем: ник виден всем.
   ensureUserProfile: async (user) => {
     const existing = await getDoc(doc(db, "users", user.uid));
     if (existing.exists() && existing.data().nickname) {
       return existing.data().nickname;
     }
-    let base = String(user.displayName || user.email.split("@")[0] || "")
+    let base = String(user.displayName || "")
       .replace(/\s+/g, "")
       .replace(/[\/\\\u0000-\u001f\u007f]/g, "")
       .toLowerCase()
@@ -182,7 +200,7 @@ window.CubeAuth = {
     // Каждая попытка — атомарная транзакция (а не getDoc-цикл + setDoc).
     for (;;) {
       try {
-        await reserveNickname(nickname, user.uid, user.email);
+        await reserveNickname(nickname, user.uid);
         break;
       } catch (e) {
         if (e.code === "nickname-in-use" && n < 500) {
@@ -216,8 +234,7 @@ window.CubeAuth = {
     if (!user) throw Object.assign(new Error("Пользователь не авторизован"), { code: "auth-required" });
 
     const userRef = doc(db, "users", user.uid);
-    const [userSnap, solvesSnap, tombstonesSnap, usernamesSnap] = await Promise.all([
-      getDoc(userRef),
+    const [solvesSnap, tombstonesSnap, usernamesSnap] = await Promise.all([
       getDocs(collection(db, "users", user.uid, "solves")),
       getDocs(collection(db, "users", user.uid, "tombstones")),
       getDocs(query(collection(db, "usernames"), where("uid", "==", user.uid)))
@@ -228,10 +245,6 @@ window.CubeAuth = {
       ...tombstonesSnap.docs.map(snap => snap.ref),
       ...usernamesSnap.docs.map(snap => snap.ref)
     ];
-    // Include the currently displayed nickname as a fallback for older data
-    // that may not be returned by the UID query.
-    const nickname = userSnap.exists() ? userSnap.data()?.nickname : user.displayName;
-    if (nickname) refs.push(doc(db, "usernames", normalizeNickname(nickname)));
     refs.push(userRef);
     const uniqueRefs = [...new Map(refs.map(ref => [ref.path, ref])).values()];
 
@@ -268,16 +281,22 @@ window.CubeAuth = {
     const newRef = doc(db, "usernames", newKey);
 
     await runTransaction(db, async (tx) => {
-      const newSnap = await tx.get(newRef);
+      const newSnap = await readNickname(() => tx.get(newRef));
       const userSnap = await tx.get(userRef);
       if (newSnap.exists() && newSnap.data().uid !== user.uid) throw nicknameInUseError();
 
       const oldNickname = userSnap.exists() ? userSnap.data().nickname : null;
       const oldKey = oldNickname ? normalizeNickname(oldNickname) : null;
       let oldSnap = null;
-      if (oldKey && oldKey !== newKey) oldSnap = await tx.get(doc(db, "usernames", oldKey));
+      if (oldKey && oldKey !== newKey) {
+        // Отказ: запись под старым ником не наша, освобождать нечего.
+        oldSnap = await tx.get(doc(db, "usernames", oldKey)).catch((e) => {
+          if (e?.code === "permission-denied") return null;
+          throw e;
+        });
+      }
 
-      tx.set(newRef, { uid: user.uid, email: user.email });
+      tx.set(newRef, { uid: user.uid });
       tx.set(userRef, { nickname: newNickname }, { merge: true });
       // Старый ник освобождаем только если он действительно наш.
       if (oldSnap?.exists() && oldSnap.data().uid === user.uid) tx.delete(oldSnap.ref);
@@ -470,6 +489,7 @@ onAuthStateChanged(auth, async (user) => {
   // AppSync and the timer may still be loading. The sync layer listens for
   // this event and starts as soon as all three pieces are ready.
   window.dispatchEvent(new CustomEvent("firebase-auth-state", { detail: { user } }));
+  removeEmailFromNicknames(user.uid);
 });
 
 window.dispatchEvent(new Event("firebase-ready"));

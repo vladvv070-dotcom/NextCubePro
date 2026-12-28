@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Правила доступа к базе Next Cube Pro. Этот файл сам никуда не отправляется:
+// Firebase Console -> Firestore Database -> Rules -> вставить целиком -> Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Профиль, сборки и удалённые сборки видит и меняет только их хозяин.
+    match /users/{uid}/{document=**} {
+      allow read, write: if isMe(uid);
+    }
+
+    // Список занятых ников. Свободный ник читается как "нет такого",
+    // занятый чужой прочитать нельзя, и сайт понимает отказ как "ник занят".
+    // Почту здесь хранить запрещено.
+    match /usernames/{nickname} {
+      allow get: if resource == null || isMe(resource.data.uid);
+      allow list: if isMe(resource.data.uid);
+      allow create: if isMe(request.resource.data.uid)
+                    && request.resource.data.keys().hasOnly(['uid']);
+      allow update: if isMe(resource.data.uid)
+                    && isMe(request.resource.data.uid)
+                    && request.resource.data.keys().hasOnly(['uid']);
+      allow delete: if resource == null || isMe(resource.data.uid);
+    }
+  }
+}

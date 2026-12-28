@@ -45,7 +45,7 @@ extendClass(CubeTimer, class {
                 const sameUser = existing.uid === firebaseUser.uid;
                 AppStorage.setJSON('authUser', {
                     uid: firebaseUser.uid,
-                    nickname: firebaseUser.displayName || (sameUser ? existing.nickname : '') || firebaseUser.email,
+                    nickname: firebaseUser.displayName || (sameUser ? existing.nickname : '') || '',
                     email: firebaseUser.email || (sameUser ? existing.email : '')
                 });
                 updateSyncStatus('syncing');
@@ -369,28 +369,25 @@ extendClass(CubeTimer, class {
                 const showErr = (msg) => { errEl.textContent = msg; errEl.classList.add('visible'); };
                 errEl.classList.remove('visible');
 
-                const loginId = DOM('authLoginId').value.trim();
+                const email = DOM('authLoginId').value.trim();
                 const password = DOM('authLoginPassword').value;
 
-                if (!loginId || !password) {
+                if (!email || !password) {
                     showErr(t.authErrRequired);
                     return;
                 }
+                if (!email.includes('@')) {
+                    showErr(t.authErrLoginByEmail);
+                    return;
+                }
 
-                // Validation passed on our end -- resolve nickname/email and sign in.
                 authLoginBtn.disabled = true;
                 (async () => {
-                    let email;
                     try {
-                        email = await window.CubeAuth.resolveEmailForLogin(loginId);
-                        if (!email) {
-                            showErr(window.authFirebaseErrorMessage('auth/user-not-found', lang));
-                            return;
-                        }
                         const cred = await window.CubeAuth.loginWithEmail(email, password);
                         AppStorage.setJSON('authUser', {
                             uid: cred.user.uid,
-                            nickname: cred.user.displayName || loginId,
+                            nickname: cred.user.displayName || '',
                             email: cred.user.email
                         });
                         updateAuthBtnUI();
@@ -399,7 +396,7 @@ extendClass(CubeTimer, class {
                         DOM('authWarningOverlay').classList.remove('visible');
                     } catch (error) {
                         if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found') {
-                            const methods = await window.CubeAuth.getSignInMethods(email || loginId);
+                            const methods = await window.CubeAuth.getSignInMethods(email);
                             if (methods.includes('google.com') && !methods.includes('password')) {
                                 showErr(t.authErrUseGoogle);
                                 return;
