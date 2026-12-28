@@ -14,6 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@300;400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <link rel="stylesheet" href="/icons.css">
     <style>
         * {
             margin: 0;
@@ -143,16 +144,18 @@
         .brand span {
             color: var(--accent-primary);
         }
+
+        .btn-primary .ui-icon { color: inherit; }
     </style>
 </head>
 <body>
     <div class="card">
-        <div class="cube-icon">🧊</div>
+        <div class="cube-icon"><span class="ui-icon icon-cube" aria-hidden="true"></span></div>
         <div class="error-code">404</div>
         <div class="title">Скрамбл в никуда</div>
         <div class="subtitle">Такой страницы не существует — возможно, ссылка устарела или в адресе опечатка.</div>
         <a class="btn-primary" href="https://nextcubepro.com/">
-            ⏱ Открыть таймер
+            <span class="ui-icon icon-timer" aria-hidden="true"></span> Открыть таймер
         </a>
         <div class="brand">Next<span>Cube</span>Pro</div>
     </div>

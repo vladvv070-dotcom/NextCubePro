@@ -19,10 +19,12 @@
      changed since the stored cursor are returned.
    - The FULL history is read once per account+device (no cursor yet), or
      when the local solve count dropped for a reason nobody explains.
-   - A solve = 1 write (create) / 1 write (DNF, +2, edit) / 2 writes
-     (delete = delete + tombstone). Nothing else is written per solve.
-   - Metadata / progression / phrases are written only when their
-     content really changed (content hash), and debounced.
+   - A solve = 1 write, sent up to 40 s later, so a +2 / DNF / edit made right
+     after the solve is part of the same write, and a solve deleted right away
+     costs nothing. Deleting an already uploaded solve = 2 writes.
+   - Session metadata and progression share one document and go out together
+     as ONE write, only when their content really changed (content hash).
+   - Switching to another session is not worth a write and is not uploaded.
    - Resetting a session = 1 metadata write (`resetAt` marker), NOT one
      delete per solve. Solves older than `resetAt` are ignored everywhere.
    - Stats (Ao5/Ao12/Ao100, best, charts) are computed from the in-memory
@@ -32,9 +34,17 @@
 // Minimum gap between two *automatic* syncs (focus / visibility / online).
 // Login, page load and the "Sync now" button always sync immediately.
 const SYNC_MIN_INTERVAL_MS = 10 * 60 * 1000;
-// Session metadata / progression are debounced; flushed when the tab hides.
-const META_PUSH_DEBOUNCE_MS = 20000;
-const PROGRESSION_PUSH_DEBOUNCE_MS = 15000;
+// An idle tab that simply stays visible re-checks the cloud this rarely.
+const SYNC_IDLE_INTERVAL_MS = 30 * 60 * 1000;
+// Everything below is debounced, and flushed at once when the tab hides,
+// closes or the user logs out.
+// Solves wait a little so that "solve + quick +2 / DNF / edit" is ONE write
+// and "solve + quick delete" is NO write at all.
+const SOLVE_PUSH_DEBOUNCE_MS = 40000;
+const SOLVE_PUSH_MAX_WAIT_MS = 3 * 60 * 1000;
+// Session metadata and progression live in the same document and are sent
+// together as one write.
+const USER_DOC_PUSH_DEBOUNCE_MS = 45000;
 // Local safety snapshot is refreshed at most this often.
 const SAFETY_BACKUP_MIN_INTERVAL_MS = 10 * 60 * 1000;
 // Local solve tombstones older than this are forgotten (cloud keeps them).
@@ -151,23 +161,20 @@ const SyncTombstones = {
     }
 };
 
-// ---- Pending push queue: solves whose write to Firestore failed --------
-// Every local mutation is queued BEFORE its network request begins and
-// removed only after Firestore confirms the write. This also survives
-// closing the tab while a request is still in flight.
+// ---- Outbox: solves and deletions that still have to reach Firestore ----
+// Every local change goes into this persistent queue first and leaves it only
+// after Firestore confirmed the write, so closing the tab at any moment loses
+// nothing. Entry: { sessionId, id, isNew?, sent? }
+//   isNew: this solve has never been in the cloud
+//   sent:  a request with it was started, so the cloud may already have it
 const PendingSync = {
     getPendingSolves() {
-        return AppStorage.getJSON('pendingSolveIds', []); // [{ sessionId, id }]
+        return AppStorage.getJSON('pendingSolveIds', []);
     },
     getPendingSolveIdSet() {
         return new Set(PendingSync.getPendingSolves().map(e => e.id));
     },
-    addPendingSolve(sessionId, id) {
-        if (!id) return;
-        PendingSync.addPendingSolves([{ sessionId, id }]);
-    },
-    // Bulk variant: one read + one write of the queue for any number of ids
-    // (adding thousands one by one was quadratic).
+    // Bulk: one read + one write of the queue for any number of entries.
     addPendingSolves(entries) {
         const list = PendingSync.getPendingSolves();
         const known = new Set(list.map(e => e.id));
@@ -175,13 +182,16 @@ const PendingSync = {
         for (const e of (entries || [])) {
             if (!e?.id || known.has(e.id)) continue;
             known.add(e.id);
-            list.push({ sessionId: e.sessionId, id: e.id });
+            list.push({ sessionId: e.sessionId, id: e.id, ...(e.isNew ? { isNew: true } : {}) });
             changed = true;
         }
         if (changed) AppStorage.setJSON('pendingSolveIds', list);
     },
-    removePendingSolve(id) {
-        PendingSync.removePendingSolves([id]);
+    markSent(ids) {
+        const set = new Set(ids);
+        const list = PendingSync.getPendingSolves();
+        for (const e of list) if (set.has(e.id)) e.sent = true;
+        AppStorage.setJSON('pendingSolveIds', list);
     },
     removePendingSolves(ids) {
         const drop = new Set(ids || []);
@@ -197,8 +207,13 @@ const PendingSync = {
     getPendingDeletes() {
         return AppStorage.getJSON('pendingDeleteIds', []); // [id, ...]
     },
-    addPendingDelete(id) {
+    // A solve that never left this device is simply forgotten: 0 writes
+    // instead of create + delete + tombstone.
+    queueDelete(id) {
         if (!id) return;
+        const entry = PendingSync.getPendingSolves().find(e => e.id === id);
+        PendingSync.removePendingSolves([id]);
+        if (entry?.isNew && !entry.sent) return;
         const list = PendingSync.getPendingDeletes();
         if (!list.includes(id)) {
             list.push(id);
@@ -219,15 +234,59 @@ const PendingSync = {
     }
 };
 
-// Finds which local session currently holds a given solve id. Used only
-// to know where to re-read a solve's current state from when retrying a
-// failed update push (pure local lookup, no network, no Firestore cost).
-function findSessionIdForSolve(solveId) {
-    const sessions = window.timer?.sessions || {};
-    for (const [sid, session] of Object.entries(sessions)) {
-        if ((session.solves || []).some(s => s.id === solveId)) return sid;
+// ---- Per-account copies of the local data (IndexedDB) -------------------
+// Two accounts on one computer used to share one local history: the solves of
+// the first were uploaded into the second. Now, on an account switch, the data
+// of the previous account is put aside here and the data of the new one is
+// taken back -- together with its cursor, so returning to an account costs a
+// small delta query instead of re-reading its whole history.
+const AccountStash = {
+    _run(mode, action) {
+        return new Promise((resolve, reject) => {
+            const open = indexedDB.open('nextcubepro-accounts', 1);
+            open.onupgradeneeded = () => open.result.createObjectStore('accounts');
+            open.onerror = () => reject(open.error);
+            open.onblocked = () => reject(new Error('IndexedDB is blocked'));
+            open.onsuccess = () => {
+                const db = open.result;
+                const tx = db.transaction('accounts', mode);
+                const request = action(tx.objectStore('accounts'));
+                tx.oncomplete = () => { db.close(); resolve(request.result); };
+                tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+            };
+        });
+    },
+    async put(uid, data) {
+        try { await this._run('readwrite', store => store.put(data, uid)); return true; }
+        catch (e) { console.error('Could not set the account data aside:', e); return false; }
+    },
+    async get(uid) {
+        try { return (await this._run('readonly', store => store.get(uid))) || null; }
+        catch (e) { console.error('Could not read the saved account data:', e); return null; }
+    },
+    async remove(uid) {
+        try { await this._run('readwrite', store => store.delete(uid)); } catch (_) { /* nothing saved */ }
     }
-    return null;
+};
+const ACCOUNT_STORAGE_KEYS = [
+    'deletedSolveIds', 'deletedSessionIds', 'pendingSolveIds', 'pendingDeleteIds',
+    'lastSyncedAt', 'cloudSyncCursorV3', 'cloudSyncInitializedV3'
+];
+
+// True when the local data really belongs to the signed-in account. Until
+// runSync() has dealt with an account switch, nothing may be uploaded.
+function localDataBelongsToCurrentUser() {
+    const uid = window.CubeAuth?.getCurrentUser?.()?.uid;
+    return !!uid && AppStorage.getRaw('lastSyncedUid') === uid && !AppStorage.getRaw(`accountDeletionPending:${uid}`);
+}
+
+// id -> { sessionId, solve } for everything currently in memory.
+function indexLocalSolves() {
+    const index = new Map();
+    for (const [sessionId, session] of Object.entries(window.timer?.sessions || {})) {
+        for (const solve of (session.solves || [])) index.set(solve.id, { sessionId, solve });
+    }
+    return index;
 }
 
 // ---- Merge logic (pure, no network -- safe to test standalone) -------
@@ -263,8 +322,9 @@ const SyncMerge = {
     },
 
     // Merge two session metadata dictionaries (keyed by session id).
-    // Solves are NOT part of this -- they're merged separately via
-    // mergeSolves, keyed by their own sessionId field.
+    // Solves are NOT part of this -- they're merged separately.
+    // The side edited last (metaUpdatedAt, see CubeTimer.saveSessions) wins;
+    // on a tie the cloud wins, which costs no write.
     mergeSessionsMeta(localSessions, remoteSessions, deletedSessionIds) {
         const merged = {};
         const allIds = new Set([
@@ -279,9 +339,15 @@ const SyncMerge = {
             const remote = (remoteSessions || {})[id];
 
             if (local && remote) {
-                // local metadata (name, discipline edits) wins on conflict;
-                // solves get overwritten below once mergeSolves runs.
-                merged[id] = { ...remote, ...local, solves: local.solves || remote.solves || [] };
+                const localStamp = Number(local.metaUpdatedAt) || 0;
+                const remoteStamp = Number(remote.metaUpdatedAt) || 0;
+                merged[id] = localStamp > remoteStamp ? { ...remote, ...local } : { ...local, ...remote };
+                merged[id].solves = local.solves || remote.solves || [];
+                // Neither side carries a stamp yet (data from an older
+                // version): keep the subsessions of both.
+                if (!localStamp && !remoteStamp) {
+                    merged[id].subsessions = SyncMerge.unionSubsessions(remote.subsessions, local.subsessions);
+                }
                 // A reset made on ANY device must win, so take the later one.
                 const resetAt = Math.max(Number(local.resetAt) || 0, Number(remote.resetAt) || 0);
                 if (resetAt) merged[id].resetAt = resetAt;
@@ -291,6 +357,17 @@ const SyncMerge = {
             if (merged[id]) merged[id].id = id;
         }
         return merged;
+    },
+    unionSubsessions(first, second) {
+        const byId = new Map();
+        for (const ss of [...(first || []), ...(second || [])]) {
+            if (!ss?.id) continue;
+            const known = byId.get(ss.id);
+            byId.set(ss.id, known
+                ? { ...known, solveIds: [...new Set([...(known.solveIds || []), ...(ss.solveIds || [])])] }
+                : ss);
+        }
+        return [...byId.values()];
     },
 
     // "Reset session" keeps the session but clears its solves. Instead of
@@ -373,33 +450,20 @@ const CloudSync = {
         }
     },
 
-    // Point writes -- exactly one Firestore operation each.
-    async pushNewSolve(sessionId, solve) {
-        // Persist the outbox entry synchronously before starting any async
-        // work. A browser may terminate an in-flight fetch without ever
-        // running catch/finally, especially on mobile.
-        PendingSync.addPendingSolve(sessionId, solve.id);
-        if (!window.CubeAuth || !window.CubeAuth.getCurrentUser()) {
-            return false;
-        }
-        try {
-            await window.CubeSync.saveSolve(sessionId, solve);
-            PendingSync.removePendingSolve(solve.id);
-            return true;
-        } catch (e) {
-            console.error('CloudSync.pushNewSolve failed:', e);
-            window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: e?.code || 'solve-write-failed' } }));
-            return false;
-        }
-    },
-
-    // Many solves at once (backfill / retry of a long queue): batched writes,
-    // same billed cost as one-by-one but far fewer round trips. Entries are
-    // queued first, removed only after the batch committed.
-    async pushSolvesBulk(entries) {
+    // Sends whole solves (create and edit are the same write). A solve leaves
+    // the queue only if it did not change again while it was being sent.
+    async pushSolves(entries) {
         if (!entries.length) return true;
-        PendingSync.addPendingSolves(entries.map(e => ({ sessionId: e.sessionId, id: e.solve.id })));
-        if (!window.CubeAuth || !window.CubeAuth.getCurrentUser() || !window.CubeSync?.saveSolvesBatch) return false;
+        if (!localDataBelongsToCurrentUser() || !window.CubeSync?.saveSolvesBatch) return false;
+        PendingSync.markSent(entries.map(e => e.solve.id));
+        const confirm = (sentTexts) => {
+            const now = sentTexts.size > 1 ? indexLocalSolves() : null;
+            const find = id => now ? now.get(id)?.solve : indexLocalSolves().get(id)?.solve;
+            PendingSync.removePendingSolves([...sentTexts].filter(([id, text]) => {
+                const current = find(id);
+                return !current || stableStringify(current) === text;
+            }).map(([id]) => id));
+        };
         const bySession = new Map();
         for (const { sessionId, solve } of entries) {
             if (!bySession.has(sessionId)) bySession.set(sessionId, []);
@@ -407,68 +471,47 @@ const CloudSync = {
         }
         let allOk = true;
         for (const [sessionId, solves] of bySession) {
+            const texts = new Map(solves.map(s => [s.id, stableStringify(s)]));
             try {
-                await window.CubeSync.saveSolvesBatch(sessionId, solves);
-                PendingSync.removePendingSolves(solves.map(s => s.id));
+                if (solves.length === 1) await window.CubeSync.saveSolve(sessionId, solves[0]);
+                else await window.CubeSync.saveSolvesBatch(sessionId, solves);
+                confirm(texts);
             } catch (e) {
-                console.error('CloudSync.pushSolvesBulk failed:', e);
+                console.error('CloudSync.pushSolves failed:', e);
                 // A batch is all-or-nothing, so ONE document the server rejects
                 // would block every other solve in it forever. For "this
                 // document is the problem" errors retry one by one, so only the
                 // bad solve stays queued. (Offline / quota errors are not
                 // retried per document: they would all fail the same way.)
                 const perDocument = ['invalid-argument', 'permission-denied', 'failed-precondition'].includes(e?.code);
-                if (perDocument && solves.length > 1 && solves.length <= 1000 && window.CubeSync?.saveSolve) {
+                let groupOk = false;
+                if (perDocument && solves.length > 1 && solves.length <= 1000) {
+                    groupOk = true;
                     for (const solve of solves) {
                         try {
+                            const text = stableStringify(solve);
                             await window.CubeSync.saveSolve(sessionId, solve);
-                            PendingSync.removePendingSolve(solve.id);
+                            confirm(new Map([[solve.id, text]]));
                         } catch (inner) {
-                            allOk = false;
+                            groupOk = false;
                             console.error('Solve rejected by the server, kept in the queue:', solve.id, inner);
                         }
                     }
-                } else {
-                    allOk = false;
                 }
-                if (!allOk) window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: e?.code || 'solve-write-failed' } }));
+                if (!groupOk) {
+                    allOk = false;
+                    window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: e?.code || 'solve-write-failed' } }));
+                }
             }
         }
         return allOk;
     },
 
-    async pushSolveUpdate(solveId, patch) {
-        const sessionId = findSessionIdForSolve(solveId);
-        if (sessionId) PendingSync.addPendingSolve(sessionId, solveId);
-        if (!window.CubeAuth || !window.CubeAuth.getCurrentUser()) {
-            return false;
-        }
-        try {
-            await window.CubeSync.updateSolve(solveId, patch);
-            PendingSync.removePendingSolve(solveId);
-            return true;
-        } catch (e) {
-            // The document does not exist yet (its creation is still queued):
-            // send the whole solve instead of a patch.
-            if (e?.code === 'not-found' && sessionId) {
-                const solve = (window.timer?.sessions?.[sessionId]?.solves || []).find(s => s.id === solveId);
-                if (solve) return CloudSync.pushNewSolve(sessionId, solve);
-            }
-            console.error('CloudSync.pushSolveUpdate failed:', e);
-            window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: e?.code || 'solve-update-failed' } }));
-            return false;
-        }
-    },
     async pushSolveDelete(solveId) {
-        PendingSync.addPendingDelete(solveId);
-        PendingSync.removePendingSolve(solveId);
-        if (!window.CubeAuth || !window.CubeAuth.getCurrentUser()) {
-            return false;
-        }
+        if (!localDataBelongsToCurrentUser()) return false;
         try {
             await window.CubeSync.deleteSolveRemote(solveId);
             PendingSync.removePendingDelete(solveId);
-            PendingSync.removePendingSolve(solveId); // no longer relevant if it was also queued as a pending create/update
             return true;
         } catch (e) {
             console.error('CloudSync.pushSolveDelete failed:', e);
@@ -478,35 +521,62 @@ const CloudSync = {
     }
 };
 
-// Retries anything queued in PendingSync. One failing item no longer aborts
-// the whole sync (a single permanently-rejected write used to block every
-// later sync forever): everything else still goes through, and the number of
-// failures is returned so the caller can report an error at the end.
-async function flushPendingSync() {
-    const timer = window.timer;
-    if (!timer) return 0;
+// Sends the outbox. Runs strictly one at a time. One failing item does not
+// stop the others; the number of failures is returned.
+let _flushChain = Promise.resolve();
+function flushPendingSync() {
+    const run = _flushChain.then(sendOutbox);
+    _flushChain = run.catch(() => {});
+    return run;
+}
+async function sendOutbox() {
+    if (!window.timer || !localDataBelongsToCurrentUser() || !PendingSync.hasPending()) return 0;
     let failures = 0;
-
+    const local = indexLocalSolves();
     const toPush = [];
-    for (const { sessionId, id } of PendingSync.getPendingSolves()) {
-        const solve = (timer.sessions[sessionId]?.solves || []).find(s => s.id === id);
-        if (!solve) {
-            // No longer exists locally (e.g. deleted meanwhile) -- nothing to retry.
-            PendingSync.removePendingSolve(id);
-            continue;
+    const gone = [];
+    let stored = null;
+    for (const { id } of PendingSync.getPendingSolves()) {
+        let entry = local.get(id);
+        if (!entry) {
+            // Not in this tab's memory: another tab may have just saved it.
+            if (!stored) {
+                stored = new Map();
+                for (const [sessionId, session] of Object.entries(AppStorage.getJSON('cubeTimerSessions', {}) || {})) {
+                    for (const solve of (session?.solves || [])) stored.set(solve.id, { sessionId, solve });
+                }
+            }
+            entry = stored.get(id);
         }
-        toPush.push({ sessionId, solve });
+        if (entry) toPush.push(entry); else gone.push(id);
     }
-    if (toPush.length > 1) {
-        if (!(await CloudSync.pushSolvesBulk(toPush))) failures++;
-    } else if (toPush.length === 1) {
-        if (!(await CloudSync.pushNewSolve(toPush[0].sessionId, toPush[0].solve))) failures++;
-    }
-
+    if (gone.length) PendingSync.removePendingSolves(gone);
+    if (toPush.length && !(await CloudSync.pushSolves(toPush))) failures++;
     for (const id of PendingSync.getPendingDeletes()) {
         if (!(await CloudSync.pushSolveDelete(id))) failures++;
     }
     return failures;
+}
+
+// Sends the outbox a little later (see SOLVE_PUSH_DEBOUNCE_MS).
+let _solvePushTimer = null;
+let _solvePushFirstQueuedAt = 0;
+function scheduleSolvePush() {
+    if (!window.CubeAuth?.getCurrentUser?.()) return;
+    const now = Date.now();
+    if (!_solvePushFirstQueuedAt) _solvePushFirstQueuedAt = now;
+    clearTimeout(_solvePushTimer);
+    const delay = Math.max(0, Math.min(SOLVE_PUSH_DEBOUNCE_MS, _solvePushFirstQueuedAt + SOLVE_PUSH_MAX_WAIT_MS - now));
+    _solvePushTimer = setTimeout(sendSolvesNow, delay);
+}
+async function sendSolvesNow() {
+    clearTimeout(_solvePushTimer);
+    _solvePushTimer = null;
+    _solvePushFirstQueuedAt = 0;
+    if (!PendingSync.hasPending()) return true;
+    const ok = (await flushPendingSync()) === 0;
+    if (!ok && localDataBelongsToCurrentUser()) AppSync._scheduleRetry();
+    return ok;
 }
 
 // ---- Safety snapshot (local only) --------------------------------------
@@ -600,9 +670,10 @@ const AppSync = {
     _retryAttempt: 0,
     _lastMetaHash: null,
     _remoteMetaHash: null,
-    _metaInFlight: null,
     _lastProgressionHash: null,
-    _progressionTimer: null,
+    _userDocTimer: null,
+    _userDocChain: Promise.resolve(),
+    _syncingUid: null,
 
     requestSync() {
         if (this._requestedSync) {
@@ -632,12 +703,13 @@ const AppSync = {
                 this._requestedSync = null;
                 if (this._syncRequestedWhileRunning) {
                     this._syncRequestedWhileRunning = false;
-                    // A solve created during the run is queued in PendingSync
-                    // before its request starts, so "pending is empty" really
-                    // means nothing is left to do. (Previously EVERY overlapping
-                    // request -- login button + auth event + timer-ready --
-                    // caused a second complete sync.)
-                    if (PendingSync.hasPending()) queueMicrotask(() => this.requestSync());
+                    // Overlapping requests (login button + auth event +
+                    // timer-ready) must not cause a second complete sync.
+                    // Only another account needs one; unsent solves just go
+                    // out on their own.
+                    const uid = window.CubeAuth?.getCurrentUser?.()?.uid;
+                    if (uid && uid !== this._syncingUid) queueMicrotask(() => this.requestSync());
+                    else if (PendingSync.hasPending()) scheduleSolvePush();
                 }
             });
         return this._requestedSync;
@@ -664,31 +736,13 @@ const AppSync = {
         // step has already completed but before Auth deletion finishes.
         if (AppStorage.getRaw(`accountDeletionPending:${user.uid}`)) return false;
 
-        // ---- Account switch: local caches belong to a different identity ----
-        // Local tombstones and the local sessions cache live in this browser's
-        // localStorage, which is NOT scoped to a Firebase account. If the
-        // signed-in uid differs from the one this device last synced, a stale
-        // "session X was deleted" tombstone from the previous account must not
-        // be unioned into the new account's cloud list (that is what once made
-        // sessions vanish on every device).
+        this._syncingUid = user.uid;
+
+        // ---- Account switch: the local data belongs to a different account ----
         const lastSyncedUid = AppStorage.getRaw('lastSyncedUid');
         if (lastSyncedUid && lastSyncedUid !== user.uid) {
-            AppStorage.setJSON('deletedSolveIds', []);
-            AppStorage.setJSON('deletedSessionIds', []);
-            PendingSync.clearAll();
-            AppStorage.setRaw('lastSyncedAt', '');
-            AppStorage.setRaw('cloudSyncCursorV3', '');
-            AppStorage.setRaw('cloudSyncInitializedV3', '');
-            this._lastMetaHash = null;
-            this._remoteMetaHash = null;
-            this._lastProgressionHash = null;
-            if (window.commentary?.setCustomPhrases) {
-                window.commentary.setCustomPhrases({}, 0);
-            } else {
-                AppStorage.setJSON('customPhrases', {});
-                AppStorage.setRaw('customPhrasesUpdatedAt', '0');
-            }
-            window.progression?.clearLocalState?.();
+            await this._switchAccount(timer, lastSyncedUid, user.uid);
+            if (window.CubeAuth?.getCurrentUser?.()?.uid !== user.uid) return false;
         }
         AppStorage.setRaw('lastSyncedUid', user.uid);
 
@@ -703,7 +757,7 @@ const AppSync = {
         }
 
         // Recover solves that went missing locally (union, never undoes deletes).
-        const restoredCount = restoreFromSafetyBackup(timer, user);
+        restoreFromSafetyBackup(timer, user);
         SyncTombstones.pruneOldSolveTombstones();
 
         const cloudCursor = Number(AppStorage.getRaw('cloudSyncCursorV3')) || 0;
@@ -723,10 +777,18 @@ const AppSync = {
             AppStorage.setRaw('cloudSyncCursorV3', '');
         }
 
+        // Solves with an unsent change keep the local version in the merge. Look
+        // BEFORE reading too: an upload may finish while the read is under way,
+        // and the answer would still hold the older version.
+        const pendingIds = PendingSync.getPendingSolveIdSet();
+
         const [remoteMeta, remoteHistory] = await Promise.all([
             this.ensureMetaListener().then(() => CloudSync.pullMeta()),
             isFullSync ? CloudSync.pullAllSolvesOnce() : CloudSync.pullSolvesDelta(isFullSync ? 0 : cloudCursor)
         ]);
+
+        // Logged out or switched accounts while the answer was on its way.
+        if (window.CubeAuth?.getCurrentUser?.()?.uid !== user.uid) return false;
 
         // Custom commentary phrases are small account metadata. Use a
         // last-write-wins timestamp so additions and deletions made on one
@@ -758,7 +820,7 @@ const AppSync = {
 
         const deletedSessionIds = SyncTombstones.getDeletedSessionIds();
         const deletedSolveIds = SyncTombstones.getDeletedSolveIds();
-        const pendingIds = PendingSync.getPendingSolveIdSet();
+        for (const id of PendingSync.getPendingSolveIdSet()) pendingIds.add(id);
 
         // Merge session metadata (names/disciplines/resetAt), solves merged below.
         const mergedSessions = remoteMeta
@@ -836,6 +898,7 @@ const AppSync = {
         if (!timer.sessions[timer.currentSessionId]) {
             timer.currentSessionId = Object.keys(timer.sessions)[0] || 'no-session';
         }
+        timer.rememberSessionMeta?.(); // what came from the cloud is not a local edit
         timer.saveSessions();
         timer.renderSessionsList?.();
         timer.updateSessionDetails?.();
@@ -864,7 +927,9 @@ const AppSync = {
 
         // Remember what the cloud has, so identical content is not rewritten.
         this._seedRemoteMetaHash(remoteMeta, deletedSessionIds);
-        if (!(await this.pushSessionsMetaNow())) fail('Session metadata write failed', 'metadata-write-failed');
+        this._lastProgressionHash = remoteMeta?.progressionState ? stableStringify(remoteMeta.progressionState) : null;
+        window.progression?.ensureDaily?.();
+        if (!(await this.pushUserDocNow())) fail('Account data write failed', 'metadata-write-failed');
 
         // Solves queued earlier (offline, failed) + solves that never reached
         // the cloud. Full sync only for the second kind; both use batched writes.
@@ -874,33 +939,83 @@ const AppSync = {
         if ((await flushPendingSync()) > 0) fail('Pending solve writes failed', 'solve-write-failed');
 
         if (shouldPushCustomPhrases && !(await this.pushCustomPhrasesNow())) fail('Custom phrases write failed', 'phrases-write-failed');
-        window.progression?.ensureDaily?.();
-        if (window.progression) {
-            const remoteProgressionHash = remoteMeta?.progressionState ? stableStringify(remoteMeta.progressionState) : null;
-            if (!(await this.pushProgressionNow(remoteProgressionHash))) fail('Progression write failed', 'progression-write-failed');
-        }
-
         writeSafetyBackup(timer, user);
-        void restoredCount;
         this.startCustomPhrasesLiveSync();
 
         if (deferredError) throw deferredError;
         return true;
     },
 
-    // ---- Point-write helpers, called directly from Timer on each action ----
+    // Puts the data of the previous account aside and takes back what this
+    // browser remembers about the new one (or starts empty, and the full
+    // history is then read once).
+    async _switchAccount(timer, fromUid, toUid) {
+        const storage = {};
+        for (const key of [...ACCOUNT_STORAGE_KEYS, 'customPhrases', 'customPhrasesUpdatedAt']) storage[key] = AppStorage.getRaw(key);
+        const stashed = await AccountStash.put(fromUid, {
+            savedAt: Date.now(),
+            sessions: JSON.parse(JSON.stringify(timer.sessions)),
+            currentSessionId: timer.currentSessionId,
+            storage,
+            progressionState: window.progression?.exportState?.() || null
+        });
+        if (!stashed && PendingSync.hasPending()) {
+            // Clearing now would destroy solves that exist nowhere else.
+            throw Object.assign(new Error('Unsent solves of the previous account could not be set aside'), { code: 'account-switch-blocked' });
+        }
+
+        const saved = await AccountStash.get(toUid);
+        for (const key of ACCOUNT_STORAGE_KEYS) {
+            const value = saved?.storage?.[key];
+            if (value === null || value === undefined) { try { localStorage.removeItem(key); } catch (_) { /* ignore */ } }
+            else AppStorage.setRaw(key, value);
+        }
+        timer.replaceSessions(saved?.sessions || null, saved?.currentSessionId);
+
+        this._lastMetaHash = null;
+        this._remoteMetaHash = null;
+        this._lastProgressionHash = null;
+        let phrases = {};
+        try { phrases = JSON.parse(saved?.storage?.customPhrases || '{}') || {}; } catch (_) { /* start empty */ }
+        const phrasesAt = Number(saved?.storage?.customPhrasesUpdatedAt) || 0;
+        if (window.commentary?.setCustomPhrases) {
+            window.commentary.setCustomPhrases(phrases, phrasesAt);
+        } else {
+            AppStorage.setJSON('customPhrases', phrases);
+            AppStorage.setRaw('customPhrasesUpdatedAt', String(phrasesAt));
+        }
+        window.progression?.clearLocalState?.();
+        if (saved?.progressionState) window.progression?.mergeCloudState?.(saved.progressionState);
+    },
+
+    // ---- Called directly from the timer on each action ----
     pushNewSolve(sessionId, solve) {
-        CloudSync.pushNewSolve(sessionId, solve);
+        PendingSync.addPendingSolves([{ sessionId, id: solve?.id, isNew: true }]);
+        scheduleSolvePush();
         window.dispatchEvent(new CustomEvent('timerdatachange', { detail: { type: 'solve', solveId: solve?.id } }));
     },
-    pushSolveUpdate(solveId, patch) {
-        CloudSync.pushSolveUpdate(solveId, patch);
+    pushSolveUpdate(solveId) {
+        const entry = indexLocalSolves().get(solveId);
+        if (entry) PendingSync.addPendingSolves([{ sessionId: entry.sessionId, id: solveId }]);
+        scheduleSolvePush();
         window.dispatchEvent(new CustomEvent('timerdatachange', { detail: { type: 'update', solveId } }));
     },
     pushSolveDelete(solveId) {
-        CloudSync.pushSolveDelete(solveId);
+        PendingSync.queueDelete(solveId);
+        if (PendingSync.hasPending()) scheduleSolvePush();
         window.dispatchEvent(new CustomEvent('timerdatachange', { detail: { type: 'delete', solveId } }));
     },
+
+    // Sends everything that is still waiting. Used before logging out; never
+    // takes longer than `timeoutMs` (whatever is left stays in the queue).
+    async flushEverything(timeoutMs = 5000) {
+        if (!localDataBelongsToCurrentUser()) return;
+        await Promise.race([
+            Promise.allSettled([sendSolvesNow(), this.pushUserDocNow()]),
+            new Promise(resolve => setTimeout(resolve, timeoutMs))
+        ]);
+    },
+    forgetAccount(uid) { return AccountStash.remove(uid); },
 
     // "Reset session": clears the solves but keeps the session. Costs ONE
     // metadata write (the `resetAt` marker travels with the session metadata
@@ -918,65 +1033,29 @@ const AppSync = {
     },
 
     async pushCustomPhrasesNow() {
-        if (!window.CubeAuth || !window.CubeAuth.getCurrentUser()) return false;
+        if (!localDataBelongsToCurrentUser()) return false;
         const customPhrases = AppStorage.getJSON('customPhrases', {});
         const customPhrasesUpdatedAt = Number(AppStorage.getRaw('customPhrasesUpdatedAt', '0')) || Date.now();
         return CloudSync.pushCustomPhrases(customPhrases, customPhrasesUpdatedAt);
     },
 
-    // Progression is written only when its content differs from what was last
-    // written / what the cloud already holds.
-    async pushProgressionNow(knownRemoteHash = null) {
-        if (!window.CubeAuth || !window.CubeAuth.getCurrentUser() || !window.progression) return false;
-        clearTimeout(this._progressionTimer);
-        this._progressionTimer = null;
-        const state = window.progression.exportState();
-        const hash = stableStringify(state);
-        if (hash === this._lastProgressionHash || hash === knownRemoteHash) {
-            this._lastProgressionHash = hash;
-            return true;
-        }
-        const ok = await CloudSync.pushMeta({ progressionState: state });
-        if (ok) this._lastProgressionHash = hash;
-        return ok;
-    },
-    // Debounced variant used by the progression system on every change
-    // (coins, achievements, ...): several changes in a row -> one write.
-    queueProgressionPush(delay = PROGRESSION_PUSH_DEBOUNCE_MS) {
-        if (!window.CubeAuth?.getCurrentUser?.()) return;
-        clearTimeout(this._progressionTimer);
-        this._progressionTimer = setTimeout(() => this.pushProgressionNow(), delay);
+    // Called by the progression system on every change (coins, achievements...).
+    queueProgressionPush() {
+        queueUserDocPush();
     },
 
     async pushImportedSessions(sessionGroups) {
         const entries = [];
         (sessionGroups || []).forEach(group => (group.solves || []).forEach(solve => {
-            if (solve?.id) entries.push({ sessionId: group.sessionId, id: solve.id });
+            if (solve?.id) entries.push({ sessionId: group.sessionId, id: solve.id, isNew: true });
         }));
         // Queue first: if the tab is closed mid-upload, the next sync retries.
         PendingSync.addPendingSolves(entries);
-        if (!window.CubeAuth?.getCurrentUser?.()) return false;
-        if (!window.CubeSync?.saveSolvesBatch) {
-            window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: 'batch-api-unavailable' } }));
-            return false;
-        }
+        if (!localDataBelongsToCurrentUser()) return false;
         window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'syncing' } }));
-        try {
-            for (const group of (sessionGroups || [])) {
-                await window.CubeSync.saveSolvesBatch(group.sessionId, group.solves || []);
-                PendingSync.removePendingSolves((group.solves || []).map(s => s?.id));
-            }
-            await this.pushSessionsMetaNow();
-            // No full re-read and no "verify everything" pass any more: the
-            // batch commit is atomic, and the next delta sync picks the
-            // imported documents up by cursor.
-            window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'synced', at: Date.now() } }));
-            return true;
-        } catch (error) {
-            console.error('Imported solve upload failed:', error);
-            window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: error?.code || 'import-upload-failed' } }));
-            return false;
-        }
+        const ok = await sendSolvesNow() && await this.pushUserDocNow();
+        if (ok) window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'synced', at: Date.now() } }));
+        return ok;
     },
 
     // Starts (once per account) the listener on users/{uid} and resolves after
@@ -1051,7 +1130,7 @@ const AppSync = {
         this._lastProgressionHash = null;
     },
 
-    // ---- Session metadata (names/disciplines/current session/tombstones) ----
+    // ---- Session metadata (names/disciplines/tombstones) ----
     _buildMetaPayload() {
         const timer = window.timer;
         const sessionsMeta = {};
@@ -1061,7 +1140,6 @@ const AppSync = {
         }
         return {
             sessions: sessionsMeta,
-            currentSessionId: timer.currentSessionId,
             // sorted, so the same set always hashes the same
             deletedSessionIds: [...SyncTombstones.getDeletedSessionEntries()].sort((a, b) => String(a.id).localeCompare(String(b.id)))
         };
@@ -1078,54 +1156,55 @@ const AppSync = {
         }
         this._remoteMetaHash = stableStringify({
             sessions,
-            currentSessionId: remoteMeta.currentSessionId,
             deletedSessionIds: [...(remoteMeta.deletedSessionIds || [])].sort((a, b) => String(a.id).localeCompare(String(b.id)))
         });
     },
 
-    // Writes metadata only if its CONTENT changed (same hash as the last write
-    // or as what the cloud already has -> no write). This is what removes the
-    // "3 writes on every sync / on every solve" of the old version.
-    pushSessionsMetaNow() {
-        if (!window.CubeAuth || !window.CubeAuth.getCurrentUser()) return false;
+    // Session metadata + progression: ONE write for both, containing only the
+    // parts whose content differs from what the cloud already has, and no
+    // write at all when nothing differs. Calls run one after another.
+    pushUserDocNow() {
+        clearTimeout(this._userDocTimer);
+        this._userDocTimer = null;
+        const run = this._userDocChain.then(() => this._sendUserDoc());
+        this._userDocChain = run.catch(() => {});
+        return run;
+    },
+    async _sendUserDoc() {
         const timer = window.timer;
-        if (!timer) return false;
-        const payload = this._buildMetaPayload();
-        const hash = stableStringify(payload);
-        if (hash === this._lastMetaHash || hash === this._remoteMetaHash) return Promise.resolve(true);
-        if (this._metaInFlight && this._metaInFlight.hash === hash) return this._metaInFlight.promise;
-        const promise = CloudSync.pushMeta(payload).then(ok => {
-            if (ok) { this._lastMetaHash = hash; this._remoteMetaHash = null; }
-            return ok;
-        }).finally(() => { if (this._metaInFlight?.promise === promise) this._metaInFlight = null; });
-        this._metaInFlight = { hash, promise };
-        return promise;
+        if (!timer || !localDataBelongsToCurrentUser()) return false;
+        const payload = {};
+        const meta = this._buildMetaPayload();
+        const metaHash = stableStringify(meta);
+        const metaChanged = metaHash !== this._lastMetaHash && metaHash !== this._remoteMetaHash;
+        // The open session travels along only when something is written anyway.
+        if (metaChanged) Object.assign(payload, meta, { currentSessionId: timer.currentSessionId });
+        const progressionState = window.progression?.exportState?.() || null;
+        const progressionHash = progressionState ? stableStringify(progressionState) : null;
+        const progressionChanged = !!progressionState && progressionHash !== this._lastProgressionHash;
+        if (progressionChanged) payload.progressionState = progressionState;
+        if (!metaChanged && !progressionChanged) return true;
+        const ok = await CloudSync.pushMeta(payload);
+        if (ok && metaChanged) { this._lastMetaHash = metaHash; this._remoteMetaHash = null; }
+        if (ok && progressionChanged) this._lastProgressionHash = progressionHash;
+        return ok;
     }
 };
 
-// ---- Live autosync of METADATA ONLY: push after session-level changes --
-// Called from Timer.saveSessions() -- which also runs after every solve.
-// Debounced hard and content-hashed: a plain solve changes nothing in the
+// Called from CubeTimer.saveSessions() -- which also runs after every solve --
+// and by the progression system. A plain solve changes nothing in the
 // metadata, so nothing is written for it.
-let _metaPushTimer = null;
-function queueAutoPush() {
-    if (!window.CubeAuth || !window.CubeAuth.getCurrentUser()) return;
-    clearTimeout(_metaPushTimer);
-    _metaPushTimer = setTimeout(() => {
-        _metaPushTimer = null;
-        AppSync.pushSessionsMetaNow();
-    }, META_PUSH_DEBOUNCE_MS);
+function queueUserDocPush() {
+    if (!window.CubeAuth?.getCurrentUser?.()) return;
+    clearTimeout(AppSync._userDocTimer);
+    AppSync._userDocTimer = setTimeout(() => AppSync.pushUserDocNow(), USER_DOC_PUSH_DEBOUNCE_MS);
 }
-window.queueAutoPush = queueAutoPush;
+window.queueAutoPush = queueUserDocPush;
 
 // Send debounced writes right away when the tab is hidden / closed.
 function flushDebouncedPushes() {
-    if (_metaPushTimer) {
-        clearTimeout(_metaPushTimer);
-        _metaPushTimer = null;
-        AppSync.pushSessionsMetaNow();
-    }
-    if (AppSync._progressionTimer) AppSync.pushProgressionNow();
+    if (AppSync._userDocTimer) AppSync.pushUserDocNow();
+    if (_solvePushTimer) sendSolvesNow();
 }
 
 window.SyncTombstones = SyncTombstones;
@@ -1141,10 +1220,13 @@ window.PendingSync = PendingSync;
 // visible. There is deliberately NO fixed-interval polling any more -- the
 // old setInterval(..., 15000) re-ran a full sync (3+ reads, 3 writes) every
 // 15 seconds in every open tab, 24/7.
-function requestSyncWhenReady(options = {}) {
+function requestSyncWhenReady({ force = false, minInterval = SYNC_MIN_INTERVAL_MS } = {}) {
     if (!window.timer || !window.CubeAuth?.getCurrentUser?.()) return;
-    const force = options.force === true;
-    if (!force && !PendingSync.hasPending() && Date.now() - AppSync.lastSyncFinishedAt < SYNC_MIN_INTERVAL_MS) return;
+    if (!force && Date.now() - AppSync.lastSyncFinishedAt < minInterval) {
+        // Too early to read anything; unsent solves still go out.
+        if (PendingSync.hasPending()) scheduleSolvePush();
+        return;
+    }
     AppSync.requestSync();
 }
 const forceSync = () => requestSyncWhenReady({ force: true });
@@ -1161,8 +1243,10 @@ document.addEventListener('visibilitychange', () => {
     else flushDebouncedPushes();
 });
 // A tab left open and visible (second monitor): re-check now and then. The
-// throttle above turns this into at most one sync per SYNC_MIN_INTERVAL_MS.
-setInterval(() => { if (document.visibilityState === 'visible') throttledSync(); }, 5 * 60 * 1000);
+// throttle turns this into at most one sync per SYNC_IDLE_INTERVAL_MS.
+setInterval(() => {
+    if (document.visibilityState === 'visible') requestSyncWhenReady({ minInterval: SYNC_IDLE_INTERVAL_MS });
+}, 5 * 60 * 1000);
 if (document.readyState !== 'loading') queueMicrotask(forceSync);
 
 // ---- Auth error messages -------------------------------------------------

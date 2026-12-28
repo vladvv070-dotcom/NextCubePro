@@ -195,8 +195,23 @@
         instances: new WeakMap(),
         vertex: `attribute vec2 uv; attribute vec2 position; varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position,0,1); }`,
         fragment: `precision highp float; precision highp int; uniform sampler2D tWater; uniform sampler2D tFlow; uniform float uTime; varying vec2 vUv; uniform vec4 res; uniform vec2 img; void main(){ vec3 flow=texture2D(tFlow,vUv).rgb; vec2 uv=.5*gl_FragCoord.xy/res.xy; vec2 myUV=(uv-vec2(.5))*res.zw+vec2(.5); myUV-=flow.xy*(.15*1.2); vec2 myUV2=(uv-vec2(.5))*res.zw+vec2(.5); myUV2-=flow.xy*(.125*1.2); vec2 myUV3=(uv-vec2(.5))*res.zw+vec2(.5); myUV3-=flow.xy*(.10*1.4); vec3 tex=texture2D(tWater,myUV).rgb; vec3 tex2=texture2D(tWater,myUV2).rgb; vec3 tex3=texture2D(tWater,myUV3).rgb; gl_FragColor=vec4(tex.r,tex2.g,tex3.b,1.); }`,
+        // The WebGL library is only needed for this one skin, so it is loaded
+        // the first time the skin is shown.
+        _loadLibrary() {
+            return this.library ||= new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'vendor/ogl.min.js';
+                script.onload = resolve;
+                script.onerror = () => { this.library = null; reject(new Error('ogl.min.js did not load')); };
+                document.head.appendChild(script);
+            });
+        },
         mount(host, textSource) {
-            if (!host || !window.ogl) return false;
+            if (!host) return false;
+            if (!window.ogl) {
+                this._loadLibrary().then(() => window.progression?.refreshFluidSkins(), error => console.warn(error.message));
+                return false;
+            }
             const existing = this.instances.get(host);
             if (existing) {
                 existing.updateMask(textSource);
@@ -229,9 +244,8 @@
                 const geometry = new Geometry(gl, { position: { size: 2, data: new Float32Array([-1,-1,3,-1,-1,3]) }, uv: { size: 2, data: new Float32Array([0,0,2,0,0,2]) } });
                 const texture = new Texture(gl, { minFilter: gl.LINEAR, magFilter: gl.LINEAR });
                 const img = new Image();
-                img.crossOrigin = 'Anonymous';
                 img.onload = () => { texture.image = img; };
-                img.src = 'https://robindelaporte.fr/codepen/bg3.jpg';
+                img.src = 'images/skins/fluid-hover.webp';
                 program = new Program(gl, { vertex: this.vertex, fragment: this.fragment, uniforms: { uTime: { value: 0 }, tWater: { value: texture }, res: { value: new Vec4(host.clientWidth, host.clientHeight, a1, a2) }, img: { value: new Vec2(1638, 2048) }, tFlow: flowmap.uniform } });
                 mesh = new Mesh(gl, { geometry, program });
                 resize();
@@ -252,7 +266,9 @@
                 host.addEventListener('pointermove', updatePointer, { passive: true });
                 const update = time => {
                     if (disposed) return;
+                    if (!host.isConnected) { this.unmount(host); return; } // the shop was redrawn
                     frameId = requestAnimationFrame(update);
+                    if (host.checkVisibility && !host.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
                     if (!velocity.needsUpdate) { mouse.set(-1); velocity.set(0); }
                     velocity.needsUpdate = false;
                     flowmap.aspect = aspect;

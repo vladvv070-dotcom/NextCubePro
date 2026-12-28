@@ -26,7 +26,6 @@ import {
   setDoc,
   getDoc,
   getDocs,
-  updateDoc,
   deleteDoc,
   writeBatch,
   onSnapshot,
@@ -290,14 +289,6 @@ window.CubeAuth = {
 };
 
 window.CubeSync = {
-  // Сохранить данные пользователя (solves, настройки и т.п.) в Firestore
-  saveUserData: async (data) => {
-    const user = auth.currentUser;
-    if (!user) throw new Error("Пользователь не авторизован");
-    await setDoc(doc(db, "users", user.uid), data, { merge: true });
-    usageBump("writes");
-  },
-
   // Разово получить сохранённые данные пользователя
   loadUserData: async () => {
     const user = auth.currentUser;
@@ -305,14 +296,6 @@ window.CubeSync = {
     const snap = await getDoc(doc(db, "users", user.uid));
     usageBump("reads");
     return snap.exists() ? snap.data() : null;
-  },
-
-  // Public daily challenge. The Firestore document id is the local calendar
-  // date in YYYY-MM-DD format, e.g. dailyChallenge/2026-08-07.
-  loadDailyChallenge: async (dateKey) => {
-    const snap = await getDoc(doc(db, "dailyChallenge", dateKey));
-    usageBump("reads");
-    return snap.exists() ? { id: snap.id, ...snap.data() } : null;
   },
 
   // Живая подписка на изменения (в т.ч. с другого устройства).
@@ -430,16 +413,6 @@ window.CubeSync = {
       usageBump("writes", Math.min(450, valid.length - offset));
     }
     return valid.length;
-  },
-
-  // Ровно 1 write: точечное изменение полей существующего solve
-  // (DNF/+2/ручное редактирование времени). Не трогает остальные
-  // документы и не перезаписывает solve целиком.
-  updateSolve: async (solveId, patch) => {
-    const user = auth.currentUser;
-    if (!user) throw Object.assign(new Error("Пользователь не авторизован"), { code: "auth-required" });
-    await updateDoc(doc(db, "users", user.uid, "solves", solveId), { ...patch, cloudUpdatedAt: serverTimestamp() });
-    usageBump("writes");
   },
 
   // Ровно 1 delete + 1 write (надгробие), атомарно через batch —

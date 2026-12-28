@@ -26,4 +26,17 @@ const DOM = (() => {
     };
 })();
 
+// For every piece of user-written text (session names, phrases, nicknames,
+// imported scrambles) that goes into innerHTML.
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// A picture from icons.css, for markup built in scripts.
+function uiIcon(name) {
+    return `<span class="ui-icon icon-${name}" aria-hidden="true"></span>`;
+}
+
 window.DOM = DOM;
+window.uiIcon = uiIcon;
+window.escapeHtml = escapeHtml;

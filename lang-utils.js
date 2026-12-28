@@ -14,5 +14,15 @@ function isRu() {
     return getLang() === 'ru';
 }
 
+// Text for a translation key in the current language, with {placeholders}
+// filled in: tr('solvesCount', { n: 5 }).
+function tr(key, vars) {
+    const all = window.translations || {};
+    let text = all[getLang()]?.[key] ?? all.en?.[key] ?? key;
+    if (vars) for (const [name, value] of Object.entries(vars)) text = text.split(`{${name}}`).join(value);
+    return text;
+}
+
+window.tr = tr;
 window.getLang = getLang;
 window.isRu = isRu;

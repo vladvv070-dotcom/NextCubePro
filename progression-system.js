@@ -23,7 +23,7 @@
             this.state.updatedAt = Date.now();
             AppStorage.setJSON(STORAGE_KEY, this.state);
             // Debounced + content-hashed in sync.js: several changes in a row = one write.
-            if (push) { const sync = window.AppSync; if (sync?.queueProgressionPush) sync.queueProgressionPush(); else sync?.pushProgressionNow?.(); }
+            if (push) window.AppSync?.queueProgressionPush();
             this.render();
             this._applyTimerSkin();
             window.dispatchEvent(new CustomEvent('titlechange', { detail: { title: this.getEquippedTitle() } }));
@@ -148,7 +148,7 @@
             this.state.skinGradient={colors,direction,updatedAt:Date.now()};
             this.state.updatedAt=Date.now();
             AppStorage.setJSON(STORAGE_KEY,this.state);
-            const sync=window.AppSync;if(sync?.queueProgressionPush)sync.queueProgressionPush();else sync?.pushProgressionNow?.();
+            window.AppSync?.queueProgressionPush();
             this._applyTimerSkin();
             const preview=host.querySelector('.skin-custom-gradient');if(preview)preview.style.setProperty('--custom-timer-gradient',`linear-gradient(${direction}deg, ${colors.join(', ')})`);
             const angle=host.querySelector('[data-gradient-angle]');if(angle)angle.textContent=`${direction}°`;
@@ -177,7 +177,7 @@
             const label=this._text(title.name),lengthClass=label.length>26?'title-extra-long':label.length>20?'title-long':'';
             return `<span class="title-visual title-${title.tier} ${lengthClass} ${className}">${label}</span>`;
         }
-        _absoluteGlyphs(){return Array.from('ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛈᛇᛉᛊᛏᛒᛖᛗᛘᛚᛜᛞᛟΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ∀∁∂∃∄∅∆∇∈∉∊∋∌∍∎∏∐∑−∓∔∕∖∗∘∙√∛∜∝∞⟁⟂⟃⟄⟅⟆⟇⟈⟉⟦⟧⟨⟩☤☥☧☨☩☫☬☯☰☱☲☳☴☵☶☷☸₿Ξ₳₲₵₭₮₯₰₱₴₸₹₺₼₽₾0123456789←↑→↓↔↕↖↗↘↙↚↛↜↝↞↟↠↡↢↣↤↥↦↧↨↩↪↫↬↭↮↯XYZNQRkmxzЖФШЩЪЫЭЮЯ');}
+        _absoluteGlyphs(){return Array.from('ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛈᛇᛉᛊᛏᛒᛖᛗᛘᛚᛜᛞᛟΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ∀∁∂∃∄∅∆∇∈∉∊∋∌∍∎∏∐∑−∓∔∕∖∗∘∙√∛∜∝∞⟁⟂⟃⟄⟅⟆⟇⟈⟉⟦⟧⟨⟩☤☥☧☨☩☫☬₿Ξ₳₲₵₭₮₯₰₱₴₸₹₺₼₽₾0123456789←↑→↓↚↛↜↝↞↟↠↡↢↣↤↥↦↧↨↫↬↭↮↯XYZNQRkmxzЖФШЩЪЫЭЮЯ');}
         _startAbsoluteEffects(){
             if(this._absoluteEffectsStarted)return;this._absoluteEffectsStarted=true;
             const mutate=()=>{const glyphs=this._absoluteGlyphs();document.querySelectorAll('.title-absolute-char').forEach(char=>{if(Math.random()>.38){char.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];if(Math.random()>.6){char.classList.add('char-pop');setTimeout(()=>char.classList.remove('char-pop'),70);}}});};
@@ -220,41 +220,48 @@
             solves.forEach(s => (map[s.discipline] = map[s.discipline] || []).push(s));
             return map;
         }
-        _average(window) {
-            if (window.length < 3) return null;
-            const dnfs = window.filter(s => s.dnf).length;
-            if (dnfs >= 2) return null;
-            const times = window.map(s => s.dnf ? Infinity : s.effective).sort((a,b)=>a-b).slice(1,-1);
-            return times.some(x=>!Number.isFinite(x)) ? null : times.reduce((a,b)=>a+b,0)/times.length;
-        }
+        _results(solves) { return solves.map(s=>s.dnf?Infinity:s.effective); }
+        _average(solves) { return CubeStats.average(this._results(solves)); }
+        // solves are oldest first; index = the solve that completes the average
         _rolling(solves, count) {
-            const out=[];
-            for(let i=count-1;i<solves.length;i++) out.push({ index:i, value:this._average(solves.slice(i-count+1,i+1)), solves:solves.slice(i-count+1,i+1) });
-            return out.filter(x=>x.value!==null);
+            return CubeStats.rolling(this._results(solves),count)
+                .map((value,i)=>({index:i+count-1,value,get solves(){return solves.slice(i,i+count);}}))
+                .filter(x=>x.value!==null);
         }
-        _bestAvg(solves,count) { const v=this._rolling(solves,count).map(x=>x.value); return v.length?Math.min(...v):null; }
+        _bestAvg(solves,count) {
+            const cache=this._bestAvgCache||=new WeakMap();
+            if(!cache.has(solves))cache.set(solves,{});
+            const known=cache.get(solves);
+            if(!(count in known))known[count]=CubeStats.min(CubeStats.rolling(this._results(solves),count));
+            return known[count];
+        }
+        // Reused within one pass of the script: evaluation, snapshot and
+        // rendering ask for the same numbers several times in a row.
         _metrics() {
+            if(!this._metricsCache){this._metricsCache=this._computeMetrics();queueMicrotask(()=>{this._metricsCache=null;});}
+            return this._metricsCache;
+        }
+        _computeMetrics() {
             const solves=this._allSolves(), byDisc=this._byDiscipline(solves), valid=solves.filter(s=>Number.isFinite(s.effective));
-            const dayCounts={}; solves.forEach(s=>dayCounts[this._dateKey(new Date(s.timestamp))]=(dayCounts[this._dateKey(new Date(s.timestamp))]||0)+1);
+            const dayCounts={}; solves.forEach(s=>{const key=this._dateKey(new Date(s.timestamp));dayCounts[key]=(dayCounts[key]||0)+1;});
             const active=[...new Set([...Object.keys(dayCounts),...this.getFrozenDays()])].sort(); let streak=0,bestStreak=0,run=0,prev=null;
             active.forEach(k=>{const d=new Date(`${k}T12:00:00`);run=prev&&Math.round((d-prev)/DAY_MS)===1?run+1:1;bestStreak=Math.max(bestStreak,run);prev=d;});
             const streakDays=new Set(active);let cursor=new Date();cursor.setHours(12,0,0,0);if(!streakDays.has(this._dateKey(cursor)))cursor.setDate(cursor.getDate()-1);while(streakDays.has(this._dateKey(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}
             const counts=Object.fromEntries(Object.entries(byDisc).map(([k,v])=>[k,v.length]));
             const disciplines=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
-            return { solves,byDisc,valid,total:solves.length,pb:valid.length?Math.min(...valid.map(s=>s.effective)):null,
-                bestAo5:Math.min(...Object.values(byDisc).map(x=>this._bestAvg(x,5)).filter(x=>x!==null),Infinity),
-                bestAo12:Math.min(...Object.values(byDisc).map(x=>this._bestAvg(x,12)).filter(x=>x!==null),Infinity),
-                bestAo100:Math.min(...Object.values(byDisc).map(x=>this._bestAvg(x,100)).filter(x=>x!==null),Infinity),
+            const best=count=>CubeStats.min(Object.values(byDisc).map(list=>this._bestAvg(list,count)))??Infinity;
+            return { solves,byDisc,valid,total:solves.length,pb:CubeStats.min(valid.map(s=>s.effective)),
+                bestAo5:best(5),bestAo12:best(12),bestAo100:best(100),
                 dayCounts,streak,bestStreak,counts,disciplines,mainDiscipline:disciplines[0]||null,secondaryDiscipline:disciplines[1]||null };
         }
         _snapshot(m=this._metrics()) {
-            const currentSession=this.timer?.sessions?.[this.timer.currentSessionId], current=currentSession?.solves||[];
+            const currentSession=this.timer?.sessions?.[this.timer.currentSessionId], current=(currentSession?.solves||[]).map(s=>({dnf:s.dnf,effective:s.dnf?Infinity:Number(s.time||0)+Number(s.penalty||0)}));
             const days=Object.values(m.dayCounts); const byDisc={};
-            Object.entries(m.byDisc).forEach(([d,s])=>byDisc[d]={pb:Math.min(...s.filter(x=>Number.isFinite(x.effective)).map(x=>x.effective),Infinity),bestAo5:this._bestAvg(s,5),bestAo12:this._bestAvg(s,12),bestAo100:this._bestAvg(s,100)});
+            Object.entries(m.byDisc).forEach(([d,s])=>byDisc[d]={pb:CubeStats.min(this._results(s))??Infinity,bestAo5:this._bestAvg(s,5),bestAo12:this._bestAvg(s,12),bestAo100:this._bestAvg(s,100)});
             return { createdAt:Date.now(),pb:m.pb,bestAo5:Number.isFinite(m.bestAo5)?m.bestAo5:null,bestAo12:Number.isFinite(m.bestAo12)?m.bestAo12:null,bestAo100:Number.isFinite(m.bestAo100)?m.bestAo100:null,
-                currentAo5:this._bestAvg(current.map(s=>({...s,effective:s.dnf?Infinity:Number(s.time||0)+Number(s.penalty||0)})),5),
-                ao12:this._bestAvg(current.map(s=>({...s,effective:s.dnf?Infinity:Number(s.time||0)+Number(s.penalty||0)})),12),
-                ao100:this._bestAvg(current.map(s=>({...s,effective:s.dnf?Infinity:Number(s.time||0)+Number(s.penalty||0)})),100),
+                currentAo5:this._bestAvg(current,5),
+                ao12:this._bestAvg(current,12),
+                ao100:this._bestAvg(current,100),
                 dailyAverage:days.length?days.reduce((a,b)=>a+b,0)/days.length:0,yesterdayCount:m.dayCounts[this._dateKey(new Date(Date.now()-DAY_MS))]||0,
                 mainDiscipline:m.mainDiscipline,secondaryDiscipline:m.secondaryDiscipline,disciplineCount:m.disciplines.length,byDisc };
         }
@@ -277,7 +284,7 @@
             this.state.frozenDays={...(this.state.frozenDays||{}),[yesterdayKey]:Date.now()};
             this._grantInventory(`freezeUsed:${yesterdayKey}`,'freezes',-1);
             this.state.events.freezeUsed=Date.now();
-            this._toast(this._lang()==='ru'?'❄️ Заморозка автоматически спасла стрик':'❄️ A freeze automatically saved your streak');
+            this._toast(this._lang()==='ru'?'Заморозка автоматически спасла стрик':'A freeze automatically saved your streak','info','freezes');
             return true;
         }
         _reconcileInvalidFreezes() {
@@ -316,7 +323,7 @@
         }
         scheduleEvaluation() { clearTimeout(this._timer);this._timer=setTimeout(()=>this.evaluate(false),80); }
         recordEvent(type) { if(!type)return;this.state.events[type]=Date.now();this.evaluate(false); }
-        _claim(id,amount,label) { if(this.state.rewardLedger[id])return false;const awarded=this._rewardAmount(amount);this.state.rewardLedger[id]={amount:awarded,baseAmount:amount,multiplier:awarded/amount,at:Date.now()};this._toast(`+${awarded} 🪙 · ${label}`);return true; }
+        _claim(id,amount,label) { if(this.state.rewardLedger[id])return false;const awarded=this._rewardAmount(amount);this.state.rewardLedger[id]={amount:awarded,baseAmount:amount,multiplier:awarded/amount,at:Date.now()};this._toast(`+${awarded} · ${label}`,'info','coins');return true; }
         _grantInventory(id,type,amount=1) { if(this.state.inventoryLedger[id])return false;this.state.inventoryLedger[id]={type,amount,at:Date.now()};return true; }
         purchaseItem(type) {
             const products={freezes:{price:1000},dnfInsurance:{price:600},coinBoosters:{price:800}},product=products[type];
@@ -325,7 +332,7 @@
             this.state.rewardLedger[id]={amount:-product.price,at:Date.now(),kind:'purchase'};
             this._grantInventory(id,type,1);this.state.events.shopPurchase=Date.now();this._save();this.renderSkinsCatalog(this._lang()==='ru');this.scheduleEvaluation('shopPurchase');
             const names=this._lang()==='ru'?{freezes:'Заморозка куплена',dnfInsurance:'Страховка DNF куплена',coinBoosters:'Удвоитель монет куплен'}:{freezes:'Streak Freeze purchased',dnfInsurance:'DNF Insurance purchased',coinBoosters:'Coin Doubler purchased'};
-            this._toast(names[type]||'✓','success');return true;
+            this._toast(names[type],'success',type);return true;
         }
         purchaseTitle(titleId) {
             const title=this.getTitle(titleId);if(!title)return false;
@@ -361,11 +368,11 @@
         }
         activateCoinBooster() {
             if(this.inventory.coinBoosters<1||this.isBoostActive())return false;
-            const id=`boosterUsed:${Date.now()}`;this._grantInventory(id,'coinBoosters',-1);this.state.activeBoostUntil=Date.now()+86400000;this._toast(this._lang()==='ru'?'⚡ Удвоитель активирован на 24 часа':'⚡ Coin doubler active for 24 hours');this._save();return true;
+            const id=`boosterUsed:${Date.now()}`;this._grantInventory(id,'coinBoosters',-1);this.state.activeBoostUntil=Date.now()+86400000;this._toast(this._lang()==='ru'?'Удвоитель активирован на 24 часа':'Coin doubler active for 24 hours','info','coinBoosters');this._save();return true;
         }
         useDnfInsurance() {
-            if(this.inventory.dnfInsurance<1){this._toast(this._lang()==='ru'?'🛡️ Нужна страховка DNF из магазина':'🛡️ You need DNF insurance from the shop');return false;}
-            this._grantInventory(`insuranceUsed:${Date.now()}:${Math.random().toString(36).slice(2,7)}`,'dnfInsurance',-1);this._toast(this._lang()==='ru'?'🛡️ Штраф исправлен — страховка использована':'🛡️ Penalty corrected — insurance used');this._save();return true;
+            if(this.inventory.dnfInsurance<1){this._toast(this._lang()==='ru'?'Нужна страховка DNF из магазина':'You need DNF insurance from the shop','info','dnfInsurance');return false;}
+            this._grantInventory(`insuranceUsed:${Date.now()}:${Math.random().toString(36).slice(2,7)}`,'dnfInsurance',-1);this._toast(this._lang()==='ru'?'Штраф исправлен — страховка использована':'Penalty corrected — insurance used','info','dnfInsurance');this._save();return true;
         }
 
         _achievementDone(a,m) {
@@ -388,7 +395,7 @@
             const day=this.state.daily, today=m.solves.filter(s=>this._dateKey(new Date(s.timestamp))===day.date);
             if(today.length&&!day.firstSolveAt){day.firstSolveAt=today[0].timestamp;changed=true;}
             day.ids.forEach(id=>{const task=this.catalog.daily.find(x=>x.id===id);if(!task||day.completed[id])return;const result=this._dailyResult(id,today,day.snapshot,m,day);if(result.done){day.completed[id]=Date.now();changed=this._claim(`daily:${day.date}:${id}`,100,this._text(task.name))||changed;day.rewarded[id]=true;}});
-            if(day.ids.length===3&&day.ids.every(id=>day.completed[id])&&!day.bonusClaimed){day.bonusClaimed=true;this._grantInventory(`dailyBonus:${day.date}`,'freezes',1);this._toast(this._lang()==='ru'?'❄️ Идеальный день: +1 заморозка':'❄️ Perfect day: +1 freeze');changed=true;}
+            if(day.ids.length===3&&day.ids.every(id=>day.completed[id])&&!day.bonusClaimed){day.bonusClaimed=true;this._grantInventory(`dailyBonus:${day.date}`,'freezes',1);this._toast(this._lang()==='ru'?'Идеальный день: +1 заморозка':'Perfect day: +1 freeze','info','freezes');changed=true;}
             if(changed){day.updatedAt=Date.now();this._save();}else{AppStorage.setJSON(STORAGE_KEY,this.state);this.render();}
         }
         _dailyResult(id,s,b,m,d) {
@@ -481,7 +488,7 @@
             const skin=window.TIMER_SKIN_CATALOG?.skins.find(item=>item.id===skinId);if(!skin||(!skin.multiPurchase&&this.state.ownedSkins?.[skinId]))return;
             if(this.coins<skin.price){this._toast(this._lang()==='ru'?'Недостаточно монет':'Not enough coins');return;}
             const ru=this._lang()==='ru';this.pendingSkinPurchase=skinId;this.pendingTitlePurchase=null;this.pendingPurchaseType=null;
-            DOM('shopConfirmIcon').classList.remove('title-preview-mode');DOM('shopConfirmIcon').textContent='🎨';
+            DOM('shopConfirmIcon').classList.remove('title-preview-mode');DOM('shopConfirmIcon').innerHTML=uiIcon('palette');
             DOM('shopConfirmTitle').textContent=ru?'Подтвердить покупку':'Confirm purchase';
             DOM('shopConfirmText').textContent=skin.multiPurchase?(ru?`Купить отдельную настраиваемую ячейку за ${skin.price.toLocaleString('ru-RU')} монет? Каждый повторный заказ создаёт новый слот.`:`Buy one separately configurable slot for ${skin.price.toLocaleString('en-US')} coins? Each purchase creates a new slot.`):(ru?`Купить скин «${skin.name.ru}» за ${skin.price.toLocaleString('ru-RU')} монет?`:`Buy the “${skin.name.en}” skin for ${skin.price.toLocaleString('en-US')} coins?`);
             DOM('shopConfirmCancel').textContent=ru?'Отмена':'Cancel';DOM('shopConfirmBuy').textContent=ru?'Купить':'Buy';DOM('shopConfirmOverlay')?.classList.add('visible');
@@ -492,7 +499,7 @@
             if(window.CubeAuth?.getCurrentUser?.()?.uid||AppStorage.getJSON('authUser')?.uid)return true;
             const ru=this._lang()==='ru',isShop=feature==='shop';
             DOM('authWarningTitle').textContent=ru?'Требуется вход':'Sign in required';
-            DOM('authWarningText').textContent=ru?`${isShop?'Магазин':'Достижения и задачи дня'} доступны только после входа в аккаунт. Войдите, чтобы продолжить и синхронизировать прогресс между устройствами.`:`${isShop?'The shop':'Achievements and daily tasks'} are available only when signed in. Sign in to continue and sync your progress across devices.`;
+            DOM('authWarningText').textContent=ru?`${isShop?'Магазин доступен':'Достижения и задачи дня доступны'} только после входа в аккаунт. Войдите, чтобы продолжить и синхронизировать прогресс между устройствами.`:`${isShop?'The shop is':'Achievements and daily tasks are'} available only when signed in. Sign in to continue and sync your progress across devices.`;
             DOM('authWarningCloseBtn').textContent=ru?'Закрыть':'Close';DOM('authWarningLoginBtn').textContent=ru?'Войти':'Log in';
             DOM('authWarningOverlay')?.classList.add('visible');return false;
         }
@@ -552,7 +559,10 @@
                 }).join(''):`<p class="shop-skin-empty">${ru?'Скинов этого уровня пока нет':'No skins in this tier yet'}</p>`;
                 return `<section class="shop-skin-tier" data-skin-tier="${tier.id}"><div class="shop-skin-tier-heading"><h4>${tier.order}. ${this._text(tier.name)}</h4><span>${fmt(tier.minPrice)}–${fmt(tier.maxPrice)} ${ru?'монет':'coins'}</span></div>${cards}</section>`;
             }).join('');
-            host.querySelectorAll('.fluid-text-hover-preview').forEach(fluidHost=>{
+            this._mountFluidPreviews(host);
+        }
+        _mountFluidPreviews(host){
+            host?.querySelectorAll('.fluid-text-hover-preview').forEach(fluidHost=>{
                 const text=fluidHost.querySelector('.fluid-hover-mask-text');
                 const ready=window.FluidTextHover?.mount(fluidHost,text);
                 fluidHost.classList.toggle('fluid-text-hover-fallback',!ready);
@@ -574,23 +584,26 @@
             this.fitTitleElements(list);
         }
         render() {
-            const root=DOM('progressionOverlay');if(!root)return;const lang=this._lang(),inv=this.inventory;
+            const root=DOM('progressionOverlay');if(!root)return;
+            if(DOM('shopOverlay')?.classList.contains('visible'))this.renderShop();
+            if(!root.classList.contains('visible'))return; // drawn when it is opened
+            const lang=this._lang(),inv=this.inventory;
             const labels=lang==='ru'?{title:'Прогресс',ach:'Достижения',daily:'Задачи дня',coins:'Монеты',freeze:'Заморозки',boost:'Бустеры x2',dnf:'Страховки DNF',locked:'Не выполнено',done:'Получено',perfect:'Выполните все 3 задания и получите заморозку'}:{title:'Progress',ach:'Achievements',daily:'Daily Tasks',coins:'Coins',freeze:'Freezes',boost:'x2 Boosters',dnf:'DNF Insurance',locked:'Locked',done:'Claimed',perfect:'Complete all 3 tasks to earn a freeze'};
             DOM('progressionTitle').textContent=labels.title;DOM('progressionAchievementsTab').textContent=labels.ach;DOM('progressionDailyTab').textContent=labels.daily;
             DOM('progressionCoins').textContent=this.coins;DOM('progressionFreezes').textContent=inv.freezes;DOM('progressionBoosters').textContent=inv.coinBoosters;DOM('progressionDnfInsurance').textContent=inv.dnfInsurance;
             root.querySelectorAll('.progression-wallet small').forEach((el,i)=>el.textContent=[labels.coins,labels.freeze,labels.boost,labels.dnf][i]);
             document.querySelectorAll('[data-progression-tab]').forEach(b=>b.classList.toggle('active',b.dataset.progressionTab===(this.activeTab||'achievements')));
             const achPanel=DOM('progressionAchievements'),dayPanel=DOM('progressionDaily');achPanel.classList.toggle('hidden',(this.activeTab||'achievements')!=='achievements');dayPanel.classList.toggle('hidden',this.activeTab!=='daily');
-            achPanel.innerHTML=this.catalog.achievements.map(a=>{const unlocked=!!this.state.unlocked[a.id];return`<article class="achievement-card ${unlocked?'unlocked':''}"><div class="achievement-icon">${unlocked?'🏆':'🔒'}</div><div class="achievement-copy"><h3>${this._text(a.name)}</h3><p>${this._text(a.description)}</p><span>${unlocked?labels.done:labels.locked}</span></div><strong>+${a.reward} ${this._assetIcon('coins','inline-economy-icon')}</strong></article>`;}).join('');
+            achPanel.innerHTML=this.catalog.achievements.map(a=>{const unlocked=!!this.state.unlocked[a.id];return`<article class="achievement-card ${unlocked?'unlocked':''}"><div class="achievement-icon">${uiIcon(unlocked?'trophy':'lock')}</div><div class="achievement-copy"><h3>${this._text(a.name)}</h3><p>${this._text(a.description)}</p><span>${unlocked?labels.done:labels.locked}</span></div><strong>+${a.reward} ${this._assetIcon('coins','inline-economy-icon')}</strong></article>`;}).join('');
             const m=this._metrics(),today=m.solves.filter(s=>this._dateKey(new Date(s.timestamp))===this.state.daily.date);
-            dayPanel.innerHTML=`<p class="daily-perfect-hint">${this._assetIcon('freezes')}<span>${labels.perfect}</span></p>`+this.state.daily.ids.map(id=>{const a=this.catalog.daily.find(x=>x.id===id),r=this._dailyResult(id,today,this.state.daily.snapshot,m,this.state.daily),done=!!this.state.daily.completed[id],pct=Math.min(100,Math.round(r.current/r.target*100));return`<article class="daily-task-card ${done?'completed':''}"><div><span>${done?'✓':'◆'}</span><h3>${this._text(a.name)}</h3><p>${this._text(a.description)}</p></div><strong>+100 ${this._assetIcon('coins','inline-economy-icon')}</strong><div class="daily-task-progress"><i style="width:${pct}%"></i></div><small>${r.current} / ${r.target}</small></article>`;}).join('');
-            if(DOM('shopOverlay')?.classList.contains('visible'))this.renderShop();
+            dayPanel.innerHTML=`<p class="daily-perfect-hint">${this._assetIcon('freezes')}<span>${labels.perfect}</span></p>`+this.state.daily.ids.map(id=>{const a=this.catalog.daily.find(x=>x.id===id),r=this._dailyResult(id,today,this.state.daily.snapshot,m,this.state.daily),done=!!this.state.daily.completed[id],pct=Math.min(100,Math.round(r.current/r.target*100));return`<article class="daily-task-card ${done?'completed':''}"><div><span>${uiIcon(done?'check-circle':'circle-dashed')}</span><h3>${this._text(a.name)}</h3><p>${this._text(a.description)}</p></div><strong>+100 ${this._assetIcon('coins','inline-economy-icon')}</strong><div class="daily-task-progress"><i style="width:${pct}%"></i></div><small>${r.current} / ${r.target}</small></article>`;}).join('');
         }
-        _toast(text,kind='info') {
+        // Called once the library of the "fluid" skin has arrived.
+        refreshFluidSkins(){this._applyTimerSkin();this._mountFluidPreviews(DOM('shopSkinsTiers'));}
+        _toast(text,kind='info',asset=null) {
             let el=DOM('progressionToast');
             if(!el){el=document.createElement('div');el.id='progressionToast';el.className='progression-toast';el.innerHTML='<span class="progression-toast-icon"></span><span class="progression-toast-copy"><strong>Next Cube Pro</strong><span></span></span>';document.body.appendChild(el);}
-            const assetType=/❄️/.test(text)?'freezes':/🛡️/.test(text)?'dnfInsurance':/⚡/.test(text)?'coinBoosters':/🪙/.test(text)?'coins':null;
-            const icons={success:'✓',info:'✨'};el.dataset.kind=kind;el.querySelector('.progression-toast-icon').innerHTML=assetType?this._assetIcon(assetType,'toast-economy-icon'):icons[kind]||icons.info;el.querySelector('.progression-toast-copy span').textContent=text.replace(/(?:❄️|🛡️|⚡|🪙)\s*/g,'');
+            el.dataset.kind=kind;el.querySelector('.progression-toast-icon').innerHTML=asset?this._assetIcon(asset,'toast-economy-icon'):uiIcon(kind==='success'?'check-circle':'sparkle');el.querySelector('.progression-toast-copy span').textContent=text;
             el.classList.remove('visible');void el.offsetWidth;el.classList.add('visible');clearTimeout(this._toastTimer);this._toastTimer=setTimeout(()=>el.classList.remove('visible'),3800);
         }
     }

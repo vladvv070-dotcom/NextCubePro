@@ -48,8 +48,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@300;400;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;900&family=Cinzel:wght@900&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&family=Orbitron:wght@400;600;700;900&family=Bebas+Neue&family=Playfair+Display:wght@400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="styles.css?v=2.11.9">
-    <link rel="stylesheet" href="leaderboard.css?v=2.10.12">
+    <link rel="stylesheet" href="icons.css?v=2.13.0">
+    <link rel="stylesheet" href="styles.css?v=2.13.0">
+    <link rel="stylesheet" href="leaderboard.css?v=2.13.0">
 
     <script type="application/ld+json">
     {
@@ -94,8 +95,8 @@
         <!-- Header -->
         <header class="header">
             <a class="tg-promo-btn" id="tgPromoBtn" href="https://t.me/nextcubepro" target="_blank" rel="noopener noreferrer">
-                <span class="tg-promo-icon">✈️</span>
-                <span id="tgPromoBtnLabel">Узнай о последних обновлениях!</span>
+                <span class="tg-promo-icon"><span class="ui-icon icon-paper-plane-tilt" aria-hidden="true"></span></span>
+                <span id="tgPromoBtnLabel" data-tr="tgPromoBtn">Узнай о последних обновлениях!</span>
             </a>
             <div class="logo-section">
                 <div class="title-badge">
@@ -106,47 +107,44 @@
                         </div>
                     </div>
                 </div>
-                <button class="streak-button" id="streakButton" type="button" aria-label="Open activity calendar">🔥<span id="streakButtonCount">0</span></button>
+                <button class="streak-button" id="streakButton" data-tr-attr="title:streakOpen;aria-label:streakOpen" type="button" aria-label="Open activity calendar"><span class="ui-icon icon-fire" aria-hidden="true"></span><span id="streakButtonCount">0</span></button>
                 <div class="control-window">
                     <div class="header-icon-row">
-                        <button class="icon-btn" id="settingsBtn" title="Settings">
-                            <img src="images/settings.png" alt="Settings" class="icon-img">
+                        <button class="icon-btn" id="settingsBtn" data-tr-attr="title:settings;aria-label:settings" title="Settings">
+                            <img src="images/settings.png" alt="" class="icon-img">
                         </button>
-                        <button class="icon-btn" id="sessionsBtn" title="Sessions">
-                            <img src="images/sessions.png" alt="Sessions" class="icon-img">
+                        <button class="icon-btn" id="sessionsBtn" data-tr-attr="title:sessions;aria-label:sessions" title="Sessions">
+                            <img src="images/sessions.png" alt="" class="icon-img">
                         </button>
-                        <button class="icon-btn" id="statisticsBtn" title="Statistics">
-                            <img src="images/statistics.png" alt="Statistics" class="icon-img">
+                        <button class="icon-btn" id="statisticsBtn" data-tr-attr="title:statistics;aria-label:statistics" title="Statistics">
+                            <img src="images/statistics.png" alt="" class="icon-img">
                         </button>
                     </div>
                     <div class="fire-menu" id="fireMenu">
-                        <button class="fire-menu-btn more-btn" id="fireMenuBtn" aria-haspopup="true" aria-expanded="false">More</button>
+                        <button class="fire-menu-btn more-btn" id="fireMenuBtn" data-tr="more" aria-haspopup="true" aria-expanded="false">More</button>
                         <div class="fire-menu-dropdown" id="fireMenuDropdown">
                             <button class="fire-menu-item target-time-btn" id="targetTimeBtn">
-                                <span>🎯</span><span id="targetTimeBtnLabel">Target Time</span>
+                                <span class="ui-icon icon-target" aria-hidden="true"></span><span id="targetTimeBtnLabel">Target Time</span>
                             </button>
                             <button class="fire-menu-item honest-mode-btn" id="honestModeBtn">
-                                <span>🟢</span><span id="honestModeBtnLabel">Honest Mode</span>
-                            </button>
-                            <button class="fire-menu-item" id="fireMenuDailyChallenge">
-                                <span>📅</span><span id="dailyChallengeMenuLabel" data-i18n="fireMenuDailyChallenge">Daily Scramble</span>
+                                <span class="ui-icon icon-seal-check" aria-hidden="true"></span><span id="honestModeBtnLabel">Honest Mode</span>
                             </button>
                             <button class="fire-menu-item" id="fireMenuAchievements">
-                                <span>🏆</span><span id="achievementsMenuLabel">Achievements</span>
+                                <span class="ui-icon icon-trophy" aria-hidden="true"></span><span data-tr="achievementsMenu">Achievements</span>
                             </button>
                             <button class="fire-menu-item" id="fireMenuShop">
-                                <span>🛒</span><span id="shopMenuLabel">Shop</span>
+                                <span class="ui-icon icon-shopping-cart" aria-hidden="true"></span><span data-tr="shopMenu">Shop</span>
                             </button>
                             <button class="fire-menu-item" id="fireMenuLeaderboard">
-                                <span>🏆</span><span id="leaderboardMenuLabel">Leaderboard</span>
+                                <span class="ui-icon icon-ranking" aria-hidden="true"></span><span id="leaderboardMenuLabel">Leaderboard</span>
                             </button>
                             <div class="fire-menu-divider"></div>
                             <button class="fire-menu-item" id="fireMenuAlgsTrainer">
-                                <span>&#129513;</span><span data-i18n="fireMenuAlgsTrainer">Algs Trainer</span>
+                                <span class="ui-icon icon-puzzle-piece" aria-hidden="true"></span><span data-tr="algsTrainer">Algs Trainer</span>
                             </button>
                             <button class="fire-menu-item fire-menu-item-disabled" disabled>
-                                <span>&#128101;</span><span data-i18n="fireMenuMultiplayer">Multiplayer</span>
-                                <span class="fire-menu-soon" data-i18n="fireMenuSoon">Soon</span>
+                                <span class="ui-icon icon-users-three" aria-hidden="true"></span><span data-tr="multiplayer">Multiplayer</span>
+                                <span class="fire-menu-soon" data-tr="soon">Soon</span>
                             </button>
                         </div>
                     </div>
@@ -159,7 +157,7 @@
             <!-- Left Column -->
             <aside class="left-column">
                 <div class="card">
-                    <h2 class="card-title">Last 5 Solves</h2>
+                    <h2 class="card-title" data-tr="lastSolves">Last 5 Solves</h2>
                     <ul class="solves-list" id="solvesList">
                         <li class="solve-item">
                             <span class="solve-number">1.</span>
@@ -185,22 +183,21 @@
                 </div>
 
                 <div class="control-buttons">
-                    <button class="control-btn" id="dnfBtn">DNF</button>
-                    <button class="control-btn warning" id="plusTwoBtn">+2</button>
-                    <button class="control-btn danger" id="deleteBtn">Delete</button>
-                    <button class="control-btn" id="editBtn">Edit</button>
+                    <button class="control-btn" id="dnfBtn" data-tr="dnf">DNF</button>
+                    <button class="control-btn warning" id="plusTwoBtn" data-tr="plusTwo">+2</button>
+                    <button class="control-btn danger" id="deleteBtn" data-tr="delete">Delete</button>
+                    <button class="control-btn" id="editBtn" data-tr="edit">Edit</button>
                 </div>
             </aside>
 
             <!-- Center Column - Timer -->
             <div class="center-column">
                 <div class="scramble-section">
-                    <div class="daily-challenge-active-badge hidden" id="dailyChallengeActiveBadge">📅 Daily Scramble</div>
                     <div class="scramble-text" id="scrambleText">L' U' R' F2 D' L2 U R' B2 D' R2 U'</div>
                 </div>
                 <button class="new-scramble-btn" id="newScrambleBtn">
-                    <span>↔</span>
-                    <span>New Scramble</span>
+                    <span class="ui-icon icon-shuffle" aria-hidden="true"></span>
+                    <span data-tr="newScramble">New Scramble</span>
                 </button>
                 <div class="timer-container">
                     <div style="position: relative;">
@@ -216,10 +213,10 @@
             <!-- Right Column -->
             <aside class="right-column">
                 <div class="card">
-                    <h2 class="card-title">Best Times</h2>
+                    <h2 class="card-title" data-tr="bestTimes">Best Times</h2>
                     <div class="best-times">
                         <div class="best-item">
-                            <span class="best-label">Best:</span>
+                            <span class="best-label" data-tr="best">Best:</span>
                             <span class="best-value">7.68</span>
                         </div>
                         <div class="best-item">
@@ -238,7 +235,7 @@
                 </div>
 
                 <div class="card">
-                    <h2 class="card-title">Averages</h2>
+                    <h2 class="card-title" data-tr="averages">Averages</h2>
                     <div class="averages">
                         <div class="average-item">
                             <span class="average-label">Ao5:</span>
@@ -256,7 +253,7 @@
                 </div>
 
                 <div class="card">
-                    <h2 class="card-title">Progress</h2>
+                    <h2 class="card-title" data-tr="progress">Progress</h2>
                     <div class="progress-chart">
                         <canvas class="chart-canvas" id="progressChart"></canvas>
                     </div>
@@ -266,13 +263,14 @@
 
         <div class="bottom-left-buttons">
             <div class="export-buttons">
-                <button class="privacy-policy-btn" id="privacyPolicyBtn" type="button">Privacy Policy</button>
-                <button class="export-btn" id="importExportBtn">📤 Import / Export</button>
+                <button class="privacy-policy-btn" id="privacyPolicyBtn" data-tr="privacyPolicy" type="button">Privacy Policy</button>
+                <button class="export-btn" id="importExportBtn"><span class="ui-icon icon-arrows-down-up" aria-hidden="true"></span> <span data-tr="importExport">Import / Export</span></button>
             </div>
 
             <div class="auth-buttons">
-                <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon">👤</span><span class="auth-profile-copy"><strong>Войти</strong><small class="hidden"></small></span></button>
+                <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
+            <div class="version-display">2.13.0</div>
         </div>
 
         <!-- Privacy policy -->
@@ -310,21 +308,21 @@
     <div class="settings-overlay" id="settingsOverlay">
         <div class="settings-modal-new">
             <div class="settings-header-new">
-                <h2 class="settings-title-new">Settings</h2>
-                <button class="settings-close-new" id="closeSettings">×</button>
+                <h2 class="settings-title-new" data-tr="settings">Settings</h2>
+                <button class="settings-close-new" id="closeSettings" data-tr-attr="aria-label:close">×</button>
             </div>
             
             <div class="settings-body">
                 <!-- Sidebar -->
                 <div class="settings-sidebar">
-                    <button class="settings-nav-item active" data-section="timer">Timer</button>
-                    <button class="settings-nav-item" data-section="theme">Theme</button>
-                    <button class="settings-nav-item" data-section="sound">Sound Effects</button>
-                    <button class="settings-nav-item" data-section="language">Language</button>
-                    <button class="settings-nav-item" data-section="display">Display Options</button>
-                    <button class="settings-nav-item" data-section="mood">Timer Mood</button>
-                    <button class="settings-nav-item" data-section="analytics">Heatmap</button>
-                    <button class="settings-nav-item" data-section="data">Data</button>
+                    <button class="settings-nav-item active" data-section="timer" data-tr="sidebarTimer">Timer</button>
+                    <button class="settings-nav-item" data-section="theme" data-tr="sidebarTheme">Theme</button>
+                    <button class="settings-nav-item" data-section="sound" data-tr="sidebarSound">Sound Effects</button>
+                    <button class="settings-nav-item" data-section="language" data-tr="sidebarLanguage">Language</button>
+                    <button class="settings-nav-item" data-section="display" data-tr="sidebarDisplay">Display Options</button>
+                    <button class="settings-nav-item" data-section="mood" data-tr="sidebarMood">Timer Mood</button>
+                    <button class="settings-nav-item" data-section="analytics" data-tr="sidebarAnalyticsLabel">Heatmap</button>
+                    <button class="settings-nav-item" data-section="data" data-tr="sidebarData">Data</button>
                 </div>
 
                 <!-- Content Area -->
@@ -332,7 +330,7 @@
                     
                     <!-- Timer Section -->
                     <div class="settings-section-content active" id="section-timer">
-                        <h3 class="section-title" id="st-timer">Timer Settings & Delay</h3>
+                        <h3 class="section-title" id="st-timer" data-tr="timerSettingsDelay">Timer Settings & Delay</h3>
                         <div class="setting-group">
                             <div class="slider-container">
                                 <div class="slider-value" id="holdDelayValue">Hold delay: 600 ms</div>
@@ -346,8 +344,8 @@
                         <div class="setting-group">
                             <div class="setting-row">
                                 <div>
-                                    <div class="slider-value" id="st-hideUiLabel">Hide UI During Solve</div>
-                                    <div class="setting-description" id="st-hideUiDesc">Hides everything except the timer while solving</div>
+                                    <div class="slider-value" id="st-hideUiLabel" data-tr="hideUiLabel">Hide UI During Solve</div>
+                                    <div class="setting-description" id="st-hideUiDesc" data-tr="hideUiDesc">Hides everything except the timer while solving</div>
                                 </div>
                                 <div class="toggle-switch toggle-switch--noshrink" id="hideUiToggle">
                                     <div class="toggle-slider"></div>
@@ -361,8 +359,8 @@
                         <div class="setting-group">
                             <div class="setting-row">
                                 <div>
-                                    <div class="slider-value" id="st-mouseStartLabel">Mouse Start</div>
-                                    <div class="setting-description" id="st-mouseStartDesc">Start and stop the timer with mouse click instead of spacebar</div>
+                                    <div class="slider-value" id="st-mouseStartLabel" data-tr="mouseStartLabel">Mouse Start</div>
+                                    <div class="setting-description" id="st-mouseStartDesc" data-tr="mouseStartDesc">Start and stop the timer with mouse click instead of spacebar</div>
                                 </div>
                                 <div class="toggle-switch toggle-switch--noshrink" id="mouseStartToggle">
                                     <div class="toggle-slider"></div>
@@ -373,27 +371,27 @@
 
                     <!-- Theme Section -->
                     <div class="settings-section-content" id="section-theme">
-                        <h3 class="section-title" id="st-theme">Interface Theme</h3>
+                        <h3 class="section-title" id="st-theme" data-tr="interfaceTheme">Interface Theme</h3>
                         <div class="setting-group">
                             <div class="theme-buttons">
                                 <button class="theme-btn" data-theme="light">
-                                    <span class="theme-icon">☀️</span>
-                                    <span class="theme-label">Light</span>
+                                    <span class="theme-icon"><span class="ui-icon icon-sun" aria-hidden="true"></span></span>
+                                    <span class="theme-label" data-tr="lightTheme">Light</span>
                                 </button>
                                 <button class="theme-btn active" data-theme="dark">
-                                    <span class="theme-icon">🌙</span>
-                                    <span class="theme-label">Dark</span>
+                                    <span class="theme-icon"><span class="ui-icon icon-moon" aria-hidden="true"></span></span>
+                                    <span class="theme-label" data-tr="darkTheme">Dark</span>
                                 </button>
                             </div>
                         </div>
 
                         <!-- ── Advanced Customization ── -->
                         <div class="custom-divider"></div>
-                        <h3 class="section-title" id="st-theme-custom">Advanced Customization</h3>
+                        <h3 class="section-title" id="st-theme-custom" data-tr="advancedCustomization">Advanced Customization</h3>
 
                         <!-- 1. Background -->
                         <div class="setting-group">
-                            <div class="slider-value">Background</div>
+                            <div class="slider-value" data-tr="background">Background</div>
                             <div class="bg-options" id="bgOptions">
                                 <!-- populated dynamically by JS based on current theme -->
                             </div>
@@ -401,7 +399,7 @@
 
                         <!-- 2. Accent Color -->
                         <div class="setting-group setting-group--mt">
-                            <div class="slider-value">Accent Color</div>
+                            <div class="slider-value" data-tr="accentColor">Accent Color</div>
                             <div class="accent-palette" id="accentPalette">
                                 <!-- populated by JS -->
                             </div>
@@ -409,38 +407,38 @@
 
                         <!-- 3. Font -->
                         <div class="setting-group setting-group--mt">
-                            <div class="slider-value">Font</div>
+                            <div class="slider-value" data-tr="font">Font</div>
                             <div class="font-options" id="fontOptions">
                                 <button class="font-btn active" data-font="default">
-                                    <div class="font-btn-name">Default</div>
+                                    <div class="font-btn-name" data-tr="fontDefault">Default</div>
                                     <div class="font-btn-preview" style="font-family:'Anybody',sans-serif;">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="mono">
-                                    <div class="font-btn-name">Mono</div>
+                                    <div class="font-btn-name" data-tr="fontMono">Mono</div>
                                     <div class="font-btn-preview" style="font-family:'JetBrains Mono',monospace;">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="rounded">
-                                    <div class="font-btn-name">Rounded</div>
+                                    <div class="font-btn-name" data-tr="fontRounded">Rounded</div>
                                     <div class="font-btn-preview" style="font-family:'Nunito',sans-serif;">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="tech">
-                                    <div class="font-btn-name">Tech</div>
+                                    <div class="font-btn-name" data-tr="fontTech">Tech</div>
                                     <div class="font-btn-preview" style="font-family:'Space Grotesk',sans-serif;">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="orbitron">
-                                    <div class="font-btn-name">Futuristic</div>
+                                    <div class="font-btn-name" data-tr="fontFuturistic">Futuristic</div>
                                     <div class="font-btn-preview" style="font-family:'Orbitron',sans-serif;font-size:0.82rem;">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="bebas">
-                                    <div class="font-btn-name">Bold</div>
+                                    <div class="font-btn-name" data-tr="fontBold">Bold</div>
                                     <div class="font-btn-preview" style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:0.06em;">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="playfair">
-                                    <div class="font-btn-name">Elegant</div>
+                                    <div class="font-btn-name" data-tr="fontElegant">Elegant</div>
                                     <div class="font-btn-preview" style="font-family:'Playfair Display',serif;">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="rajdhani">
-                                    <div class="font-btn-name">Timer</div>
+                                    <div class="font-btn-name" data-tr="fontTimer">Timer</div>
                                     <div class="font-btn-preview" style="font-family:'Rajdhani',sans-serif;letter-spacing:0.05em;">Aa 012</div>
                                 </button>
                             </div>
@@ -448,64 +446,64 @@
 
                         <!-- 4. Running Timer Color -->
                         <div class="custom-divider"></div>
-                        <h3 class="section-title" id="st-theme-timercolor">Running Timer Color</h3>
+                        <h3 class="section-title" id="st-theme-timercolor" data-tr="runningTimerColor">Running Timer Color</h3>
                         <div class="setting-group">
                             <div class="color-picker-new" id="colorPicker">
-                                <div class="color-option-new selected" data-color="#e8edf4" style="background: #e8edf4;" title="White"></div>
-                                <div class="color-option-new" data-color="#4ade80" style="background: #4ade80;" title="Green"></div>
-                                <div class="color-option-new" data-color="#60a5fa" style="background: #60a5fa;" title="Blue"></div>
-                                <div class="color-option-new" data-color="#fbbf24" style="background: #fbbf24;" title="Yellow"></div>
-                                <div class="color-option-new" data-color="#fb923c" style="background: #fb923c;" title="Orange"></div>
-                                <div class="color-option-new" data-color="#f87171" style="background: #f87171;" title="Red"></div>
-                                <div class="color-option-new" data-color="#a78bfa" style="background: #a78bfa;" title="Purple"></div>
-                                <div class="color-option-new" data-color="#9ca3af" style="background: #9ca3af;" title="Gray"></div>
+                                <div class="color-option-new selected" data-color="#e8edf4" style="background: #e8edf4;" data-tr-attr="title:colorWhite" title="White"></div>
+                                <div class="color-option-new" data-color="#4ade80" style="background: #4ade80;" data-tr-attr="title:colorGreen" title="Green"></div>
+                                <div class="color-option-new" data-color="#60a5fa" style="background: #60a5fa;" data-tr-attr="title:colorBlue" title="Blue"></div>
+                                <div class="color-option-new" data-color="#fbbf24" style="background: #fbbf24;" data-tr-attr="title:colorYellow" title="Yellow"></div>
+                                <div class="color-option-new" data-color="#fb923c" style="background: #fb923c;" data-tr-attr="title:colorOrange" title="Orange"></div>
+                                <div class="color-option-new" data-color="#f87171" style="background: #f87171;" data-tr-attr="title:colorRed" title="Red"></div>
+                                <div class="color-option-new" data-color="#a78bfa" style="background: #a78bfa;" data-tr-attr="title:colorPurple" title="Purple"></div>
+                                <div class="color-option-new" data-color="#9ca3af" style="background: #9ca3af;" data-tr-attr="title:colorGray" title="Gray"></div>
                             </div>
                         </div>
 
                         <!-- 5. Time Display Format -->
                         <div class="custom-divider"></div>
-                        <h3 class="section-title" id="st-theme-timeformat">Time Display Format</h3>
+                        <h3 class="section-title" id="st-theme-timeformat" data-tr="timeDisplayFormat">Time Display Format</h3>
                         <div class="setting-group">
                             <div class="segmented-control segmented-control--mt-xs">
                                 <button class="segmented-btn active" id="timeFormatSeconds" data-fmt="seconds">
                                     <span class="seg-dot"></span>
-                                    <span class="seg-title">Seconds</span>
+                                    <span class="seg-title" data-tr="formatSeconds">Seconds</span>
                                     <span class="seg-desc">65.89</span>
                                 </button>
                                 <button class="segmented-btn" id="timeFormatMinutes" data-fmt="minutes">
                                     <span class="seg-dot"></span>
-                                    <span class="seg-title">Minutes</span>
+                                    <span class="seg-title" data-tr="formatMinutes">Minutes</span>
                                     <span class="seg-desc">1:05.89</span>
                                 </button>
                             </div>
                             <div class="time-format-preview">
-                                <span class="time-format-preview-label">Example:</span>
+                                <span class="time-format-preview-label" data-tr="exampleLabel">Example:</span>
                                 <span class="time-format-preview-value" id="timeFormatPreview">65.89</span>
                             </div>
                         </div>
 
                         <!-- Theme Generator -->
                         <div class="custom-divider"></div>
-                        <h3 class="section-title">✨ Theme Generator</h3>
+                        <h3 class="section-title"><span class="ui-icon icon-sparkle" aria-hidden="true"></span> <span data-tr="themeGenerator">Theme Generator</span></h3>
                         <div class="setting-group">
                             <div class="theme-gen-wrap">
-                                <input type="text" id="themeGenInput" class="theme-gen-input"
+                                <input type="text" id="themeGenInput" data-tr-attr="placeholder:themeGenPlaceholder" class="theme-gen-input"
                                     placeholder="e.g. minimalist blue futuristic gradient...">
-                                <button class="theme-gen-btn" id="themeGenBtn">Generate</button>
+                                <button class="theme-gen-btn" id="themeGenBtn" data-tr="generate">Generate</button>
                             </div>
                             <div class="theme-gen-results" id="themeGenResults"></div>
                         </div>
 
                         <!-- Reset customization -->
-                        <button class="custom-reset-btn" id="resetCustomBtn">↺ Reset to base theme</button>
+                        <button class="custom-reset-btn" id="resetCustomBtn"><span class="ui-icon icon-arrow-counter-clockwise" aria-hidden="true"></span> <span data-tr="resetCustom">Reset to base theme</span></button>
                     </div>
 
                     <!-- Sound Effects Section -->
                     <div class="settings-section-content" id="section-sound">
-                        <h3 class="section-title" id="st-sound">Enable Sound Effects</h3>
+                        <h3 class="section-title" id="st-sound" data-tr="enableSoundEffects">Enable Sound Effects</h3>
                         <div class="setting-group">
                             <div class="setting-row">
-                                <span class="setting-label-new">Sound Effects</span>
+                                <span class="setting-label-new" data-tr="soundEffects">Sound Effects</span>
                                 <div class="toggle-switch" id="soundsToggle">
                                     <div class="toggle-slider"></div>
                                 </div>
@@ -514,12 +512,12 @@
 
                         <div class="custom-divider custom-divider--tight"></div>
 
-                        <h4 class="section-title" id="st-soundInspection">Inspection</h4>
+                        <h4 class="section-title" id="st-soundInspection" data-tr="inspection">Inspection</h4>
                         <div class="setting-group">
                             <div class="setting-row">
                                 <div class="setting-info">
-                                    <div class="setting-label-new" id="voiceInspectionLabel">Voice Warnings</div>
-                                    <div class="setting-description" id="voiceInspectionDesc">Announces "8 seconds" and "12 seconds" during inspection, like a WCA judge</div>
+                                    <div class="setting-label-new" id="voiceInspectionLabel" data-tr="voiceInspectionLabel">Voice Warnings</div>
+                                    <div class="setting-description" id="voiceInspectionDesc" data-tr="voiceInspectionDesc">Announces "8 seconds" and "12 seconds" during inspection, like a WCA judge</div>
                                 </div>
                                 <div class="toggle-switch" id="voiceInspectionToggle">
                                     <div class="toggle-slider"></div>
@@ -530,7 +528,7 @@
 
                     <!-- Language Section -->
                     <div class="settings-section-content" id="section-language">
-                        <h3 class="section-title" id="st-language">Language</h3>
+                        <h3 class="section-title" id="st-language" data-tr="language">Language</h3>
                         <div class="setting-group">
                             <div class="language-buttons">
                                 <button class="lang-btn-new active" data-lang="en">
@@ -545,20 +543,20 @@
 
                     <!-- Display Options Section -->
                     <div class="settings-section-content" id="section-display">
-                        <h3 class="section-title" id="st-display">Display Options</h3>
+                        <h3 class="section-title" id="st-display" data-tr="displayOptions">Display Options</h3>
                         <div class="setting-group">
                             <div class="checkbox-group">
                                 <label class="checkbox-item">
                                     <input type="checkbox" id="showAo5Checkbox" checked>
-                                    <span class="checkbox-label">Show Ao5</span>
+                                    <span class="checkbox-label" data-tr="showAo5">Show Ao5</span>
                                 </label>
                                 <label class="checkbox-item">
                                     <input type="checkbox" id="showAo12Checkbox" checked>
-                                    <span class="checkbox-label">Show Ao12</span>
+                                    <span class="checkbox-label" data-tr="showAo12">Show Ao12</span>
                                 </label>
                                 <label class="checkbox-item">
                                     <input type="checkbox" id="showAo100Checkbox">
-                                    <span class="checkbox-label">Show Ao100</span>
+                                    <span class="checkbox-label" data-tr="showAo100">Show Ao100</span>
                                 </label>
                             </div>
                         </div>
@@ -566,11 +564,11 @@
 
                     <!-- Timer Mood Section -->
                     <div class="settings-section-content" id="section-mood">
-                        <h3 class="section-title" id="st-mood">Timer Mood</h3>
+                        <h3 class="section-title" id="st-mood" data-tr="timerMood">Timer Mood</h3>
 
                         <!-- Commentary Language — independent from the UI language -->
                         <div class="setting-group setting-group--mb-sm">
-                            <div class="inspection-mode-label" id="commentaryLangLabel">Commentary Language</div>
+                            <div class="inspection-mode-label" id="commentaryLangLabel" data-tr="commentaryLangLabel">Commentary Language</div>
                             <div class="segmented-control">
                                 <button class="segmented-btn active" id="commentaryLangRu" data-clang="ru">
                                     <span class="seg-title">Русский</span>
@@ -584,28 +582,28 @@
                         <div class="setting-group">
                             <div class="mood-grid">
                                 <button class="mood-card active" data-mood="friend">
-                                    <span class="mood-card-icon">😊</span>
-                                    <span class="mood-card-label">Friend</span>
+                                    <span class="mood-card-icon"><span class="ui-icon icon-handshake" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodFriend">Friend</span>
                                 </button>
                                 <button class="mood-card" data-mood="teaser">
-                                    <span class="mood-card-icon">😏</span>
-                                    <span class="mood-card-label">Teaser</span>
+                                    <span class="mood-card-icon"><span class="ui-icon icon-megaphone-simple" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodTeaser">Teaser</span>
                                 </button>
                                 <button class="mood-card" data-mood="trainer">
-                                    <span class="mood-card-icon">🧠</span>
-                                    <span class="mood-card-label">Trainer</span>
+                                    <span class="mood-card-icon"><span class="ui-icon icon-brain" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodTrainer">Trainer</span>
                                 </button>
                                 <button class="mood-card" data-mood="enemy">
-                                    <span class="mood-card-icon">😈</span>
-                                    <span class="mood-card-label">Enemy</span>
+                                    <span class="mood-card-icon"><span class="ui-icon icon-skull" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodEnemy">Enemy</span>
                                 </button>
                                 <button class="mood-card" data-mood="rival">
-                                    <span class="mood-card-icon">♟️</span>
-                                    <span class="mood-card-label">Rival</span>
+                                    <span class="mood-card-icon"><span class="ui-icon icon-sword" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodRival">Rival</span>
                                 </button>
                             </div>
                             <button class="custom-phrases-open-btn" id="openCustomPhrases" type="button">
-                                <span class="custom-phrases-open-icon">✍</span>
+                                <span class="custom-phrases-open-icon"><span class="ui-icon icon-pencil-line" aria-hidden="true"></span></span>
                                 <span>
                                     <strong id="customPhrasesOpenTitle">Add your own phrases</strong>
                                     <small id="customPhrasesOpenDesc">Personal replies for every bot mood and event</small>
@@ -618,8 +616,8 @@
                         <div class="setting-group setting-group--mt-lg">
                             <div class="setting-row">
                                 <div class="setting-info">
-                                    <div class="setting-label-new" id="inspectionLabel">Inspection (15s)</div>
-                                    <div class="setting-description" id="inspectionDesc">Tap Space to start 15-second inspection before solve</div>
+                                    <div class="setting-label-new" id="inspectionLabel" data-tr="inspection">Inspection (15s)</div>
+                                    <div class="setting-description" id="inspectionDesc" data-tr="inspectionDesc">Tap Space to start 15-second inspection before solve</div>
                                 </div>
                                 <div class="toggle-switch" id="inspectionToggle">
                                     <div class="toggle-slider"></div>
@@ -628,17 +626,17 @@
 
                             <!-- Inspection Mode Segmented Control -->
                             <div class="inspection-mode-group" id="inspectionModeGroup">
-                                <div class="inspection-mode-label" id="inspectionModeLabel">Inspection Mode</div>
+                                <div class="inspection-mode-label" id="inspectionModeLabel" data-tr="inspectionMode">Inspection Mode</div>
                                 <div class="segmented-control">
                                     <button class="segmented-btn active" id="inspModeWca" data-imode="wca">
                                         <span class="seg-dot"></span>
                                         <span class="seg-title">WCA</span>
-                                        <span class="seg-desc" id="inspModeWcaDesc">DNF after inspection</span>
+                                        <span class="seg-desc" id="inspModeWcaDesc" data-tr="inspectionModeWca">DNF after inspection</span>
                                     </button>
                                     <button class="segmented-btn" id="inspModeTraining" data-imode="training">
                                         <span class="seg-dot"></span>
-                                        <span class="seg-title" id="inspModeTrainingTitle">Training</span>
-                                        <span class="seg-desc" id="inspModeTrainingDesc">auto-start after inspection</span>
+                                        <span class="seg-title" id="inspModeTrainingTitle" data-tr="inspectionModeTraining">Training</span>
+                                        <span class="seg-desc" id="inspModeTrainingDesc" data-tr="inspectionModeTrainingDesc">auto-start after inspection</span>
                                     </button>
                                 </div>
                             </div>
@@ -648,12 +646,12 @@
                     <!-- Data Section -->
                     <!-- Analytics Section -->
                     <div class="settings-section-content" id="section-analytics">
-                        <h3 class="section-title">Analytics</h3>
+                        <h3 class="section-title" data-tr="analyticsTitle">Analytics</h3>
 
                         <!-- Time format -->
                         <div class="setting-group">
                             <div class="setting-row">
-                                <span class="setting-label-new" id="st-analytics-clockformat">Clock Format</span>
+                                <span class="setting-label-new" id="st-analytics-clockformat" data-tr="clockFormat">Clock Format</span>
                             </div>
                             <div class="segmented-control segmented-control--mt-sm">
                                 <button class="segmented-btn active" id="clockFormat24" data-clockfmt="24">
@@ -674,16 +672,16 @@
                         <!-- Streak calendar week start -->
                         <div class="setting-group">
                             <div class="setting-row">
-                                <span class="setting-label-new" id="st-analytics-weekstart">Week starts on</span>
+                                <span class="setting-label-new" id="st-analytics-weekstart" data-tr="weekStartLabel">Week starts on</span>
                             </div>
                             <div class="segmented-control segmented-control--mt-sm">
                                 <button class="segmented-btn active" id="weekStartMonday" data-weekstart="monday">
                                     <span class="seg-dot"></span>
-                                    <span class="seg-title" id="st-weekstart-monday">Monday</span>
+                                    <span class="seg-title" id="st-weekstart-monday" data-tr="weekStartMonday">Monday</span>
                                 </button>
                                 <button class="segmented-btn" id="weekStartSunday" data-weekstart="sunday">
                                     <span class="seg-dot"></span>
-                                    <span class="seg-title" id="st-weekstart-sunday">Sunday</span>
+                                    <span class="seg-title" id="st-weekstart-sunday" data-tr="weekStartSunday">Sunday</span>
                                 </button>
                             </div>
                         </div>
@@ -691,11 +689,11 @@
                         <div class="custom-divider"></div>
 
                         <!-- Manual time offset -->
-                        <h3 class="section-title" id="st-analytics-currenttime">Current Time</h3>
+                        <h3 class="section-title" id="st-analytics-currenttime" data-tr="currentTime">Current Time</h3>
                         <div class="setting-group">
-                            <p class="setting-hint" id="st-analytics-hint">If your device clock is correct, leave this as-is. The heatmap uses your system time automatically.</p>
+                            <p class="setting-hint" id="st-analytics-hint" data-tr="timeOffsetHint">If your device clock is correct, leave this as-is. The heatmap uses your system time automatically.</p>
                             <div class="setting-row setting-row--spaced">
-                                <span class="setting-label-new" id="st-analytics-offset-label">Time offset (hours)</span>
+                                <span class="setting-label-new" id="st-analytics-offset-label" data-tr="timeOffsetLabel">Time offset (hours)</span>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <button class="analytics-offset-btn" id="offsetMinus">−</button>
                                     <span class="analytics-offset-value" id="analyticsOffsetValue">0</span>
@@ -707,12 +705,12 @@
                     </div>
 
                     <div class="settings-section-content" id="section-data">
-                        <h3 class="section-title" id="st-data">Data Management</h3>
+                        <h3 class="section-title" id="st-data" data-tr="dataManagement">Data Management</h3>
                         <div class="setting-group">
-                            <button class="data-btn secondary" id="exportCsvBtn">Export to CSV</button>
-                            <button class="data-btn secondary" id="exportJsonBtn">Export to JSON</button>
-                            <button class="data-btn secondary" id="importExportDataBtn">Import / Export</button>
-                            <button class="data-btn danger" id="resetDataBtn">Reset Current Session</button>
+                            <button class="data-btn secondary" id="exportCsvBtn" data-tr="exportCSV">Export to CSV</button>
+                            <button class="data-btn secondary" id="exportJsonBtn" data-tr="exportJSON">Export to JSON</button>
+                            <button class="data-btn secondary" id="importExportDataBtn" data-tr="importExport">Import / Export</button>
+                            <button class="data-btn danger" id="resetDataBtn" data-tr="resetSession">Reset Current Session</button>
                         </div>
 
                         <div class="custom-divider custom-divider--tight"></div>
@@ -721,8 +719,8 @@
                         <div class="setting-group">
                             <div class="setting-row">
                                 <div>
-                                    <div class="slider-value" id="st-autoExportLabel">Auto-Export</div>
-                                    <div class="setting-description" id="st-autoExportDesc">Automatically export your solves every N attempts</div>
+                                    <div class="slider-value" id="st-autoExportLabel" data-tr="autoExportLabel">Auto-Export</div>
+                                    <div class="setting-description" id="st-autoExportDesc" data-tr="autoExportDesc">Automatically export your solves every N attempts</div>
                                 </div>
                                 <div class="toggle-switch toggle-switch--noshrink" id="autoExportToggle">
                                     <div class="toggle-slider"></div>
@@ -731,12 +729,12 @@
 
                             <div id="autoExportOptions">
                                 <div class="setting-row setting-row--mb">
-                                    <label class="setting-description setting-description--flush" for="autoExportEveryInput" id="st-autoExportEveryLabel">Every N solves</label>
+                                    <label class="setting-description setting-description--flush" for="autoExportEveryInput" id="st-autoExportEveryLabel" data-tr="autoExportEveryLabel">Every N solves</label>
                                     <input class="new-session-input" type="text" id="autoExportEveryInput" autocomplete="off">
                                 </div>
 
                                 <div class="setting-row setting-row--mb">
-                                    <label class="setting-description setting-description--flush" for="autoExportFormatSelect" id="st-autoExportFormatLabel">Format</label>
+                                    <label class="setting-description setting-description--flush" for="autoExportFormatSelect" id="st-autoExportFormatLabel" data-tr="autoExportFormatLabel">Format</label>
                                     <div class="discipline-select-wrapper discipline-select-wrapper--narrow">
                                         <select class="discipline-select" id="autoExportFormatSelect">
                                             <option value="firecube">Next Cube Pro (JSON)</option>
@@ -750,9 +748,9 @@
 
                                 <!-- Desktop only (File System Access API — no mobile browser supports it) -->
                                 <div id="autoExportFolderRow" class="autoexport-folder-block">
-                                    <div class="setting-description" id="st-autoExportFolderDesc">Saves straight to a folder, no download prompt</div>
+                                    <div class="setting-description" id="st-autoExportFolderDesc" data-tr="autoExportFolderDesc">Saves straight to a folder, no download prompt</div>
                                     <div class="autoexport-folder-status" id="autoExportFolderStatus">No folder selected — files will go to Downloads</div>
-                                    <button class="data-btn secondary" id="autoExportChooseFolderBtn">📁 Choose Folder</button>
+                                    <button class="data-btn secondary" id="autoExportChooseFolderBtn"><span class="ui-icon icon-folder-open" aria-hidden="true"></span> <span id="autoExportFolderBtnLabel">Choose Folder</span></button>
                                 </div>
                             </div>
                         </div>
@@ -776,11 +774,11 @@
                             <label class="custom-phrases-field">
                                 <span id="customPhrasesMoodLabel">Bot mood</span>
                                 <select class="custom-phrases-select" id="customPhrasesMood">
-                                    <option value="friend">😊 Friend</option>
-                                    <option value="teaser">😏 Teaser</option>
-                                    <option value="trainer">🧠 Trainer</option>
-                                    <option value="enemy">😈 Enemy</option>
-                                    <option value="rival">♟️ Rival</option>
+                                    <option value="friend">Friend</option>
+                                    <option value="teaser">Teaser</option>
+                                    <option value="trainer">Trainer</option>
+                                    <option value="enemy">Enemy</option>
+                                    <option value="rival">Rival</option>
                                 </select>
                             </label>
                             <label class="custom-phrases-field">
@@ -813,70 +811,45 @@
         </div>
     </div>
 
-    <!-- Daily Scramble -->
-    <div class="new-session-overlay" id="dailyChallengeOverlay">
-        <div class="new-session-modal daily-challenge-modal">
-            <div class="daily-challenge-heading">
-                <div>
-                    <div class="new-session-title" id="dailyChallengeTitle">Daily Scramble</div>
-                    <div class="daily-challenge-date" id="dailyChallengeDate"></div>
-                </div>
-                <span class="daily-challenge-calendar">📅</span>
-            </div>
-
-            <div class="daily-challenge-status" id="dailyChallengeStatus">Loading today’s scramble…</div>
-            <div class="daily-challenge-content hidden" id="dailyChallengeContent">
-                <div class="daily-challenge-puzzle" id="dailyChallengePuzzle"></div>
-                <div class="daily-challenge-scramble" id="dailyChallengeScramble"></div>
-                <div class="daily-challenge-note hidden" id="dailyChallengeNote"></div>
-            </div>
-
-            <div class="new-session-actions daily-challenge-actions">
-                <button class="new-session-btn cancel" id="dailyChallengeCloseBtn">Close</button>
-                <button class="new-session-btn primary hidden" id="dailyChallengeSolveBtn">Solve this scramble</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Activity streak calendar -->
     <div class="new-session-overlay" id="streakOverlay">
         <div class="new-session-modal streak-modal" role="dialog" aria-modal="true" aria-labelledby="streakModalTitle">
             <div class="streak-modal-heading">
                 <div>
-                    <div class="new-session-title" id="streakModalTitle">Activity</div>
-                    <div class="streak-modal-subtitle" id="streakModalSubtitle">Your solving activity across all sessions</div>
+                    <div class="new-session-title" id="streakModalTitle" data-tr="streakTitle">Activity</div>
+                    <div class="streak-modal-subtitle" id="streakModalSubtitle" data-tr="streakSubtitle">Your solving activity across all sessions</div>
                 </div>
-                <button class="streak-close-icon" id="streakCloseIcon" type="button" aria-label="Close">×</button>
+                <button class="streak-close-icon" id="streakCloseIcon" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
             </div>
 
             <div class="streak-summary">
                 <div class="streak-summary-card current">
-                    <span class="streak-summary-icon">🔥</span>
-                    <div><strong id="currentStreakValue">0</strong><span id="currentStreakLabel">Current streak</span></div>
+                    <span class="streak-summary-icon"><span class="ui-icon icon-fire" aria-hidden="true"></span></span>
+                    <div><strong id="currentStreakValue">0</strong><span id="currentStreakLabel" data-tr="streakCurrent">Current streak</span></div>
                 </div>
                 <div class="streak-summary-card best">
-                    <span class="streak-summary-icon">🏆</span>
-                    <div><strong id="bestStreakValue">0</strong><span id="bestStreakLabel">Best streak</span></div>
+                    <span class="streak-summary-icon"><span class="ui-icon icon-trophy" aria-hidden="true"></span></span>
+                    <div><strong id="bestStreakValue">0</strong><span id="bestStreakLabel" data-tr="streakBest">Best streak</span></div>
                 </div>
                 <div class="streak-summary-card total">
-                    <span class="streak-summary-icon">📅</span>
-                    <div><strong id="activeDaysValue">0</strong><span id="activeDaysLabel">Active days</span></div>
+                    <span class="streak-summary-icon"><span class="ui-icon icon-calendar-check" aria-hidden="true"></span></span>
+                    <div><strong id="activeDaysValue">0</strong><span id="activeDaysLabel" data-tr="streakActiveDays">Active days</span></div>
                 </div>
             </div>
 
             <div class="streak-calendar-shell">
                 <div class="streak-month-navigation">
-                    <button class="streak-month-arrow" id="streakPrevMonth" type="button" aria-label="Previous month">‹</button>
+                    <button class="streak-month-arrow" id="streakPrevMonth" data-tr-attr="aria-label:streakPreviousMonth" type="button" aria-label="Previous month">‹</button>
                     <strong id="streakMonthTitle"></strong>
-                    <button class="streak-month-arrow" id="streakNextMonth" type="button" aria-label="Next month">›</button>
+                    <button class="streak-month-arrow" id="streakNextMonth" data-tr-attr="aria-label:streakNextMonth" type="button" aria-label="Next month">›</button>
                 </div>
                 <div class="streak-month-weekdays" id="streakWeekdays"></div>
                 <div class="streak-month-calendar" id="streakCalendar"></div>
             </div>
 
             <div class="streak-footer">
-                <span id="streakCalendarHint">Each square is one day</span>
-                <div class="streak-legend"><span id="streakLessLabel">Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span id="streakMoreLabel">More</span></div>
+                <span id="streakCalendarHint" data-tr="streakHint">Each square is one day</span>
+                <div class="streak-legend"><span id="streakLessLabel" data-tr="streakLess">Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span id="streakMoreLabel" data-tr="streakMore">More</span></div>
             </div>
         </div>
     </div>
@@ -886,7 +859,7 @@
         <div class="new-session-modal progression-modal" role="dialog" aria-modal="true" aria-labelledby="progressionTitle">
             <div class="progression-heading">
                 <div><div class="new-session-title" id="progressionTitle">Progress</div></div>
-                <button class="streak-close-icon" id="progressionClose" type="button" aria-label="Close">×</button>
+                <button class="streak-close-icon" id="progressionClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
             </div>
             <div class="progression-wallet">
                 <div><img class="economy-icon" src="./images/shop/coin.png" alt=""><strong id="progressionCoins">0</strong><small>Coins</small></div>
@@ -910,14 +883,14 @@
         <div class="settings-modal-new shop-modal">
             <div class="settings-header-new">
                 <h2 class="settings-title-new" id="shopTitle">Shop</h2>
-                <button class="settings-close-new" id="shopClose" type="button" aria-label="Close">×</button>
+                <button class="settings-close-new" id="shopClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
             </div>
             <div class="settings-body shop-body">
                 <div class="settings-sidebar shop-sidebar">
-                    <button class="settings-nav-item" data-shop-section="skins"><span>🎨</span><span id="shopSkinsTab">Skins</span></button>
-                    <button class="settings-nav-item shop-nav-locked" disabled><span>✨</span><span id="shopEffectsTab">Effects</span><small id="shopEffectsSoon">Soon</small></button>
-                    <button class="settings-nav-item active" data-shop-section="items"><span>🎒</span><span id="shopItemsTab">Items</span></button>
-                    <button class="settings-nav-item" data-shop-section="titles"><span>🏷️</span><span id="shopTitlesTab">Titles</span></button>
+                    <button class="settings-nav-item" data-shop-section="skins"><span class="ui-icon icon-palette" aria-hidden="true"></span><span id="shopSkinsTab">Skins</span></button>
+                    <button class="settings-nav-item shop-nav-locked" disabled><span class="ui-icon icon-sparkle" aria-hidden="true"></span><span id="shopEffectsTab">Effects</span><small id="shopEffectsSoon">Soon</small></button>
+                    <button class="settings-nav-item active" data-shop-section="items"><span class="ui-icon icon-backpack" aria-hidden="true"></span><span id="shopItemsTab">Items</span></button>
+                    <button class="settings-nav-item" data-shop-section="titles"><span class="ui-icon icon-tag" aria-hidden="true"></span><span id="shopTitlesTab">Titles</span></button>
                 </div>
                 <div class="settings-content-area shop-content">
                     <div class="shop-wallet-line"><span><img class="economy-icon" src="./images/shop/coin.png" alt=""><strong id="shopCoins">0</strong></span><span><img class="economy-icon" src="./images/shop/streak-freeze.png" alt=""><strong id="shopFreezes">0</strong></span><span><img class="economy-icon" src="./images/shop/coin-booster.png" alt=""><strong id="shopBoosters">0</strong></span><span><img class="economy-icon" src="./images/shop/dnf-insurance.png" alt=""><strong id="shopInsurance">0</strong></span></div>
@@ -957,9 +930,9 @@
     <div class="settings-overlay metal-fx-overlay" id="metalFxOverlay">
         <section class="metal-fx-modal" role="dialog" aria-modal="true" aria-labelledby="metalFxTitle">
             <header class="metal-fx-header">
-                <button class="metal-fx-back hidden" id="metalFxBack" type="button">←</button>
-                <div><span class="metal-fx-eyebrow">LEGENDARY · 10 000 🪙 / SLOT</span><h2 id="metalFxTitle">Liquid Metal FX</h2></div>
-                <button class="settings-close-new" id="metalFxClose" type="button" aria-label="Close">×</button>
+                <button class="metal-fx-back hidden" id="metalFxBack" data-tr-attr="aria-label:back" type="button">←</button>
+                <div><span class="metal-fx-eyebrow">LEGENDARY · 10 000 <span class="ui-icon icon-coin" aria-hidden="true"></span> / SLOT</span><h2 id="metalFxTitle">Liquid Metal FX</h2></div>
+                <button class="settings-close-new" id="metalFxClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
             </header>
             <div class="metal-fx-library" id="metalFxLibraryPanel">
                 <p class="metal-fx-copy" id="metalFxLibraryCopy"></p>
@@ -995,22 +968,21 @@
                     <span class="leaderboard-eyebrow">NEXT CUBE PRO</span>
                     <h2 id="leaderboardTitle">Leaderboard</h2>
                 </div>
-                <button class="leaderboard-close" id="leaderboardClose" type="button" aria-label="Close">×</button>
+                <button class="leaderboard-close" id="leaderboardClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
             </header>
             <div class="leaderboard-filters">
                 <label><span id="leaderboardGroupLabel">Rating</span><select id="leaderboardGroup"></select></label>
                 <label id="leaderboardPuzzleField"><span id="leaderboardPuzzleLabel">Puzzle</span><select id="leaderboardPuzzle"></select></label>
                 <label id="leaderboardAverageField"><span id="leaderboardAverageLabel">Average</span><select id="leaderboardAverage"></select></label>
-                <label id="leaderboardDateField"><span id="leaderboardDateLabel">Date</span><select id="leaderboardDate"></select></label>
             </div>
             <div class="leaderboard-context" id="leaderboardContext"></div>
             <div class="leaderboard-table-head"><span>#</span><span id="leaderboardPlayerLabel">Player</span><span id="leaderboardResultLabel">Result</span></div>
             <div class="leaderboard-list" id="leaderboardList"></div>
             <div class="leaderboard-status hidden" id="leaderboardStatus"></div>
             <footer class="leaderboard-footer">
-                <button id="leaderboardPrev" type="button">←</button>
+                <button id="leaderboardPrev" data-tr-attr="aria-label:previousPage" type="button">←</button>
                 <span id="leaderboardPage">1</span>
-                <button id="leaderboardNext" type="button">→</button>
+                <button id="leaderboardNext" data-tr-attr="aria-label:nextPage" type="button">→</button>
             </footer>
         </section>
     </div>
@@ -1019,10 +991,10 @@
     <div class="statistics-overlay" id="statisticsOverlay">
         <div class="statistics-modal">
             <div class="statistics-header">
-                <h2 class="statistics-title">Statistics</h2>
+                <h2 class="statistics-title" data-tr="statisticsTitle">Statistics</h2>
                 <div class="statistics-header-actions">
-                    <button class="stats-export-img-btn" id="exportImageBtn">🖼 Export Image</button>
-                    <button class="statistics-close" id="closeStatistics">×</button>
+                    <button class="stats-export-img-btn" id="exportImageBtn"><span class="ui-icon icon-image" aria-hidden="true"></span> <span data-tr="exportImageTitle">Export Image</span></button>
+                    <button class="statistics-close" id="closeStatistics" data-tr-attr="aria-label:close">×</button>
                 </div>
             </div>
             
@@ -1030,27 +1002,27 @@
                 <!-- Summary Cards -->
                 <div class="stats-summary">
                     <div class="stat-card">
-                        <div class="stat-card-label">Best Single</div>
+                        <div class="stat-card-label" data-tr="bestSingle">Best Single</div>
                         <div class="stat-card-value" id="statBestSingle">--</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-card-label">Best Ao5</div>
+                        <div class="stat-card-label" data-tr="bestAo5">Best Ao5</div>
                         <div class="stat-card-value" id="statBestAo5">--</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-card-label">Best Ao12</div>
+                        <div class="stat-card-label" data-tr="bestAo12">Best Ao12</div>
                         <div class="stat-card-value" id="statBestAo12">--</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-card-label">Best Ao100</div>
+                        <div class="stat-card-label" data-tr="bestAo100">Best Ao100</div>
                         <div class="stat-card-value" id="statBestAo100">--</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-card-label">Session Average</div>
+                        <div class="stat-card-label" data-tr="sessionAverage">Session Average</div>
                         <div class="stat-card-value" id="statSessionAvg">--</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-card-label">Total Solves</div>
+                        <div class="stat-card-label" data-tr="totalSolves">Total Solves</div>
                         <div class="stat-card-value" id="statTotalSolves">0</div>
                     </div>
                 </div>
@@ -1058,18 +1030,18 @@
                 <!-- Main Chart -->
                 <div class="chart-section">
                     <div class="chart-section-header">
-                        <div class="chart-section-title">Session Progress</div>
+                        <div class="chart-section-title" data-tr="progressChart">Session Progress</div>
                         <div class="chart-zoom-controls">
-                            <span class="chart-zoom-hint" id="chartZoomHint">Ctrl+Wheel to zoom · Drag to pan</span>
+                            <span class="chart-zoom-hint" id="chartZoomHint" data-tr="chartZoomHint">Ctrl+Wheel to zoom · Drag to pan</span>
                             <button class="chart-reset-btn" id="chartResetZoom" disabled>
-                                ⊡ Reset Zoom
+                                <span class="ui-icon icon-arrows-in" aria-hidden="true"></span> <span data-tr="resetZoom">Reset Zoom</span>
                             </button>
                         </div>
                     </div>
                     <div class="chart-controls">
                         <label class="chart-toggle">
                             <input type="checkbox" id="toggleSingles" checked>
-                            <span>Singles</span>
+                            <span data-tr="singles">Singles</span>
                         </label>
                         <label class="chart-toggle">
                             <input type="checkbox" id="toggleAo5" checked>
@@ -1093,7 +1065,7 @@
                 <div class="additional-stats">
                     <!-- Histogram -->
                     <div class="stats-block">
-                        <div class="stats-block-title" id="st-stat-distribution">Time Distribution</div>
+                        <div class="stats-block-title" id="st-stat-distribution" data-tr="timeDistribution">Time Distribution</div>
                         <div class="histogram-container">
                             <canvas id="histogramCanvas"></canvas>
                         </div>
@@ -1101,29 +1073,29 @@
 
                     <!-- Details -->
                     <div class="stats-block">
-                        <div class="stats-block-title" id="st-stat-details">Session Details</div>
+                        <div class="stats-block-title" id="st-stat-details" data-tr="sessionDetails">Session Details</div>
                         <div class="stats-row">
-                            <span class="stats-row-label">Best Solve</span>
+                            <span class="stats-row-label" data-tr="bestSolve">Best Solve</span>
                             <span class="stats-row-value" id="detailBestSolve">--</span>
                         </div>
                         <div class="stats-row">
-                            <span class="stats-row-label">Worst Solve</span>
+                            <span class="stats-row-label" data-tr="worstSolve">Worst Solve</span>
                             <span class="stats-row-value" id="detailWorstSolve">--</span>
                         </div>
                         <div class="stats-row">
-                            <span class="stats-row-label">DNFs</span>
+                            <span class="stats-row-label" data-tr="dnfs">DNFs</span>
                             <span class="stats-row-value" id="detailDNFs">0</span>
                         </div>
                         <div class="stats-row">
-                            <span class="stats-row-label">+2 Penalties</span>
+                            <span class="stats-row-label" data-tr="penalties">+2 Penalties</span>
                             <span class="stats-row-value" id="detailPenalties">0</span>
                         </div>
                         <div class="stats-row">
-                            <span class="stats-row-label">Mean</span>
+                            <span class="stats-row-label" data-tr="mean">Mean</span>
                             <span class="stats-row-value" id="detailMean">--</span>
                         </div>
                         <div class="stats-row">
-                            <span class="stats-row-label">Standard Deviation</span>
+                            <span class="stats-row-label" data-tr="stdDev">Standard Deviation</span>
                             <span class="stats-row-value" id="detailStdDev">--</span>
                         </div>
                     </div>
@@ -1133,7 +1105,7 @@
                 <div class="additional-stats">
                     <!-- Clean / +2 / DNF split -->
                     <div class="stats-block">
-                        <div class="stats-block-title" id="st-stat-penalty-pie">Clean vs Penalties</div>
+                        <div class="stats-block-title" id="st-stat-penalty-pie" data-tr="penaltyPieTitle">Clean vs Penalties</div>
                         <div class="pie-chart-container">
                             <canvas id="penaltyPieCanvas"></canvas>
                         </div>
@@ -1142,7 +1114,7 @@
 
                     <!-- Solves by discipline -->
                     <div class="stats-block" id="disciplinePieBlock">
-                        <div class="stats-block-title" id="st-stat-discipline-pie">Solves by Puzzle</div>
+                        <div class="stats-block-title" id="st-stat-discipline-pie" data-tr="disciplinePieTitle">Solves by Puzzle</div>
                         <div class="pie-chart-container">
                             <canvas id="disciplinePieCanvas"></canvas>
                         </div>
@@ -1151,7 +1123,7 @@
 
                     <!-- Solves by subsession -->
                     <div class="stats-block" id="subsessionPieBlock">
-                        <div class="stats-block-title" id="st-stat-subsession-pie">Solves by Subsession</div>
+                        <div class="stats-block-title" id="st-stat-subsession-pie" data-tr="subsessionPieTitle">Solves by Subsession</div>
                         <div class="pie-chart-container">
                             <canvas id="subsessionPieCanvas"></canvas>
                         </div>
@@ -1163,13 +1135,13 @@
                 <div class="additional-stats">
                     <!-- Subsessions stats block -->
                     <div class="stats-block" id="subsessionsBlock">
-                        <div class="stats-block-title" id="st-stat-subsessions">Subsessions</div>
+                        <div class="stats-block-title" id="st-stat-subsessions" data-tr="subsessionsTitle">Subsessions</div>
                         <div id="subsessionsList" class="subsessions-stats-list"></div>
                     </div>
 
                     <!-- Trend block -->
                     <div class="stats-block" id="trendBlock">
-                        <div class="stats-block-title" id="st-stat-trend">Progress Trend</div>
+                        <div class="stats-block-title" id="st-stat-trend" data-tr="trendTitle">Progress Trend</div>
                         <div class="trend-container" id="trendContainer">
                             <div class="trend-arrow-wrap" id="trendArrowWrap">
                                 <span class="trend-arrow" id="trendArrow">→</span>
@@ -1193,11 +1165,11 @@
 
                     <!-- Heatmap block -->
                     <div class="stats-block" id="heatmapBlock">
-                        <div class="stats-block-title" id="st-stat-heatmap">Time of Day Heatmap</div>
+                        <div class="stats-block-title" id="st-stat-heatmap" data-tr="heatmapTitle">Time of Day Heatmap</div>
                         <div class="heatmap-container" id="heatmapContainer">
                             <canvas id="heatmapCanvas"></canvas>
                         </div>
-                        <div class="heatmap-hint" id="heatmapHint">Shows your average solve time by hour of day</div>
+                        <div class="heatmap-hint" id="heatmapHint" data-tr="heatmapHint">Shows your average solve time by hour of day</div>
                     </div>
                 </div>
             </div>
@@ -1206,8 +1178,8 @@
     <div class="sessions-overlay" id="sessionsOverlay">
         <div class="sessions-modal">
             <div class="sessions-header">
-                <h2 class="sessions-title">Sessions</h2>
-                <button class="sessions-close" id="closeSessions">×</button>
+                <h2 class="sessions-title" data-tr="sessionsTitle">Sessions</h2>
+                <button class="sessions-close" id="closeSessions" data-tr-attr="aria-label:close">×</button>
             </div>
             
             <div class="sessions-content">
@@ -1223,11 +1195,11 @@
 
                     <div class="session-stats-grid">
                         <div class="session-stat-card">
-                            <div class="session-stat-label">Solves</div>
+                            <div class="session-stat-label" data-tr="totalSolves">Solves</div>
                             <div class="session-stat-value" id="sessionSolves">0</div>
                         </div>
                         <div class="session-stat-card">
-                            <div class="session-stat-label">Best</div>
+                            <div class="session-stat-label" data-tr="bestSolve">Best</div>
                             <div class="session-stat-value" id="sessionBest">--</div>
                         </div>
                         <div class="session-stat-card">
@@ -1243,7 +1215,7 @@
                             <div class="session-stat-value" id="sessionAo100">--</div>
                         </div>
                         <div class="session-stat-card">
-                            <div class="session-stat-label">Avg</div>
+                            <div class="session-stat-label" data-tr="mean">Avg</div>
                             <div class="session-stat-value" id="sessionAvg">--</div>
                         </div>
                     </div>
@@ -1251,19 +1223,19 @@
                     <!-- Solve History -->
                     <div class="solve-history-section" id="solveHistorySection" style="display: none;">
                         <div class="solve-history-header">
-                            <h3 class="solve-history-title">Solve History</h3>
-                            <button class="solve-history-close" id="closeSolveHistory">×</button>
+                            <h3 class="solve-history-title" data-tr="solveHistory">Solve History</h3>
+                            <button class="solve-history-close" id="closeSolveHistory" data-tr-attr="aria-label:close">×</button>
                         </div>
                         <div class="solve-history-table-container">
                             <table class="solve-history-table">
                                 <thead>
                                     <tr>
                                         <th>#</th>
-                                        <th>Time</th>
+                                        <th data-tr="time">Time</th>
                                         <th>Ao5</th>
                                         <th>Ao12</th>
                                         <th>Ao100</th>
-                                        <th>Scramble</th>
+                                        <th data-tr="scramble">Scramble</th>
                                     </tr>
                                 </thead>
                                 <tbody id="solveHistoryTableBody">
@@ -1274,11 +1246,11 @@
                     </div>
 
                     <div class="session-actions">
-                        <button class="session-action-btn primary" id="newSessionBtn">+ New Session</button>
-                        <button class="session-action-btn secondary" id="renameSessionBtn">Rename</button>
-                        <button class="session-action-btn secondary" id="resetSessionBtn">Reset Session</button>
-                        <button class="session-action-btn danger" id="deleteSessionBtn">Delete Session</button>
-                        <button class="session-action-btn secondary" id="exportSessionBtn">Export CSV</button>
+                        <button class="session-action-btn primary" id="newSessionBtn" data-tr="newSession">+ New Session</button>
+                        <button class="session-action-btn secondary" id="renameSessionBtn" data-tr="rename">Rename</button>
+                        <button class="session-action-btn secondary" id="resetSessionBtn" data-tr="resetSession">Reset Session</button>
+                        <button class="session-action-btn danger" id="deleteSessionBtn" data-tr="deleteSession">Delete Session</button>
+                        <button class="session-action-btn secondary" id="exportSessionBtn" data-tr="exportSession">Export CSV</button>
                     </div>
                 </div>
             </div>
@@ -1287,28 +1259,28 @@
 
     <!-- Hotkey Hint Bar -->
     <div class="hotkey-hint" id="hotkeyHint">
-        <kbd>S</kbd> <span id="hotkeySessionsLabel">Sessions</span> &nbsp;·&nbsp;
-        <kbd>N</kbd> <span id="hotkeyAchievementsLabel">Achievements</span> &nbsp;·&nbsp;
-        <kbd>M</kbd> <span id="hotkeyShopLabel">Shop</span> &nbsp;·&nbsp;
-        <kbd>C</kbd> <span id="hotkeyStatsLabel">Stats</span> &nbsp;·&nbsp;
-        <kbd>D</kbd> <span id="hotkeyDnfLabel">DNF</span> &nbsp;·&nbsp;
-        <kbd>+</kbd> <span id="hotkeyPlusTwoLabel">+2</span> &nbsp;·&nbsp;
-        <kbd>Del</kbd> <span id="hotkeyDeleteLabel">Delete</span> &nbsp;·&nbsp;
-        <kbd>E</kbd> <span id="hotkeyEditLabel">Edit</span>
+        <kbd>S</kbd> <span id="hotkeySessionsLabel" data-tr="hotkeySessions">Sessions</span> &nbsp;·&nbsp;
+        <kbd>N</kbd> <span id="hotkeyAchievementsLabel" data-tr="hotkeyAchievements">Achievements</span> &nbsp;·&nbsp;
+        <kbd>M</kbd> <span id="hotkeyShopLabel" data-tr="hotkeyShop">Shop</span> &nbsp;·&nbsp;
+        <kbd>C</kbd> <span id="hotkeyStatsLabel" data-tr="hotkeyStats">Stats</span> &nbsp;·&nbsp;
+        <kbd>D</kbd> <span id="hotkeyDnfLabel" data-tr="dnf">DNF</span> &nbsp;·&nbsp;
+        <kbd>+</kbd> <span id="hotkeyPlusTwoLabel" data-tr="plusTwo">+2</span> &nbsp;·&nbsp;
+        <kbd>Del</kbd> <span id="hotkeyDeleteLabel" data-tr="hotkeyDelete">Delete</span> &nbsp;·&nbsp;
+        <kbd>E</kbd> <span id="hotkeyEditLabel" data-tr="hotkeyEdit">Edit</span>
     </div>
 
     <!-- New Session Modal -->
     <div class="new-session-overlay" id="newSessionOverlay">
         <div class="new-session-modal">
-            <div class="new-session-title">New Session</div>
+            <div class="new-session-title" data-tr="newSessionTitle">New Session</div>
 
             <div class="new-session-field">
-                <label class="new-session-label" for="newSessionName">Name</label>
-                <input class="new-session-input" type="text" id="newSessionName" placeholder="Session name…" autocomplete="off">
+                <label class="new-session-label" for="newSessionName" data-tr="name">Name</label>
+                <input class="new-session-input" type="text" id="newSessionName" data-tr-attr="placeholder:sessionNamePlaceholder" placeholder="Session name…" autocomplete="off">
             </div>
 
             <div class="new-session-field">
-                <label class="new-session-label" for="newSessionDiscipline">Discipline</label>
+                <label class="new-session-label" for="newSessionDiscipline" data-tr="exportOptDiscipline">Discipline</label>
                 <div class="discipline-select-wrapper">
                     <select class="discipline-select" id="newSessionDiscipline">
                         <option value="3x3">3x3 Cube</option>
@@ -1326,8 +1298,8 @@
             </div>
 
             <div class="new-session-actions">
-                <button class="new-session-btn cancel" id="newSessionCancel">Cancel</button>
-                <button class="new-session-btn primary" id="newSessionCreate">Create</button>
+                <button class="new-session-btn cancel" id="newSessionCancel" data-tr="cancel">Cancel</button>
+                <button class="new-session-btn primary" id="newSessionCreate" data-tr="subsessionCreate">Create</button>
             </div>
         </div>
     </div>
@@ -1364,10 +1336,10 @@
     <!-- Import / Export menu -->
     <div class="new-session-overlay" id="importExportOverlay">
         <div class="new-session-modal ie-modal">
-            <div class="new-session-title" id="ieModalTitle">Import / Export</div>
+            <div class="new-session-title" id="ieModalTitle" data-tr="importExport">Import / Export</div>
 
             <div class="ie-section">
-                <div class="ie-section-title" id="ieExportTitle">EXPORT TO</div>
+                <div class="ie-section-title" id="ieExportTitle" data-tr="ieExportTitle">EXPORT TO</div>
                 <div class="ie-menu">
                     <button class="ie-menu-item" data-export="firecube"><span>Next Cube Pro <span class="ie-menu-sub">(JSON)</span></span><span class="ie-arrow">›</span></button>
                     <button class="ie-menu-item" data-export="cstimer"><span>csTimer</span><span class="ie-arrow">›</span></button>
@@ -1378,7 +1350,7 @@
             </div>
 
             <div class="ie-section">
-                <div class="ie-section-title" id="ieImportTitle">IMPORT FROM</div>
+                <div class="ie-section-title" id="ieImportTitle" data-tr="ieImportTitle">IMPORT FROM</div>
                 <div class="ie-menu">
                     <button class="ie-menu-item" data-import="firecube"><span>Next Cube Pro <span class="ie-menu-sub">(JSON)</span></span><span class="ie-arrow">›</span></button>
                     <button class="ie-menu-item" data-import="cstimer"><span>csTimer <span class="ie-menu-sub">(.txt)</span></span><span class="ie-arrow">›</span></button>
@@ -1389,7 +1361,7 @@
             </div>
 
             <div class="new-session-actions">
-                <button class="new-session-btn cancel" id="ieCloseBtn">Close</button>
+                <button class="new-session-btn cancel" id="ieCloseBtn" data-tr="close">Close</button>
             </div>
         </div>
     </div>
@@ -1397,27 +1369,27 @@
     <!-- Auth: login + register, UI only for now -->
     <div class="new-session-overlay" id="authOverlay">
         <div class="new-session-modal auth-modal">
-            <div class="new-session-title" id="authRegisterTitle">Регистрация</div>
+            <div class="new-session-title" id="authRegisterTitle" data-tr="authRegisterTitle">Регистрация</div>
 
             <div class="new-session-field">
-                <label class="new-session-label" for="authRegNickname" id="authNicknameLabel">Ник</label>
+                <label class="new-session-label" for="authRegNickname" id="authNicknameLabel" data-tr="authNicknameLabel">Ник</label>
                 <input class="new-session-input" type="text" id="authRegNickname" autocomplete="off">
             </div>
             <div class="new-session-field">
-                <label class="new-session-label" for="authRegEmail" id="authRegEmailLabel">Почта</label>
+                <label class="new-session-label" for="authRegEmail" id="authRegEmailLabel" data-tr="authRegEmailLabel">Почта</label>
                 <input class="new-session-input" type="email" id="authRegEmail" autocomplete="off">
             </div>
             <div class="new-session-field">
-                <label class="new-session-label" for="authRegPassword" id="authRegPasswordLabel">Пароль</label>
+                <label class="new-session-label" for="authRegPassword" id="authRegPasswordLabel" data-tr="authRegPasswordLabel">Пароль</label>
                 <input class="new-session-input" type="password" id="authRegPassword" autocomplete="off">
             </div>
             <div class="new-session-field">
-                <label class="new-session-label" for="authRegPasswordRepeat" id="authRegPasswordRepeatLabel">Повторите пароль</label>
+                <label class="new-session-label" for="authRegPasswordRepeat" id="authRegPasswordRepeatLabel" data-tr="authRegPasswordRepeatLabel">Повторите пароль</label>
                 <input class="new-session-input" type="password" id="authRegPasswordRepeat" autocomplete="off">
             </div>
 
             <div class="new-session-actions">
-                <button class="new-session-btn primary" id="authRegisterBtn" style="width:100%;">Зарегистрироваться</button>
+                <button class="new-session-btn primary" id="authRegisterBtn" data-tr="authRegisterBtn" style="width:100%;">Зарегистрироваться</button>
             </div>
             <p class="auth-error" id="authRegError"></p>
 
@@ -1425,20 +1397,20 @@
                 <button class="auth-social-btn" id="authGoogleBtn"><span class="auth-social-icon">G</span> Google</button>
             </div>
 
-            <div class="auth-divider" id="authDividerText">или войдите</div>
+            <div class="auth-divider" id="authDividerText" data-tr="authDividerText">или войдите</div>
 
             <div class="new-session-field">
-                <label class="new-session-label" for="authLoginId" id="authLoginIdLabel">Ник или почта</label>
+                <label class="new-session-label" for="authLoginId" id="authLoginIdLabel" data-tr="authLoginIdLabel">Ник или почта</label>
                 <input class="new-session-input" type="text" id="authLoginId" autocomplete="off">
             </div>
             <div class="new-session-field">
-                <label class="new-session-label" for="authLoginPassword" id="authLoginPasswordLabel">Пароль</label>
+                <label class="new-session-label" for="authLoginPassword" id="authLoginPasswordLabel" data-tr="authLoginPasswordLabel">Пароль</label>
                 <input class="new-session-input" type="password" id="authLoginPassword" autocomplete="off">
             </div>
 
             <div class="new-session-actions">
-                <button class="new-session-btn cancel" id="authCloseBtn">Закрыть</button>
-                <button class="new-session-btn primary" id="authLoginBtn">Войти</button>
+                <button class="new-session-btn cancel" id="authCloseBtn" data-tr="authCloseBtn">Закрыть</button>
+                <button class="new-session-btn primary" id="authLoginBtn" data-tr="authLoginBtn">Войти</button>
             </div>
             <p class="auth-error" id="authLoginError"></p>
         </div>
@@ -1467,8 +1439,8 @@
                     <button class="new-session-btn danger" id="authDeleteAccountBtn">Удалить аккаунт</button>
                 </div>
                 <div class="new-session-actions">
-                    <button class="new-session-btn cancel" id="authAccountCloseBtn">Закрыть</button>
-                    <button class="new-session-btn danger" id="authLogoutBtn">Выйти</button>
+                    <button class="new-session-btn cancel" id="authAccountCloseBtn" data-tr="authAccountCloseBtn">Закрыть</button>
+                    <button class="new-session-btn danger" id="authLogoutBtn" data-tr="authLogoutBtn">Выйти</button>
                 </div>
             </div>
             <div id="authChangeNicknameView" style="display:none;">
@@ -1484,10 +1456,10 @@
                 <p class="auth-error" id="authChangeNicknameError"></p>
             </div>
             <div id="authLogoutConfirmView" style="display:none;">
-                <div class="new-session-title" id="authLogoutConfirmTitle">Выйти из аккаунта?</div>
+                <div class="new-session-title" id="authLogoutConfirmTitle" data-tr="authLogoutConfirm">Выйти из аккаунта?</div>
                 <div class="new-session-actions">
-                    <button class="new-session-btn cancel" id="authLogoutCancelBtn">Отмена</button>
-                    <button class="new-session-btn danger" id="authLogoutConfirmBtn">Выйти</button>
+                    <button class="new-session-btn cancel" id="authLogoutCancelBtn" data-tr="authLogoutCancelBtn">Отмена</button>
+                    <button class="new-session-btn danger" id="authLogoutConfirmBtn" data-tr="authLogoutBtn">Выйти</button>
                 </div>
             </div>
             <div id="authDeleteAccountView" style="display:none;">
@@ -1506,14 +1478,14 @@
     <!-- Auth: "you're not logged in" warning, shown on load until real auth is wired up -->
     <div class="new-session-overlay" id="authWarningOverlay">
         <div class="new-session-modal auth-warning-modal">
-            <div class="new-session-title" id="authWarningTitle">Вы не вошли в аккаунт</div>
-            <p class="auth-warning-text" id="authWarningText">
+            <div class="new-session-title" id="authWarningTitle" data-tr="authWarningTitle">Вы не вошли в аккаунт</div>
+            <p class="auth-warning-text" id="authWarningText" data-tr="authWarningText">
                 Вы ещё не зарегистрировались или не выполнили вход. Данные хранятся только локально в этом браузере
                 и ненадёжны — вы можете периодически терять их при очистке кэша браузера.
             </p>
             <div class="new-session-actions">
-                <button class="new-session-btn cancel" id="authWarningCloseBtn">Закрыть</button>
-                <button class="new-session-btn primary" id="authWarningLoginBtn">Войти</button>
+                <button class="new-session-btn cancel" id="authWarningCloseBtn" data-tr="authWarningCloseBtn">Закрыть</button>
+                <button class="new-session-btn primary" id="authWarningLoginBtn" data-tr="authLoginBtn">Войти</button>
             </div>
         </div>
     </div>
@@ -1523,11 +1495,11 @@
     <!-- Target Time Settings -->
     <div class="new-session-overlay" id="targetTimeOverlay">
         <div class="new-session-modal">
-            <div class="new-session-title" id="ttModalTitle">Target Time</div>
+            <div class="new-session-title" id="ttModalTitle" data-tr="ttModalTitle">Target Time</div>
 
             <div class="new-session-field">
                 <div class="tt-toggle-row">
-                    <label class="new-session-label" for="targetTimeToggle" id="ttEnableLabel">Enable</label>
+                    <label class="new-session-label" for="targetTimeToggle" id="ttEnableLabel" data-tr="ttEnableLabel">Enable</label>
                     <div class="toggle-switch" id="targetTimeToggle">
                         <div class="toggle-slider"></div>
                     </div>
@@ -1535,13 +1507,13 @@
             </div>
 
             <div class="new-session-field">
-                <label class="new-session-label" for="targetTimeInput" id="ttGoalLabel">Goal time (e.g. 15.00, 1:02.36, or just 1500)</label>
+                <label class="new-session-label" for="targetTimeInput" id="ttGoalLabel" data-tr="ttGoalLabel">Goal time (e.g. 15.00, 1:02.36, or just 1500)</label>
                 <input class="new-session-input" type="text" id="targetTimeInput" autocomplete="off">
             </div>
 
             <div class="new-session-actions">
-                <button class="new-session-btn cancel" id="targetTimeCancel">Cancel</button>
-                <button class="new-session-btn primary" id="targetTimeSave">Save</button>
+                <button class="new-session-btn cancel" id="targetTimeCancel" data-tr="cancel">Cancel</button>
+                <button class="new-session-btn primary" id="targetTimeSave" data-tr="authChangeNicknameSaveBtn">Save</button>
             </div>
         </div>
     </div>
@@ -1549,54 +1521,52 @@
     <!-- Honest Mode -->
     <div class="new-session-overlay" id="honestModeOverlay">
         <div class="new-session-modal">
-            <div class="new-session-title" id="hmModalTitle">Honest Mode</div>
+            <div class="new-session-title" id="hmModalTitle" data-tr="hmModalTitle">Honest Mode</div>
 
             <!-- Idle state: pick a duration and start -->
             <div id="hmIdleState">
-                <p class="hm-desc" id="hmDesc">While active, solves can't be deleted or edited (+2/DNF still work). Pick how long the honest run should last.</p>
+                <p class="hm-desc" id="hmDesc" data-tr="hmDesc">While active, solves can't be deleted or edited (+2/DNF still work). Pick how long the honest run should last.</p>
                 <div class="new-session-field">
-                    <label class="new-session-label" for="honestModeMinutesInput" id="hmMinutesLabel">Duration (minutes)</label>
+                    <label class="new-session-label" for="honestModeMinutesInput" id="hmMinutesLabel" data-tr="hmMinutesLabel">Duration (minutes)</label>
                     <input class="new-session-input" type="text" id="honestModeMinutesInput" autocomplete="off">
                 </div>
                 <div class="new-session-actions">
-                    <button class="new-session-btn cancel" id="honestModeCancel">Cancel</button>
-                    <button class="new-session-btn primary" id="honestModeStart">Start</button>
+                    <button class="new-session-btn cancel" id="honestModeCancel" data-tr="cancel">Cancel</button>
+                    <button class="new-session-btn primary" id="honestModeStart" data-tr="start">Start</button>
                 </div>
             </div>
 
             <!-- Active state: show countdown only — no early stop, that defeats the point -->
             <div id="hmActiveState">
-                <p class="hm-desc" id="hmActiveDesc">Honest Mode is running. Solves are locked until it ends — it can't be stopped early.</p>
+                <p class="hm-desc" id="hmActiveDesc" data-tr="hmActiveDesc">Honest Mode is running. Solves are locked until it ends — it can't be stopped early.</p>
                 <div class="hm-countdown" id="hmCountdownDisplay">12:34</div>
                 <div class="new-session-actions">
-                    <button class="new-session-btn cancel" id="honestModeCloseActive">Close</button>
+                    <button class="new-session-btn cancel" id="honestModeCloseActive" data-tr="hmCloseLabel">Close</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Version Display -->
-    <div class="version-display">2.12.6</div>
 
     <!-- Solve History Context Menu -->
     <div class="sh-context-menu" id="shContextMenu">
-        <button class="sh-context-btn" id="shContextAddSubsession">＋ Add as Subsession</button>
+        <button class="sh-context-btn" id="shContextAddSubsession" data-tr="subsessionContextBtn">＋ Add as Subsession</button>
     </div>
 
     <!-- Add Subsession Modal -->
     <div class="subsession-overlay" id="subsessionOverlay" style="display:none;">
         <div class="subsession-modal">
             <div class="subsession-modal-header">
-                <h3 class="subsession-modal-title" id="subsessionModalTitleEl">New Subsession</h3>
-                <button class="subsession-modal-close" id="subsessionModalClose">×</button>
+                <h3 class="subsession-modal-title" id="subsessionModalTitleEl" data-tr="subsessionModalTitle">New Subsession</h3>
+                <button class="subsession-modal-close" id="subsessionModalClose" data-tr-attr="aria-label:close">×</button>
             </div>
             <div class="subsession-modal-body">
                 <div class="subsession-field">
-                    <label class="subsession-label">Name</label>
-                    <input class="subsession-input" id="subsessionNameInput" type="text" placeholder="e.g. Morning practice" maxlength="40" autocomplete="off">
+                    <label class="subsession-label" for="subsessionNameInput" data-tr="name">Name</label>
+                    <input class="subsession-input" id="subsessionNameInput" data-tr-attr="placeholder:subsessionNamePlaceholder" type="text" placeholder="e.g. Morning practice" maxlength="40" autocomplete="off">
                 </div>
                 <div class="subsession-field">
-                    <label class="subsession-label" id="subsessionColorLabelEl">Color</label>
+                    <label class="subsession-label" id="subsessionColorLabelEl" data-tr="subsessionColorLabel">Color</label>
                     <div class="subsession-colors" id="subsessionColors">
                         <button class="subsession-color-btn active" data-color="#4a9eff" style="background:#4a9eff;"></button>
                         <button class="subsession-color-btn" data-color="#4ade80" style="background:#4ade80;"></button>
@@ -1610,8 +1580,8 @@
                 </div>
                 <div class="subsession-field subsession-toggle-row">
                     <div>
-                        <span class="subsession-label" id="subsessionExcludeLabelEl">Exclude from session average</span>
-                            <p class="subsession-hint" id="subsessionExcludeHintEl">These solves won't affect Ao5, Ao12 and Session Avg</p>
+                        <span class="subsession-label" id="subsessionExcludeLabelEl" data-tr="subsessionExcludeLabel">Exclude from session average</span>
+                            <p class="subsession-hint" id="subsessionExcludeHintEl" data-tr="subsessionExcludeHint">These solves won't affect Ao5, Ao12 and Session Avg</p>
                     </div>
                     <label class="subsession-toggle">
                         <input type="checkbox" id="subsessionExcludeToggle">
@@ -1621,8 +1591,8 @@
                 <div class="subsession-selected-info" id="subsessionSelectedInfo">0 solves selected</div>
             </div>
             <div class="subsession-modal-footer">
-                <button class="subsession-btn cancel" id="subsessionCancelBtn">Cancel</button>
-                <button class="subsession-btn primary" id="subsessionCreateBtn">Create</button>
+                <button class="subsession-btn cancel" id="subsessionCancelBtn" data-tr="subsessionCancel">Cancel</button>
+                <button class="subsession-btn primary" id="subsessionCreateBtn" data-tr="subsessionCreate">Create</button>
             </div>
         </div>
     </div>
@@ -1631,8 +1601,8 @@
     <div class="export-img-overlay" id="exportImgOverlay" style="display:none;">
         <div class="export-img-modal">
             <div class="export-img-header">
-                <h3 class="export-img-title" id="exportImgTitleEl">Export Image</h3>
-                <button class="export-img-close" id="exportImgClose">×</button>
+                <h3 class="export-img-title" id="exportImgTitleEl" data-tr="exportImageTitle">Export Image</h3>
+                <button class="export-img-close" id="exportImgClose" data-tr-attr="aria-label:close">×</button>
             </div>
 
             <div class="export-img-body">
@@ -1643,86 +1613,86 @@
                 <div class="export-img-options">
 
                     <div class="export-opt-group">
-                        <span class="export-opt-label" id="exportSessionLabelEl">Session</span>
+                        <span class="export-opt-label" id="exportSessionLabelEl" data-tr="exportSessionLabel">Session</span>
                         <select class="export-session-select" id="exportSessionSelect"></select>
                     </div>
 
                     <div class="export-opt-group">
-                        <span class="export-opt-label" id="exportFormatLabelEl">Format</span>
+                        <span class="export-opt-label" id="exportFormatLabelEl" data-tr="exportFormatLabel">Format</span>
                         <div class="export-format-control">
                             <button class="export-format-btn active" data-format="story">
-                                <span class="export-format-icon">▯</span>
-                                <span id="exportFormatStoryEl">Story</span>
+                                <span class="export-format-icon"><span class="ui-icon icon-device-mobile" aria-hidden="true"></span></span>
+                                <span id="exportFormatStoryEl" data-tr="exportFormatStory">Story</span>
                             </button>
                             <button class="export-format-btn" data-format="post">
-                                <span class="export-format-icon">▢</span>
-                                <span id="exportFormatPostEl">Post</span>
+                                <span class="export-format-icon"><span class="ui-icon icon-square" aria-hidden="true"></span></span>
+                                <span id="exportFormatPostEl" data-tr="exportFormatPost">Post</span>
                             </button>
                             <button class="export-format-btn" data-format="wide">
-                                <span class="export-format-icon">▭</span>
-                                <span id="exportFormatBannerEl">Wide</span>
+                                <span class="export-format-icon"><span class="ui-icon icon-rectangle" aria-hidden="true"></span></span>
+                                <span id="exportFormatBannerEl" data-tr="exportFormatBanner">Wide</span>
                             </button>
                         </div>
                     </div>
 
                     <div class="export-opt-group">
-                        <span class="export-opt-label" id="exportIncludeLabelEl">Include</span>
+                        <span class="export-opt-label" id="exportIncludeLabelEl" data-tr="exportIncludeLabel">Include</span>
                         <label class="export-checkbox-row">
                             <input type="checkbox" id="exportOptBest" checked>
-                            <span id="exportOptBestEl">Best Times</span>
+                            <span id="exportOptBestEl" data-tr="exportOptBest">Best Times</span>
                         </label>
                         <label class="export-checkbox-row">
                             <input type="checkbox" id="exportOptTrend" checked>
-                            <span id="exportOptTrendEl">Progress Trend</span>
+                            <span id="exportOptTrendEl" data-tr="exportOptTrend">Progress Trend</span>
                         </label>
                         <label class="export-checkbox-row">
                             <input type="checkbox" id="exportOptCount" checked>
-                            <span id="exportOptCountEl">Solve Count</span>
+                            <span id="exportOptCountEl" data-tr="exportOptCount">Solve Count</span>
                         </label>
                         <label class="export-checkbox-row">
                             <input type="checkbox" id="exportOptDiscipline" checked>
-                            <span id="exportOptDisciplineEl">Discipline</span>
+                            <span id="exportOptDisciplineEl" data-tr="exportOptDiscipline">Discipline</span>
                         </label>
                     </div>
                 </div>
             </div>
 
             <div class="export-img-footer">
-                <button class="subsession-btn cancel" id="exportImgCancelBtn">Cancel</button>
-                <button class="subsession-btn primary" id="exportImgDownloadBtn">⬇ Download PNG</button>
+                <button class="subsession-btn cancel" id="exportImgCancelBtn" data-tr="cancel">Cancel</button>
+                <button class="subsession-btn primary" id="exportImgDownloadBtn"><span class="ui-icon icon-download-simple" aria-hidden="true"></span> <span data-tr="exportDownloadBtn">Download PNG</span></button>
             </div>
         </div>
     </div>
 
     <script type="module">
-        if (location.protocol !== 'file:') import('./firebase-init.js?v=2.10.12');
+        if (location.protocol !== 'file:') import('./firebase-init.js?v=2.13.0');
     </script>
-    <script defer src="cube-engine.js"></script>
-    <script defer src="storage.js"></script>
-    <script defer src="sync.js?v=2.10.12"></script>
-    <script defer src="dom-cache.js"></script>
-    <script defer src="commentary-data.js"></script>
-    <script defer src="translations.js?v=2.10.12"></script>
-    <script defer src="privacy-policy.js?v=1"></script>
-    <script defer src="progression-data.js?v=2.10.12"></script>
-    <script defer src="titles-data.js?v=2.10.12"></script>
-    <script defer src="skins-data.js?v=2.11.6"></script>
-    <script defer src="legendary-metal-presets.js?v=2.10.15"></script>
-    <script defer src="legendary-metal-fx.js?v=2.10.15"></script>
-    <script defer src="https://robindelaporte.fr/codepen/bundle.js"></script>
-    <script defer src="timer-skin-effects.js?v=2.11.8"></script>
-    <script defer src="progression-system.js?v=2.11.8"></script>
-    <script defer src="leaderboard.js?v=2.10.12"></script>
-    <script defer src="algs-database.js"></script>
-    <script defer src="lang-utils.js"></script>
-    <script defer src="algs-i18n.js"></script>
-    <script defer src="backgrounds-data.js?v=2.10.12"></script>
-    <script defer src="script.js?v=2.10.12"></script>
+    <script defer src="cube-engine.js?v=2.13.0"></script>
+    <script defer src="storage.js?v=2.13.0"></script>
+    <script defer src="sync.js?v=2.13.0"></script>
+    <script defer src="dom-cache.js?v=2.13.0"></script>
+    <script defer src="lang-utils.js?v=2.13.0"></script>
+    <script defer src="stats.js?v=2.13.0"></script>
+    <script defer src="commentary-data.js?v=2.13.0"></script>
+    <script defer src="translations.js?v=2.13.0"></script>
+    <script defer src="privacy-policy.js?v=2.13.0"></script>
+    <script defer src="progression-data.js?v=2.13.0"></script>
+    <script defer src="titles-data.js?v=2.13.0"></script>
+    <script defer src="skins-data.js?v=2.13.0"></script>
+    <script defer src="legendary-metal-presets.js?v=2.13.0"></script>
+    <script defer src="legendary-metal-fx.js?v=2.13.0"></script>
+    <script defer src="timer-skin-effects.js?v=2.13.0"></script>
+    <script defer src="progression-system.js?v=2.13.0"></script>
+    <script defer src="leaderboard.js?v=2.13.0"></script>
+    <script defer src="algs-database.js?v=2.13.0"></script>
+    <script defer src="algs-i18n.js?v=2.13.0"></script>
+    <script defer src="backgrounds-data.js?v=2.13.0"></script>
+    <script defer src="script.js?v=2.13.0"></script>
 <!-- Algs Trainer Modal -->
 <div class="algs-overlay" id="algsOverlay">
     <div class="algs-modal">
         <div class="algs-modal-header">
-            <button class="algs-back-btn" id="algsBackBtn">&larr; Back</button>
+            <button class="algs-back-btn" id="algsBackBtn">&larr; <span data-i18n="back">Back</span></button>
             <h2 class="algs-modal-title" id="algsModalTitle">Algs Trainer</h2>
             <button class="algs-modal-close" id="algsModalClose">&times;</button>
         </div>
@@ -1731,16 +1701,13 @@
         <div class="algs-step" id="algsStep1">
             <div class="algs-grid">
                 <button class="algs-card" data-puzzle="3x3">
-                    <div class="algs-card-icon">🧊</div>
                     <div class="algs-card-label">3x3</div>
                 </button>
                 <button class="algs-card algs-card-locked" disabled>
-                    <div class="algs-card-icon">🧊</div>
                     <div class="algs-card-label">2x2</div>
                     <span class="algs-card-soon" data-i18n="soon">Soon</span>
                 </button>
                 <button class="algs-card algs-card-locked" disabled>
-                    <div class="algs-card-icon">🧊</div>
                     <div class="algs-card-label">4x4</div>
                     <span class="algs-card-soon" data-i18n="soon">Soon</span>
                 </button>
@@ -1792,19 +1759,19 @@
             <div class="algs-grid">
                 <button class="algs-card" data-method="zz-2828">
                     <div class="algs-card-label">OCLL + PLL</div>
-                    <div class="algs-card-sub">28 cases</div>
+                    <div class="algs-card-sub" data-cases="28">28 cases</div>
                 </button>
                 <button class="algs-card" data-method="zz-coll">
                     <div class="algs-card-label">COLL + EPLL</div>
-                    <div class="algs-card-sub">51 cases</div>
+                    <div class="algs-card-sub" data-cases="51">51 cases</div>
                 </button>
                 <button class="algs-card" data-method="zz-full">
                     <div class="algs-card-label">Full ZBLL</div>
-                    <div class="algs-card-sub" id="algsFullZZCount">472 / 472 cases</div>
+                    <div class="algs-card-sub" id="algsFullZZCount" data-cases="472 / 472">472 / 472 cases</div>
                 </button>
                 <button class="algs-card" data-method="zz-ocell">
                     <div class="algs-card-label">OCELL + CPLL</div>
-                    <div class="algs-card-sub">44 / 44 cases</div>
+                    <div class="algs-card-sub" data-cases="44 / 44">44 / 44 cases</div>
                 </button>
             </div>
         </div>
@@ -1814,11 +1781,11 @@
             <div class="algs-grid">
                 <button class="algs-card" data-method="zz-zzll">
                     <div class="algs-card-label">ZZLL</div>
-                    <div class="algs-card-sub">173 cases</div>
+                    <div class="algs-card-sub" data-cases="173">173 cases</div>
                 </button>
                 <button class="algs-card" data-method="zz-r">
                     <div class="algs-card-label">ZZ-R</div>
-                    <div class="algs-card-sub">16 / 16 cases</div>
+                    <div class="algs-card-sub" data-cases="16 / 16">16 / 16 cases</div>
                 </button>
             </div>
         </div>
@@ -1828,15 +1795,15 @@
             <div class="algs-grid">
                 <button class="algs-card" data-set="OLL">
                     <div class="algs-card-label">OLL</div>
-                    <div class="algs-card-sub">57 cases</div>
+                    <div class="algs-card-sub" data-cases="57">57 cases</div>
                 </button>
                 <button class="algs-card" data-set="PLL">
                     <div class="algs-card-label">PLL</div>
-                    <div class="algs-card-sub">21 cases</div>
+                    <div class="algs-card-sub" data-cases="21">21 cases</div>
                 </button>
                 <button class="algs-card" data-set="F2L">
                     <div class="algs-card-label">F2L</div>
-                    <div class="algs-card-sub">188 cases</div>
+                    <div class="algs-card-sub" data-cases="188">188 cases</div>
                 </button>
             </div>
         </div>
@@ -1845,16 +1812,16 @@
         <div class="algs-step algs-step-hidden" id="algsStep3b">
             <div class="algs-grid">
                 <button class="algs-card" data-slot="FR">
-                    <div class="algs-card-label">Front-Right</div>
+                    <div class="algs-card-label" data-i18n="slotFR">Front-Right</div>
                 </button>
                 <button class="algs-card" data-slot="BR">
-                    <div class="algs-card-label">Back-Right</div>
+                    <div class="algs-card-label" data-i18n="slotBR">Back-Right</div>
                 </button>
                 <button class="algs-card" data-slot="FL">
-                    <div class="algs-card-label">Front-Left</div>
+                    <div class="algs-card-label" data-i18n="slotFL">Front-Left</div>
                 </button>
                 <button class="algs-card" data-slot="BL">
-                    <div class="algs-card-label">Back-Left</div>
+                    <div class="algs-card-label" data-i18n="slotBL">Back-Left</div>
                 </button>
             </div>
         </div>
@@ -1866,7 +1833,7 @@
                 <label class="algs-toolbar-check">
                     <input type="checkbox" id="algsPracticeUnlearnedOnly"> <span data-i18n="onlyNotLearned">only not-learned</span>
                 </label>
-                <button class="algs-practice-btn" id="algsStartPractice" data-i18n="practiceBtn">▶ Practice</button>
+                <button class="algs-practice-btn" id="algsStartPractice"><span class="ui-icon icon-play" aria-hidden="true"></span> <span data-i18n="practiceBtn">Practice</span></button>
             </div>
             <div class="algs-cards-grid" id="algsCardsGrid"></div>
         </div>
@@ -1890,9 +1857,9 @@
                     <div class="algs-metronome-move" id="algsMetronomeMove">R</div>
                     <div class="algs-metronome-progress" id="algsMetronomeProgress">Cycle 1 / 10</div>
                     <div class="algs-metronome-controls">
-                        <button class="algs-phase-btn-secondary" id="algsMetroPrev" data-i18n="metroPrev">⏮ Prev</button>
-                        <button class="algs-phase-btn-secondary" id="algsMetroPause" data-i18n="metroPause">⏸ Pause</button>
-                        <button class="algs-phase-btn-secondary" id="algsMetroSkip" data-i18n="metroSkip">Skip ⏭</button>
+                        <button class="algs-phase-btn-secondary" id="algsMetroPrev"><span class="ui-icon icon-skip-back" aria-hidden="true"></span> <span data-i18n="metroPrev">Prev</span></button>
+                        <button class="algs-phase-btn-secondary" id="algsMetroPause"><span class="ui-icon icon-pause" aria-hidden="true"></span> <span data-i18n="metroPause">Pause</span></button>
+                        <button class="algs-phase-btn-secondary" id="algsMetroSkip"><span data-i18n="metroSkip">Skip</span> <span class="ui-icon icon-skip-forward" aria-hidden="true"></span></button>
                     </div>
                 </div>
             </div>

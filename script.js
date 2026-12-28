@@ -167,7 +167,8 @@
 
             show(context) {
                 const comment = this.getCommentary(context);
-                const html = comment.replace(/\n/g, '<br>');
+                // [[name]] in a phrase is a picture from icons.css
+                const html = escapeHtml(comment).replace(/\n/g, '<br>').replace(/\[\[([a-z-]+)\]\]/g, (_, name) => uiIcon(name));
 
                 // Desktop commentary (left panel)
                 this.commentaryElement.classList.remove('updating');
@@ -186,7 +187,7 @@
                     this._typeTimer = null;
                 }
 
-                const tokens = html.match(/<[^>]+>|[^<]/g) || [];
+                const tokens = html.match(/<br>|<span[^>]*><\/span>|&[^;\s]+;|[^<]/gu) || [];
                 this.commentaryElement.innerHTML = '';
                 const cursor = document.createElement('span');
                 cursor.className = 'typing-cursor';
@@ -211,6 +212,7 @@
 
         // Translations
         const translations = window.translations = TRANSLATIONS; // moved to translations.js
+        const getLangOf = settings => translations[settings.language] ? settings.language : 'en';
 
         // Settings Manager
         class SettingsManager {
@@ -225,9 +227,9 @@
                     showAo100: false,
                     showSessionAvg: true,
                     timerMood: 'friend',
-                    language: 'en',
+                    language: /^ru\b/i.test(navigator.language || '') ? 'ru' : 'en', // until chosen by hand
                     inspection: false,
-                    inspectionMode: 'wca',  // 'wca' = DNF after inspection, 'training' = auto-start
+                    inspectionMode: 'wca',  // 'wca' = +2 after 15 s, DNF after 17 s; 'training' = auto-start
                     // Advanced Customization — reset when base theme changes
                     accentColor: null,      // null = use theme default
                     customFont: 'default',
@@ -249,468 +251,45 @@
                 };
 
                 this.loadSettings();
+                window.settingsManager = this; // getLang()/tr() are already needed below
                 this._lastThemeSignature = JSON.stringify([this.settings.darkTheme, this.settings.accentColor, this.settings.customFont, this.settings.customBg]);
                 this.applySettings();
                 this.applyTranslations();
                 this.initEventListeners();
             }
 
+            // Static texts carry their key in the page itself: data-tr="key" for the
+            // text, data-tr-attr="title:key;aria-label:key" for attributes.
             applyTranslations() {
-                const lang = this.settings.language;
-                const t = translations[lang];
+                const lang = getLangOf(this.settings);
+                const t = { ...translations.en, ...translations[lang] };
+                document.documentElement.lang = lang;
 
-                // Header buttons (только текст, не иконки)
-                const statsBtn = document.querySelector('#statisticsBtn span:last-child');
-                const sessionsBtn = document.querySelector('#sessionsBtn span:last-child');
-                const settingsBtn = document.querySelector('#settingsBtn span:last-child');
-                if (statsBtn) statsBtn.textContent = t.statistics;
-                if (sessionsBtn) sessionsBtn.textContent = t.sessions;
-                if (settingsBtn) settingsBtn.textContent = t.settings;
-
-                const headerButtons = [
-                    ['settingsBtn', t.settings],
-                    ['sessionsBtn', t.sessions],
-                    ['statisticsBtn', t.statistics]
-                ];
-                headerButtons.forEach(([id, label]) => {
-                    const button = DOM(id);
-                    if (!button) return;
-                    button.title = label;
-                    button.setAttribute('aria-label', label);
-                    const image = button.querySelector('img');
-                    if (image) image.alt = label;
+                document.querySelectorAll('[data-tr]').forEach(el => { el.textContent = t[el.dataset.tr]; });
+                document.querySelectorAll('[data-tr-attr]').forEach(el => {
+                    el.dataset.trAttr.split(';').forEach(pair => {
+                        const [attribute, key] = pair.split(':');
+                        el.setAttribute(attribute, t[key]);
+                    });
                 });
 
-                const setText = (selector, text) => {
-                    const el = document.querySelector(selector);
-                    if (el) el.textContent = text;
-                };
-                setText('#fireMenuBtn', t.more);
-                setText('#fireMenuAlgsTrainer span:last-child', t.algsTrainer);
-                setText('.fire-menu-item-disabled span:nth-child(2)', t.multiplayer);
-                setText('.fire-menu-item-disabled .fire-menu-soon', t.soon);
-                setText('#dailyChallengeMenuLabel', t.dailyChallengeMenu);
-                setText('#achievementsMenuLabel', t.achievementsMenu);
-                setText('#shopMenuLabel', t.shopMenu);
-                setText('#newScrambleBtn span:last-child', t.newScramble);
-                setText('#dailyChallengeTitle', t.dailyChallengeTitle);
-                setText('#dailyChallengeCloseBtn', t.dailyChallengeClose);
-                setText('#dailyChallengeSolveBtn', t.dailyChallengeSolve);
-                setText('#dailyChallengeActiveBadge', `\u{1F4C5} ${t.dailyChallengeActive}`);
-                setText('#streakModalTitle', t.streakTitle);
-                setText('#streakModalSubtitle', t.streakSubtitle);
-                setText('#currentStreakLabel', t.streakCurrent);
-                setText('#bestStreakLabel', t.streakBest);
-                setText('#activeDaysLabel', t.streakActiveDays);
-                setText('#streakCalendarHint', t.streakHint);
-                setText('#streakLessLabel', t.streakLess);
-                setText('#streakMoreLabel', t.streakMore);
-                const streakButton = DOM('streakButton');
-                if (streakButton) {
-                    streakButton.title = t.streakOpen;
-                    streakButton.setAttribute('aria-label', t.streakOpen);
-                }
-                const streakClose = DOM('streakCloseIcon');
-                if (streakClose) streakClose.setAttribute('aria-label', t.close);
-                DOM('streakPrevMonth')?.setAttribute('aria-label', t.streakPreviousMonth);
-                DOM('streakNextMonth')?.setAttribute('aria-label', t.streakNextMonth);
-
-                // Timer hint (reflects Mouse Start setting / touch devices)
-                const timerHint = document.querySelector('.timer-hint');
-                if (timerHint) {
-                    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-                    timerHint.textContent = this.settings.mouseStart
-                        ? t.timerHintMouse
-                        : (isTouch ? (t.timerHintTouch || t.timerHintMouse) : t.timerHint);
+                this.updateTimerHint();
+                document.querySelectorAll('.lang-btn-new').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+                if (!window.commentary?.lastCommentary) {
+                    const welcome = translations[this.settings.commentaryLanguage || lang] || t;
+                    DOM('commentaryText').textContent = welcome.commentaryWelcome;
                 }
 
-                // Control buttons
-                const dnfBtn = document.querySelector('#dnfBtn');
-                const plusTwoBtn = document.querySelector('#plusTwoBtn');
-                const deleteBtn = document.querySelector('#deleteBtn');
-                const editBtn = document.querySelector('#editBtn');
-                if (dnfBtn) dnfBtn.textContent = t.dnf;
-                if (plusTwoBtn) plusTwoBtn.textContent = t.plusTwo;
-                if (deleteBtn) deleteBtn.textContent = t.delete;
-                if (editBtn) editBtn.textContent = t.edit;
-
-                // Export buttons
-                const exportJsonBtn = document.querySelector('#exportJsonBtn');
-                const exportCsvBtn = document.querySelector('#exportCsvBtn');
-                const importExportBtn = document.querySelector('#importExportBtn');
-                const importExportDataBtn = document.querySelector('#importExportDataBtn');
-                const privacyPolicyBtn = document.querySelector('#privacyPolicyBtn');
-                if (exportJsonBtn) exportJsonBtn.textContent = t.exportJSON;
-                if (exportCsvBtn) exportCsvBtn.textContent = t.exportCSV;
-                if (importExportBtn) importExportBtn.textContent = `📤 ${t.importExport || 'Import / Export'}`;
-                if (importExportDataBtn) importExportDataBtn.textContent = t.importExport || 'Import / Export';
-                if (privacyPolicyBtn) privacyPolicyBtn.textContent = t.privacyPolicy || 'Privacy Policy';
-
-                // Telegram channel promo button (top-right corner)
-                const tgPromoBtnLabel = document.querySelector('#tgPromoBtnLabel');
-                if (tgPromoBtnLabel) tgPromoBtnLabel.textContent = t.tgPromoBtn;
-
-                // Import/Export modal
-                const ieModalTitle = document.querySelector('#ieModalTitle');
-                const ieExportTitle = document.querySelector('#ieExportTitle');
-                const ieImportTitle = document.querySelector('#ieImportTitle');
-                if (ieModalTitle) ieModalTitle.textContent = t.importExport;
-                if (ieExportTitle) ieExportTitle.textContent = t.ieExportTitle;
-                if (ieImportTitle) ieImportTitle.textContent = t.ieImportTitle;
-
-                // Auth (login / register)
-                const authBtn = document.querySelector('#authBtn');
-                const authRegisterTitle = document.querySelector('#authRegisterTitle');
-                const authNicknameLabel = document.querySelector('#authNicknameLabel');
-                const authRegEmailLabel = document.querySelector('#authRegEmailLabel');
-                const authRegPasswordLabel = document.querySelector('#authRegPasswordLabel');
-                const authRegPasswordRepeatLabel = document.querySelector('#authRegPasswordRepeatLabel');
-                const authRegisterBtn = document.querySelector('#authRegisterBtn');
-                const authDividerText = document.querySelector('#authDividerText');
-                const authLoginIdLabel = document.querySelector('#authLoginIdLabel');
-                const authLoginPasswordLabel = document.querySelector('#authLoginPasswordLabel');
-                const authCloseBtn = document.querySelector('#authCloseBtn');
-                const authLoginBtn = document.querySelector('#authLoginBtn');
-                const authWarningTitle = document.querySelector('#authWarningTitle');
-                const authWarningText = document.querySelector('#authWarningText');
-                const authWarningCloseBtn = document.querySelector('#authWarningCloseBtn');
-                const authAccountCloseBtn = document.querySelector('#authAccountCloseBtn');
-                const authLogoutBtn = document.querySelector('#authLogoutBtn');
-                const authLogoutConfirmTitle = document.querySelector('#authLogoutConfirmTitle');
-                const authLogoutCancelBtn = document.querySelector('#authLogoutCancelBtn');
-                const authLogoutConfirmBtn = document.querySelector('#authLogoutConfirmBtn');
-                if (authBtn) {
-                    const authUser = AppStorage.getJSON('authUser');
-                    const equippedTitle = authUser ? window.progression?.getEquippedTitle?.() : null;
-                    authBtn.innerHTML = '<span class="auth-profile-icon">👤</span><span class="auth-profile-copy"><strong></strong><small></small></span>';
-                    authBtn.querySelector('strong').textContent = authUser ? (authUser.nickname || authUser.email) : t.authBtn;
-                    const titleSlot=authBtn.querySelector('small');titleSlot.classList.toggle('hidden',!equippedTitle);titleSlot.innerHTML=equippedTitle?window.progression._titleMarkup(equippedTitle):'';
-                    window.progression?.fitTitleElements?.(authBtn);
-                }
-                if (authRegisterTitle) authRegisterTitle.textContent = t.authRegisterTitle;
-                if (authNicknameLabel) authNicknameLabel.textContent = t.authNicknameLabel;
-                if (authRegEmailLabel) authRegEmailLabel.textContent = t.authRegEmailLabel;
-                if (authRegPasswordLabel) authRegPasswordLabel.textContent = t.authRegPasswordLabel;
-                if (authRegPasswordRepeatLabel) authRegPasswordRepeatLabel.textContent = t.authRegPasswordRepeatLabel;
-                if (authRegisterBtn) authRegisterBtn.textContent = t.authRegisterBtn;
-                if (authDividerText) authDividerText.textContent = t.authDividerText;
-                if (authLoginIdLabel) authLoginIdLabel.textContent = t.authLoginIdLabel;
-                if (authLoginPasswordLabel) authLoginPasswordLabel.textContent = t.authLoginPasswordLabel;
-                if (authCloseBtn) authCloseBtn.textContent = t.authCloseBtn;
-                if (authLoginBtn) authLoginBtn.textContent = t.authLoginBtn;
-                if (authWarningTitle) authWarningTitle.textContent = t.authWarningTitle;
-                if (authWarningText) authWarningText.textContent = t.authWarningText;
-                if (authWarningCloseBtn) authWarningCloseBtn.textContent = t.authWarningCloseBtn;
-                if (authAccountCloseBtn) authAccountCloseBtn.textContent = t.authAccountCloseBtn;
-                if (authLogoutBtn) authLogoutBtn.textContent = t.authLogoutBtn;
-                if (authLogoutConfirmTitle) authLogoutConfirmTitle.textContent = t.authLogoutConfirm;
-                if (authLogoutCancelBtn) authLogoutCancelBtn.textContent = t.authLogoutCancelBtn;
-                if (authLogoutConfirmBtn) authLogoutConfirmBtn.textContent = t.authLogoutBtn;
-
-                // Target Time
-                const ttModalTitle = document.querySelector('#ttModalTitle');
-                const ttEnableLabel = document.querySelector('#ttEnableLabel');
-                const ttGoalLabel = document.querySelector('#ttGoalLabel');
-                if (ttModalTitle) ttModalTitle.textContent = t.ttModalTitle;
-                if (ttEnableLabel) ttEnableLabel.textContent = t.ttEnableLabel;
-                if (ttGoalLabel) ttGoalLabel.textContent = t.ttGoalLabel;
-                if (window.timer && window.timer._updateTargetTimeBtn) window.timer._updateTargetTimeBtn();
-
-                // Honest Mode
-                const hmModalTitle = document.querySelector('#hmModalTitle');
-                const hmDesc = document.querySelector('#hmDesc');
-                const hmActiveDesc = document.querySelector('#hmActiveDesc');
-                const hmMinutesLabel = document.querySelector('#hmMinutesLabel');
-                if (hmModalTitle) hmModalTitle.textContent = t.hmModalTitle;
-                if (hmDesc) hmDesc.textContent = t.hmDesc;
-                if (hmActiveDesc) hmActiveDesc.textContent = t.hmActiveDesc;
-                if (hmMinutesLabel) hmMinutesLabel.textContent = t.hmMinutesLabel;
-
-                const honestModeCloseActive = DOM('honestModeCloseActive');
-                if (honestModeCloseActive) honestModeCloseActive.textContent = t.hmCloseLabel;
-                if (window.timer && window.timer._updateHonestModeBtn) window.timer._updateHonestModeBtn();
-
-                // Left column
-                const lastSolvesTitle = document.querySelector('.left-column .card-title');
-                if (lastSolvesTitle) lastSolvesTitle.textContent = t.lastSolves;
-
-                // Right column
-                const rightColumnTitles = document.querySelectorAll('.right-column .card-title');
-                if (rightColumnTitles[0]) rightColumnTitles[0].textContent = t.bestTimes;
-                if (rightColumnTitles[1]) rightColumnTitles[1].textContent = t.averages;
-                if (rightColumnTitles[2]) rightColumnTitles[2].textContent = t.progress;
-
-                const bestLabels = document.querySelectorAll('.best-label');
-                if (bestLabels[0]) bestLabels[0].textContent = t.best;
-                if (bestLabels[1]) bestLabels[1].textContent = t.ao5;
-                if (bestLabels[2]) bestLabels[2].textContent = t.ao12;
-                if (bestLabels[3]) bestLabels[3].textContent = t.ao100;
-                const averageLabels = document.querySelectorAll('.average-label');
-                if (averageLabels[0]) averageLabels[0].textContent = t.ao5;
-                if (averageLabels[1]) averageLabels[1].textContent = t.ao12;
-                if (averageLabels[2]) averageLabels[2].textContent = t.ao100;
-
-                // Settings modal
-                const settingsTitle = document.querySelector('#settingsOverlay .settings-title');
-                if (settingsTitle) settingsTitle.textContent = t.settingsTitle;
-
-                const settingsSections = document.querySelectorAll('#settingsOverlay .settings-section-title');
-                if (settingsSections[0]) settingsSections[0].textContent = t.timerSettings;
-                if (settingsSections[1]) settingsSections[1].textContent = t.theme;
-                if (settingsSections[2]) settingsSections[2].textContent = t.audio;
-                if (settingsSections[3]) settingsSections[3].textContent = t.language;
-                if (settingsSections[4]) settingsSections[4].textContent = t.displayOptions;
-                if (settingsSections[5]) settingsSections[5].textContent = t.timerMode;
-                if (settingsSections[6]) settingsSections[6].textContent = t.timerMood;
-                if (settingsSections[7]) settingsSections[7].textContent = t.dataManagement;
-
-                const settingsSubtitles = document.querySelectorAll('#settingsOverlay .settings-subtitle');
-                if (settingsSubtitles[0]) settingsSubtitles[0].textContent = t.chooseLanguage;
-                if (settingsSubtitles[1]) settingsSubtitles[1].textContent = t.chooseMood;
-
-                const settingsLabels = document.querySelectorAll('#settingsOverlay .settings-label');
-                if (settingsLabels[0]) settingsLabels[0].textContent = t.holdDelay;
-                if (settingsLabels[1]) settingsLabels[1].textContent = t.timerColor;
-                if (settingsLabels[2]) settingsLabels[2].textContent = t.darkTheme;
-                if (settingsLabels[3]) settingsLabels[3].textContent = t.soundEffects;
-                if (settingsLabels[4]) settingsLabels[4].textContent = t.showSessionAvg;
-                if (settingsLabels[5]) settingsLabels[5].textContent = t.showAo5;
-                if (settingsLabels[6]) settingsLabels[6].textContent = t.showAo12;
-                if (settingsLabels[7]) settingsLabels[7].textContent = t.showAo100;
-
-                const moodLabels = document.querySelectorAll('.mood-label');
-                if (moodLabels[0]) moodLabels[0].textContent = t.moodFriend;
-                if (moodLabels[1]) moodLabels[1].textContent = t.moodTeaser;
-                if (moodLabels[2]) moodLabels[2].textContent = t.moodTrainer;
-                if (moodLabels[3]) moodLabels[3].textContent = t.moodEnemy;
-                if (moodLabels[4]) moodLabels[4].textContent = t.moodSilent;
-
-                const commentaryLangLabel = document.getElementById('commentaryLangLabel');
-                if (commentaryLangLabel) commentaryLangLabel.textContent = t.commentaryLangLabel;
-
-                const settingsButtons = document.querySelectorAll('#settingsOverlay .settings-button');
-                if (settingsButtons[0]) settingsButtons[0].textContent = t.exportJSON;
-                if (settingsButtons[1]) settingsButtons[1].textContent = t.exportCSV;
-                if (settingsButtons[2]) settingsButtons[2].textContent = t.importExport;
-                if (settingsButtons[3]) settingsButtons[3].textContent = t.resetSession;
-
-                // NEW SETTINGS MODAL - Sidebar navigation
-                const settingsNavItems = document.querySelectorAll('.settings-nav-item');
-                if (settingsNavItems[0]) settingsNavItems[0].textContent = t.sidebarTimer;
-                if (settingsNavItems[1]) settingsNavItems[1].textContent = t.sidebarTheme;
-                if (settingsNavItems[2]) settingsNavItems[2].textContent = t.sidebarSound;
-                if (settingsNavItems[3]) settingsNavItems[3].textContent = t.sidebarLanguage;
-                if (settingsNavItems[4]) settingsNavItems[4].textContent = t.sidebarDisplay;
-                if (settingsNavItems[5]) settingsNavItems[5].textContent = t.sidebarMood;
-                if (settingsNavItems[6]) settingsNavItems[6].textContent = t.sidebarAnalytics;
-                if (settingsNavItems[7]) settingsNavItems[7].textContent = t.sidebarData;
-
-                // NEW SETTINGS MODAL - Title
-                const settingsTitleNew = document.querySelector('.settings-title-new');
-                if (settingsTitleNew) settingsTitleNew.textContent = t.settings;
-
-                // NEW SETTINGS MODAL - Section titles (addressed by ID, not fragile DOM index)
-                const _st = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-                _st('st-timer',            t.timerSettingsDelay);
-                _st('st-theme',            t.interfaceTheme);
-                _st('st-theme-custom',     t.advancedCustomization || 'Advanced Customization');
-                _st('st-theme-timercolor', t.runningTimerColor);
-                _st('st-theme-timeformat', t.timeDisplayFormat || 'Time Display Format');
-                _st('st-sound',            t.enableSoundEffects);
-                _st('st-soundInspection',  t.inspection);
-                _st('st-language',         t.language);
-                _st('st-display',          t.displayOptions);
-                _st('st-mood',             t.timerMood);
-                _st('st-data',             t.dataManagement);
-
-                // Analytics section
-                _st('st-analytics-clockformat', t.clockFormat);
-                _st('st-analytics-currenttime', t.currentTime);
-                _st('st-analytics-offset-label', t.timeOffsetLabel);
-                _st('st-analytics-hint', t.timeOffsetHint);
-                _st('st-analytics-weekstart', t.weekStartLabel);
-                _st('st-weekstart-monday', t.weekStartMonday);
-                _st('st-weekstart-sunday', t.weekStartSunday);
-
-                // Statistics — Trend & Heatmap titles
-                _st('st-stat-trend',   t.trendTitle);
-                _st('st-stat-heatmap', t.heatmapTitle);
-
-                // NEW SETTINGS MODAL - Labels
-                const settingLabelNew = document.querySelector('.setting-label-new');
-                if (settingLabelNew) settingLabelNew.textContent = t.soundEffects;
-
-                const checkboxLabels = document.querySelectorAll('.checkbox-label');
-                if (checkboxLabels[0]) checkboxLabels[0].textContent = t.showAo5;
-                if (checkboxLabels[1]) checkboxLabels[1].textContent = t.showAo12;
-                if (checkboxLabels[2]) checkboxLabels[2].textContent = t.showAo100;
-
-                // NEW SETTINGS MODAL - Theme buttons
-                const themeLabels = document.querySelectorAll('.theme-label');
-                if (themeLabels[0]) themeLabels[0].textContent = t.lightTheme;
-                if (themeLabels[1]) themeLabels[1].textContent = t.darkTheme;
-
-                // NEW SETTINGS MODAL - Mood cards
-                const moodCardLabels = document.querySelectorAll('.mood-card-label');
-                if (moodCardLabels[0]) moodCardLabels[0].textContent = t.moodFriend;
-                if (moodCardLabels[1]) moodCardLabels[1].textContent = t.moodTeaser;
-                if (moodCardLabels[2]) moodCardLabels[2].textContent = t.moodTrainer;
-                if (moodCardLabels[3]) moodCardLabels[3].textContent = t.moodEnemy;
-                if (moodCardLabels[4]) moodCardLabels[4].textContent = t.moodRival;
-
-                // Inspection setting
-                const inspectionLabel = document.getElementById('inspectionLabel');
-                const inspectionDescElem = document.getElementById('inspectionDesc');
-                if (inspectionLabel) inspectionLabel.textContent = t.inspection;
-                if (inspectionDescElem) inspectionDescElem.textContent = t.inspectionDesc;
-
-                // Inspection Mode segmented control labels
-                const inspectionModeLabel = document.getElementById('inspectionModeLabel');
-                const inspModeWcaDesc = document.getElementById('inspModeWcaDesc');
-                const inspModeTrainingTitle = document.getElementById('inspModeTrainingTitle');
-                const inspModeTrainingDesc = document.getElementById('inspModeTrainingDesc');
-                if (inspectionModeLabel) inspectionModeLabel.textContent = t.inspectionMode;
-                if (inspModeWcaDesc) inspModeWcaDesc.textContent = t.inspectionModeWca;
-                if (inspModeTrainingTitle) inspModeTrainingTitle.textContent = t.inspectionModeTraining;
-                if (inspModeTrainingDesc) inspModeTrainingDesc.textContent = t.inspectionModeTrainingDesc;
-
-                const voiceInspectionLabel = document.getElementById('voiceInspectionLabel');
-                const voiceInspectionDesc = document.getElementById('voiceInspectionDesc');
-                if (voiceInspectionLabel) voiceInspectionLabel.textContent = t.voiceInspectionLabel;
-                if (voiceInspectionDesc) voiceInspectionDesc.textContent = t.voiceInspectionDesc;
-
-                // NEW SETTINGS MODAL - Data buttons
-                const dataBtns = document.querySelectorAll('.data-btn');
-                if (dataBtns[0]) dataBtns[0].textContent = t.exportCSV;
-                if (dataBtns[1]) dataBtns[1].textContent = t.exportJSON;
-                if (dataBtns[2]) dataBtns[2].textContent = t.importExport;
-                if (dataBtns[3]) dataBtns[3].textContent = t.resetSession;
-
-                // Statistics modal
-                const statisticsTitle = document.querySelector('#statisticsOverlay .statistics-title');
-                if (statisticsTitle) statisticsTitle.textContent = t.statisticsTitle;
-
-                _st('st-stat-distribution', t.timeDistribution);
-                _st('st-stat-details',      t.sessionDetails);
-                _st('st-stat-trend',        t.trendTitle);
-                _st('st-stat-heatmap',      t.heatmapTitle);
-                _st('st-stat-subsessions',  t.subsessionsTitle);
-                _st('st-stat-penalty-pie',    t.penaltyPieTitle);
-                _st('st-stat-discipline-pie', t.disciplinePieTitle);
-                _st('st-stat-subsession-pie', t.subsessionPieTitle);
-                setText('.chart-section-title', t.progressChart);
-                _st('chartZoomHint', t.chartZoomHint);
-                if (DOM('chartResetZoom')) DOM('chartResetZoom').textContent = `⊡ ${t.resetZoom}`;
-                _st('trendLabel', t.trendNeedMore.replace('{n}', '20'));
-                const trendCompareLabels = document.querySelectorAll('.trend-compare-label');
-                if (trendCompareLabels[0]) trendCompareLabels[0].textContent = t.trendFirst.replace('{n}', '10');
-                if (trendCompareLabels[1]) trendCompareLabels[1].textContent = t.trendLast.replace('{n}', '10');
-                _st('heatmapHint', t.heatmapHint);
-
-                // Subsession modal
-                _st('subsessionModalTitleEl',  t.subsessionModalTitle);
-                _st('subsessionColorLabelEl',  t.subsessionColorLabel);
-                _st('subsessionExcludeLabelEl', t.subsessionExcludeLabel);
-                _st('subsessionExcludeHintEl',  t.subsessionExcludeHint);
-                _st('subsessionCancelBtn',  t.subsessionCancel);
-                _st('subsessionCreateBtn',  t.subsessionCreate);
-                _st('shContextAddSubsession', t.subsessionContextBtn);
-
-                const nameInput = DOM('subsessionNameInput');
-                if (nameInput) nameInput.placeholder = t.subsessionNamePlaceholder || 'e.g. Morning practice';
-
-                // Export Image
-                const exportBtn = DOM('exportImageBtn');
-                if (exportBtn) exportBtn.textContent = t.exportImageBtn;
-                _st('exportImgTitleEl',        t.exportImageTitle);
-                _st('exportFormatLabelEl',     t.exportFormatLabel);
-                _st('exportFormatStoryEl',     t.exportFormatStory);
-                _st('exportFormatPostEl',      t.exportFormatPost);
-                _st('exportFormatBannerEl',    t.exportFormatBanner);
-                _st('exportIncludeLabelEl',    t.exportIncludeLabel);
-                _st('exportOptBestEl',         t.exportOptBest);
-                _st('exportOptTrendEl',        t.exportOptTrend);
-                _st('exportOptCountEl',        t.exportOptCount);
-                _st('exportOptDisciplineEl',   t.exportOptDiscipline);
-                _st('exportSessionLabelEl',    t.exportSessionLabel);
-                _st('exportImgCancelBtn',      t.cancel);
-                const dlBtn = DOM('exportImgDownloadBtn');
-                if (dlBtn) dlBtn.textContent = t.exportDownloadBtn;
-
-                // Timer behaviour
-                _st('st-hideUiLabel',    t.hideUiLabel);
-                _st('st-hideUiDesc',     t.hideUiDesc);
-                _st('st-mouseStartLabel', t.mouseStartLabel);
-                _st('st-mouseStartDesc',  t.mouseStartDesc);
-                _st('st-autoExportLabel', t.autoExportLabel);
-                _st('st-autoExportDesc',  t.autoExportDesc);
-                _st('st-autoExportEveryLabel', t.autoExportEveryLabel);
-                _st('st-autoExportFormatLabel', t.autoExportFormatLabel);
-                _st('st-autoExportFolderDesc', t.autoExportFolderDesc);
-
-                const statCardLabels = document.querySelectorAll('.stat-card-label');
-                if (statCardLabels[0]) statCardLabels[0].textContent = t.bestSingle;
-                if (statCardLabels[1]) statCardLabels[1].textContent = t.bestAo5;
-                if (statCardLabels[2]) statCardLabels[2].textContent = t.bestAo12;
-                if (statCardLabels[3]) statCardLabels[3].textContent = t.bestAo100;
-                if (statCardLabels[4]) statCardLabels[4].textContent = t.sessionAvg;
-                if (statCardLabels[5]) statCardLabels[5].textContent = t.totalSolves;
-
-                const chartToggles = document.querySelectorAll('.chart-toggle label');
-                if (chartToggles[0]) chartToggles[0].childNodes[1].textContent = ' ' + t.singles;
-                if (chartToggles[1]) chartToggles[1].childNodes[1].textContent = ' Ao5';
-                if (chartToggles[2]) chartToggles[2].childNodes[1].textContent = ' Ao12';
-                if (chartToggles[3]) chartToggles[3].childNodes[1].textContent = ' Ao100';
-
-                const statsRowLabels = document.querySelectorAll('.stats-row-label');
-                if (statsRowLabels[0]) statsRowLabels[0].textContent = t.bestSolve;
-                if (statsRowLabels[1]) statsRowLabels[1].textContent = t.worstSolve;
-                if (statsRowLabels[2]) statsRowLabels[2].textContent = t.dnfs;
-                if (statsRowLabels[3]) statsRowLabels[3].textContent = t.penalties;
-                if (statsRowLabels[4]) statsRowLabels[4].textContent = t.mean;
-                if (statsRowLabels[5]) statsRowLabels[5].textContent = t.stdDev;
-
-                // Sessions modal
-                const sessionsTitle = document.querySelector('#sessionsOverlay .sessions-title');
-                if (sessionsTitle) sessionsTitle.textContent = t.sessionsTitle;
-
-                const newSessionBtn = document.querySelector('#newSessionBtn');
-                const renameSessionBtn = document.querySelector('#renameSessionBtn');
-                const resetSessionBtn = document.querySelector('#resetSessionBtn');
-                const deleteSessionBtn = document.querySelector('#deleteSessionBtn');
-                const exportSessionBtn = document.querySelector('#exportSessionBtn');
-
-                if (newSessionBtn) newSessionBtn.textContent = t.newSession;
-                if (renameSessionBtn) renameSessionBtn.textContent = t.rename;
-                if (resetSessionBtn) resetSessionBtn.textContent = t.resetSession;
-                if (deleteSessionBtn) deleteSessionBtn.textContent = t.deleteSession;
-                if (exportSessionBtn) exportSessionBtn.textContent = t.exportSession;
-
-                const sessionStatLabels = document.querySelectorAll('.session-stat-label');
-                if (sessionStatLabels[0]) sessionStatLabels[0].textContent = t.solves.toUpperCase();
-                if (sessionStatLabels[1]) sessionStatLabels[1].textContent = t.best.toUpperCase();
-                if (sessionStatLabels[2]) sessionStatLabels[2].textContent = 'AO5';
-                if (sessionStatLabels[3]) sessionStatLabels[3].textContent = 'AO12';
-                if (sessionStatLabels[4]) sessionStatLabels[4].textContent = 'AO100';
-                if (sessionStatLabels[5]) sessionStatLabels[5].textContent = t.averageShort;
-
-                _st('sessionDetailsTitle', t.noSession);
-                _st('sessionDetailsSubtitle', t.defaultSession);
-
-                _st('hotkeySessionsLabel', t.hotkeySessions);
-                _st('hotkeyAchievementsLabel', t.hotkeyAchievements);
-                _st('hotkeyShopLabel', t.hotkeyShop);
-                _st('hotkeyStatsLabel', t.hotkeyStats);
-                _st('hotkeyDnfLabel', t.dnf);
-                _st('hotkeyPlusTwoLabel', t.plusTwo);
-                _st('hotkeyDeleteLabel', t.hotkeyDelete);
-                _st('hotkeyEditLabel', t.hotkeyEdit);
-
-                // Update language selector active state
-                document.querySelectorAll('.lang-btn-new, .lang-btn').forEach(btn => {
-                    btn.classList.toggle('active', btn.dataset.lang === lang);
-                });
                 window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: lang } }));
+            }
+
+            // "Space / Click / Tap to start", depending on how the timer is started
+            updateTimerHint() {
+                const hint = document.querySelector('.timer-hint');
+                if (!hint) return;
+                const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
+                const key = isTouch ? 'timerHintTouch' : this.settings.mouseStart ? 'timerHintMouse' : 'timerHint';
+                hint.textContent = translations[getLangOf(this.settings)][key];
             }
 
             loadSettings() {
@@ -986,7 +565,7 @@
                     { id: 'dark-solar',       label: 'Solar'      },
                     { id: 'dark-moonlight',   label: 'Moonlight'  },
                     { id: 'dark-gan-cube',    label: 'GAN Cube'   },
-                    { id: 'dark-gan-logo',    label: '🟦 GAN Logo'},
+                    { id: 'dark-gan-logo',    label: 'GAN Logo'   },
                 ];
             }
 
@@ -1102,7 +681,7 @@
                     { id: 'light-champagne',   label: 'Champagne'  },
                     { id: 'light-porcelain',   label: 'Porcelain'  },
                     { id: 'light-gan-cube',    label: 'GAN Cube'   },
-                    { id: 'light-gan-logo',    label: '🟦 GAN Logo'},
+                    { id: 'light-gan-logo',    label: 'GAN Logo'   },
                 ];
             }
 
@@ -1441,7 +1020,7 @@
                     btn.className = 'bg-btn';
                     btn.dataset.bg = id;
                     if (id === (this.settings.customBg || 'none')) btn.classList.add('active');
-                    btn.innerHTML = `<span class="bg-btn-label">${label}</span>`;
+                    btn.innerHTML = `<span class="bg-btn-label">${id === 'none' ? tr('fontDefault') : label}</span>`;
 
                     if (window.BACKGROUNDS_DATA && window.BACKGROUNDS_DATA[id]) {
                         const bgData = window.BACKGROUNDS_DATA[id];
@@ -1464,9 +1043,9 @@
                 const remaining = list.length - classicCount;
                 const toggleBtn = document.createElement('button');
                 toggleBtn.className = 'bg-show-more-btn';
-                toggleBtn.textContent = isExpanded
-                    ? 'Show less ▲'
-                    : `Show ${remaining} more ▼`;
+                toggleBtn.innerHTML = isExpanded
+                    ? `${tr('showLess')} ${uiIcon('caret-up')}`
+                    : `${tr('showMore', { n: remaining })} ${uiIcon('caret-down')}`;
                 toggleBtn.addEventListener('click', () => {
                     this._bgGroupExpanded = !isExpanded;
                     this.buildBgOptions();
@@ -1723,11 +1302,11 @@
 
                 const moodLabels = translations[this.settings.language] || translations.en;
                 const moodNames = {
-                    friend: `😊 ${moodLabels.moodFriend}`,
-                    teaser: `😏 ${moodLabels.moodTeaser}`,
-                    trainer: `🧠 ${moodLabels.moodTrainer}`,
-                    enemy: `😈 ${moodLabels.moodEnemy}`,
-                    rival: `♟️ ${moodLabels.moodRival}`
+                    friend: moodLabels.moodFriend,
+                    teaser: moodLabels.moodTeaser,
+                    trainer: moodLabels.moodTrainer,
+                    enemy: moodLabels.moodEnemy,
+                    rival: moodLabels.moodRival
                 };
                 const moodSelect = DOM('customPhrasesMood');
                 if (moodSelect) {
@@ -1936,15 +1515,17 @@
                 });
 
                 // NEW: Settings Sidebar Navigation
-                document.querySelectorAll('.settings-nav-item').forEach(navItem => {
+                // (only the settings window: the shop has tabs of the same look)
+                const settingsTabs = document.querySelectorAll('#settingsOverlay .settings-nav-item');
+                settingsTabs.forEach(navItem => {
                     navItem.addEventListener('click', () => {
                         // Remove active from all nav items
-                        document.querySelectorAll('.settings-nav-item').forEach(item => item.classList.remove('active'));
+                        settingsTabs.forEach(item => item.classList.remove('active'));
                         // Add active to clicked item
                         navItem.classList.add('active');
 
                         // Hide all sections
-                        document.querySelectorAll('.settings-section-content').forEach(section => section.classList.remove('active'));
+                        document.querySelectorAll('#settingsOverlay .settings-section-content').forEach(section => section.classList.remove('active'));
                         // Show selected section
                         const sectionId = 'section-' + navItem.dataset.section;
                         document.getElementById(sectionId).classList.add('active');
@@ -1972,7 +1553,7 @@
                         document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
                         btn.classList.add('active');
 
-                        // ⚠️ Base theme change → reset all customization (priority rule)
+                        // Base theme change → reset all customization (priority rule)
                         this.settings.accentColor = null;
                         this.settings.customFont = 'default';
                         this.settings.customBg = 'none';
@@ -1986,7 +1567,7 @@
                 });
 
                 // Advanced Customization: build palette on first open of Theme section
-                document.querySelectorAll('.settings-nav-item').forEach(navItem => {
+                document.querySelectorAll('#settingsOverlay .settings-nav-item').forEach(navItem => {
                     navItem.addEventListener('click', () => {
                         if (navItem.dataset.section === 'theme') {
                             setTimeout(() => { this.buildAccentPalette(); this.buildBgOptions(); }, 30);
@@ -2075,7 +1656,7 @@
                         if (this.settings.voiceInspectionEnabled) {
                             if (!('speechSynthesis' in window)) {
                                 const t = translations[this.settings.language] || translations.en;
-                                alert(t.voiceInspectionUnsupported || "This browser doesn't support voice synthesis, so Voice Warnings won't be audible here.");
+                                alert(tr('voiceInspectionUnsupported'));
                             } else {
                                 // Say a quick test phrase right away, so the person doesn't
                                 // have to wait for a real inspection to find out it's silent.
@@ -2182,42 +1763,17 @@
                         this._applyCustomPhrasesCopy();
 
                         this.saveSettings();
-                    });
-                });
 
-                // Language Selector (Old - for compatibility)
-                document.querySelectorAll('.lang-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const lang = btn.dataset.lang;
-                        this.settings.language = lang;
-
-                        // Update UI
-                        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-
-                        // Apply translations
-                        this.applyTranslations();
-                        this._applyCustomPhrasesCopy();
-
-                        this.saveSettings();
                     });
                 });
 
                 // Export CSV
-                document.getElementById('exportCsvBtn').addEventListener('click', () => {
-                    if (window.timer) {
-                        window.timer.exportCSV();
-                    }
-                });
+                document.getElementById('exportCsvBtn').addEventListener('click', () => window.timer?.exportSessionCSV());
 
                 // Export JSON
                 const exportJsonBtn = document.getElementById('exportJsonBtn');
                 if (exportJsonBtn) {
-                    exportJsonBtn.addEventListener('click', () => {
-                        if (window.timer) {
-                            window.timer.exportJSON();
-                        }
-                    });
+                    exportJsonBtn.addEventListener('click', () => window.timer?.exportData());
                 }
 
                 // Import / Export
@@ -2239,6 +1795,7 @@
                 });
 
                 // ── Analytics Section ──
+                window.addEventListener('languagechange', () => updateOffsetPreview());
                 const updateOffsetPreview = () => {
                     const offset = this.settings.timeOffset || 0;
                     const fmt = this.settings.clockFormat || '24';
@@ -2254,7 +1811,7 @@
                         display = `${String(h).padStart(2, '0')}:${m}`;
                     }
                     const el = document.getElementById('analyticsTimePreview');
-                    if (el) el.textContent = `Current: ${display}`;
+                    if (el) el.textContent = `${tr('currentLabel')} ${display}`;
                     const valEl = document.getElementById('analyticsOffsetValue');
                     if (valEl) valEl.textContent = offset >= 0 ? `+${offset}` : `${offset}`;
                 };
@@ -2353,11 +1910,11 @@
                         if (handle) {
                             folderStatus.textContent = (t.autoExportFolderSet || 'Saving to: {folder}').replace('{folder}', handle.name);
                             folderStatus.classList.add('is-set');
-                            if (chooseFolderBtn) chooseFolderBtn.textContent = '📁 ' + (t.autoExportReverifyBtn || 'Re-verify Access');
+                            DOM('autoExportFolderBtnLabel').textContent = tr('autoExportReverifyBtn');
                         } else {
                             folderStatus.textContent = t.autoExportFolderUnset || 'No folder selected — files will go to Downloads';
                             folderStatus.classList.remove('is-set');
-                            if (chooseFolderBtn) chooseFolderBtn.textContent = '📁 ' + (t.autoExportChooseBtn || 'Choose Folder');
+                            DOM('autoExportFolderBtnLabel').textContent = tr('autoExportChooseBtn');
                         }
                     });
                 }
@@ -2417,7 +1974,7 @@
                                 const t = window.timer?._ieT ? window.timer._ieT() : {};
                                 folderStatus.textContent = (t.autoExportFolderSet || 'Saving to: {folder}').replace('{folder}', handle.name);
                                 folderStatus.classList.add('is-set');
-                                chooseFolderBtn.textContent = '📁 ' + (t.autoExportReverifyBtn || 'Re-verify Access');
+                                DOM('autoExportFolderBtnLabel').textContent = tr('autoExportReverifyBtn');
                             }
                         } catch (e) {
                             // User cancelled the picker/permission prompt — nothing to do.
@@ -2568,7 +2125,6 @@
                 this.time = 0;
                 this.isRunning = false;
                 this.isHolding = false;
-                this.holdStartTime = 0;
                 this.holdTimeout = null;
                 this.isReady = false;
                 this.startTime = 0;
@@ -2576,9 +2132,9 @@
 
                 // Inspection state
                 this.isInspecting = false;
-                this.inspectionTime = 15;
                 this.inspectionInterval = null;
-                this.tapStartTime = 0;
+                this._waitForRelease = false;   // the press that stopped the timer is still down
+                this._inspectionPress = false;  // the press that will start the inspection
 
                 // Sessions management
                 this.sessions = this.loadSessions();
@@ -2597,16 +2153,12 @@
                 this.solvesList = document.getElementById('solvesList');
                 this.titleStrip = document.getElementById('titleStrip');
                 this.recordTitle = document.getElementById('recordTitle');
-                this.activeDailyChallenge = null;
-                this.activeDailyChallengeConsumed = false;
-                this._dailyChallengeCache = null;
-
                 this._scrambleRequestId = 0;
+                this.currentScramble = null; // null while a new one is being generated
                 this.initEventListeners();
                 this.generateScramble();
                 this.updateUI();
                 this.drawChart();
-                this.updateSessionDropdown();
                 this._applyMouseStartMode(); // Apply mouse/keyboard mode on load
                 this._updateTargetTimeBtn();
                 this._updateHonestModeBtn();
@@ -2615,104 +2167,173 @@
                 }
             }
 
-            loadSessions() {
-                const primary = AppStorage.getJSON('cubeTimerSessions');
-                const safety = AppStorage.getJSON('cubeTimerSessionsSafetyBackup');
-                const countSolves = sessions => Object.values(sessions || {}).reduce((sum, session) => sum + (Array.isArray(session?.solves) ? session.solves.length : 0), 0);
-                const saved = countSolves(safety) > countSolves(primary) ? safety : primary;
-                if (saved) {
-                    const sessions = saved;
-                    // ── Migration: add discipline to old sessions ──
-                    let needsSave = false;
-                    Object.entries(sessions).forEach(([sessionId, s]) => {
-                        if (!s.id || s.id !== sessionId) {
-                            s.id = sessionId;
-                            needsSave = true;
-                        }
-                        if (!s.discipline) {
-                            s.discipline = '3x3';
-                            needsSave = true;
-                        }
-                        if (!s.subsessions) {
-                            s.subsessions = [];
-                            needsSave = true;
-                        }
-                        // Honest Mode: if it was active but its timer already ran out
-                        // while the app was closed, clear the active lock (the
-                        // subsession itself stays, it just stops being "in progress").
-                        if (s.honestMode && s.honestMode.endsAt <= Date.now()) {
-                            s.honestMode = null;
-                            needsSave = true;
-                        }
-                        // Assign stable IDs to any solves that don't have one
-                        (s.solves || []).forEach((solve, i) => {
-                            if (!solve.id) {
-                                // Deterministic: same input → same id every reload
-                                solve.id = `s_${solve.timestamp || i}_${i}`;
-                                needsSave = true;
-                            }
-                        });
-
-                        // Re-index subsession solveIds if they used the old format (solve_...)
-                        // Build a map from old-style position-based ids to current solve ids
-                        if ((s.subsessions || []).some(ss =>
-                            ss.solveIds.some(id => id.startsWith('solve_'))
-                        )) {
-                            // Old ids were: `solve_${Date.now()}_${i}` — we can't recover them.
-                            // But we know the selected indices were stored implicitly via solveIds order.
-                            // Best we can do: clear broken solveIds so subsession still exists visually
-                            // with 0 solves rather than crashing silently.
-                            // User will need to recreate; we warn via subsession name suffix.
-                            s.subsessions.forEach(ss => {
-                                if (ss.solveIds.some(id => id.startsWith('solve_'))) {
-                                    ss.solveIds = [];
-                                    ss.name = ss.name + ' ⚠ (re-create)';
-                                    needsSave = true;
-                                }
-                            });
-                        }
-                    });
-                    if (needsSave) {
-                        AppStorage.setJSON('cubeTimerSessions', sessions);
-                    }
-                    if (saved === safety) AppStorage.setJSON('cubeTimerSessions', sessions);
-                    return sessions;
-                }
-                // Default: No Session
+            static defaultSession() {
                 return {
-                    'no-session': {
-                        id: 'no-session',
-                        name: 'No Session',
-                        solves: [],
-                        subsessions: [],
-                        isDefault: true,
-                        discipline: '3x3',
-                        honestMode: null
-                    }
+                    id: 'no-session',
+                    name: 'No Session',
+                    solves: [],
+                    subsessions: [],
+                    isDefault: true,
+                    discipline: '3x3',
+                    honestMode: null
                 };
+            }
+
+            // Reads the saved history. Whatever is in storage, the result is always a
+            // usable session map, and unreadable data is never overwritten unseen.
+            loadSessions() {
+                const KEY = 'cubeTimerSessions';
+                const raw = AppStorage.getRaw(KEY);
+                const usable = value => !!value && typeof value === 'object' && !Array.isArray(value)
+                    && Object.values(value).some(session => session && typeof session === 'object');
+
+                let saved = AppStorage.getJSON(KEY);
+                if (!usable(saved)) {
+                    if (raw && raw !== '{}' && raw !== 'null') {
+                        // Damaged data: keep the original text for recovery.
+                        console.error('Saved sessions could not be read; a copy is kept in cubeTimerSessionsDamaged');
+                        AppStorage.setRaw('cubeTimerSessionsDamaged', raw);
+                    }
+                    saved = this._loadSafetySnapshot(usable);
+                }
+                const { sessions, changed } = this._normalizeSessions(saved);
+                if (changed) AppStorage.setJSON(KEY, sessions);
+                this.rememberSessionMeta(sessions);
+                return sessions;
+            }
+
+            // The safety snapshot written by sync.js. Used only when the main copy is
+            // missing or damaged, only for the same account, and without anything the
+            // user deleted after it was made.
+            _loadSafetySnapshot(usable) {
+                const snapshot = AppStorage.getJSON('cubeTimerSessionsSafetyBackup');
+                const info = AppStorage.getJSON('cubeTimerSessionsSafetyBackupInfo') || {};
+                if (!usable(snapshot)) return null;
+                if (!info.uid || info.uid !== AppStorage.getRaw('lastSyncedUid')) return null;
+                const deletedSolves = new Set(AppStorage.getJSON('deletedSolveIds', []).map(e => e.id));
+                const deletedSessions = new Set(AppStorage.getJSON('deletedSessionIds', []).map(e => e.id));
+                const restored = {};
+                Object.entries(snapshot).forEach(([id, session]) => {
+                    if (!session || deletedSessions.has(id)) return;
+                    restored[id] = { ...session, solves: (Array.isArray(session.solves) ? session.solves : []).filter(s => s && !deletedSolves.has(s.id)) };
+                });
+                return restored;
+            }
+
+            // Repairs a session map in place of trusting it: fills in fields missing in
+            // data from older versions and drops entries that are not sessions/solves.
+            _normalizeSessions(saved) {
+                const sessions = {};
+                let changed = false;
+                Object.entries(saved || {}).forEach(([sessionId, s]) => {
+                    if (!s || typeof s !== 'object') { changed = true; return; }
+                    sessions[sessionId] = s;
+                    if (s.id !== sessionId) { s.id = sessionId; changed = true; }
+                    if (!s.discipline) { s.discipline = '3x3'; changed = true; }
+                    if (!Array.isArray(s.subsessions)) { s.subsessions = []; changed = true; }
+                    const solves = Array.isArray(s.solves) ? s.solves : [];
+                    const valid = solves.filter(solve => solve && typeof solve === 'object' && (solve.dnf || Number.isFinite(solve.time)));
+                    if (valid.length !== solves.length || solves !== s.solves) { s.solves = valid; changed = true; }
+
+                    // Honest Mode: if it was active but its time ran out while the app
+                    // was closed, end it (the subsession itself stays).
+                    if (s.honestMode && s.honestMode.endsAt <= Date.now()) { s.honestMode = null; changed = true; }
+
+                    // Stable ids for solves from versions that had none.
+                    s.solves.forEach((solve, i) => {
+                        if (!solve.id) { solve.id = `s_${solve.timestamp || i}_${i}`; changed = true; }
+                    });
+
+                    // Subsessions of a very old version pointed at solves by ids that no
+                    // longer exist; those links cannot be recovered.
+                    s.subsessions.forEach(ss => {
+                        if (!Array.isArray(ss.solveIds)) { ss.solveIds = []; changed = true; }
+                        if (ss.solveIds.some(id => String(id).startsWith('solve_'))) { ss.solveIds = []; changed = true; }
+                    });
+                });
+                if (!sessions['no-session']) { sessions['no-session'] = CubeTimer.defaultSession(); changed = true; }
+                return { sessions, changed };
             }
 
             loadCurrentSessionId() {
                 const saved = AppStorage.getRaw('cubeTimerCurrentSession');
-                return saved || 'no-session';
+                return saved && this.sessions[saved] ? saved : 'no-session';
+            }
+
+            // Swaps the whole history (account switch, or a change made in another tab).
+            replaceSessions(sessions, currentSessionId, { save = true } = {}) {
+                this.sessions = this._normalizeSessions(sessions).sessions;
+                if (currentSessionId && this.sessions[currentSessionId]) this.currentSessionId = currentSessionId;
+                if (!this.sessions[this.currentSessionId]) this.currentSessionId = 'no-session';
+                this.rememberSessionMeta();
+                if (save) this.saveSessions();
+                this.renderSessionsList();
+                this.updateSessionDetails();
+                this.updateUI();
+            }
+
+            // The session a new solve goes to. Never returns nothing: a finished solve
+            // must not get lost because the current session has disappeared.
+            _targetSession() {
+                if (!this.sessions[this.currentSessionId]) {
+                    if (!this.sessions['no-session']) this.sessions['no-session'] = CubeTimer.defaultSession();
+                    this.currentSessionId = 'no-session';
+                }
+                const session = this.sessions[this.currentSessionId];
+                if (!Array.isArray(session.solves)) session.solves = [];
+                return session;
+            }
+
+            // Session metadata = everything except the solves. When it changes, the
+            // session gets a metaUpdatedAt stamp, and sync.js lets the later edit win.
+            _sessionMetaText(session) {
+                const { solves, metaUpdatedAt, ...meta } = session;
+                return JSON.stringify(meta);
+            }
+            rememberSessionMeta(sessions = this.sessions) {
+                this._knownSessionMeta = new Map(Object.entries(sessions).map(([id, s]) => [id, this._sessionMetaText(s)]));
+            }
+            _stampChangedSessions() {
+                Object.entries(this.sessions).forEach(([id, session]) => {
+                    const text = this._sessionMetaText(session);
+                    if (this._knownSessionMeta.get(id) === text) return;
+                    session.metaUpdatedAt = Date.now();
+                    this._knownSessionMeta.set(id, text);
+                });
             }
 
             saveSessions() {
+                this._stampChangedSessions();
                 // The safety snapshot in sync.js doubles the space used. If the main
                 // cache no longer fits, drop the snapshot and retry instead of
                 // silently losing the save.
                 if (!AppStorage.setJSON('cubeTimerSessions', this.sessions)) {
-                    try { localStorage.removeItem('cubeTimerSessionsSafetyBackup'); localStorage.removeItem('cubeTimerSessionsSafetyBackupInfo'); } catch (_) {}
-                    if (!AppStorage.setJSON('cubeTimerSessions', this.sessions)) console.error('Could not save sessions: localStorage is full');
+                    try {
+                        ['cubeTimerSessionsSafetyBackup', 'cubeTimerSessionsSafetyBackupInfo', 'cubeTimerSessionsDamaged'].forEach(key => localStorage.removeItem(key));
+                    } catch (_) { /* storage is blocked: reported below */ }
+                    if (!AppStorage.setJSON('cubeTimerSessions', this.sessions)) {
+                        console.error('Could not save sessions: localStorage is full or blocked');
+                        if (!this._storageWarningShown) {
+                            this._storageWarningShown = true;
+                            window.progression?._toast?.(tr('storageFull'), 'error');
+                        }
+                    }
                 }
                 AppStorage.setRaw('cubeTimerCurrentSession', this.currentSessionId);
-                // Pushes only session metadata (names/disciplines/current session) —
-                // the solve history itself is synced separately, one solve at a time,
-                // via window.AppSync.pushNewSolve/pushSolveUpdate/pushSolveDelete
-                // called right where each solve action happens.
-                if (window.queueAutoPush) {
-                    window.queueAutoPush();
-                }
+                // Uploads only session metadata, and only if it changed. Solves go
+                // one by one through window.AppSync.pushNewSolve / pushSolveUpdate /
+                // pushSolveDelete, called right where each action happens.
+                window.queueAutoPush?.();
+            }
+
+            // Two open tabs share one saved history. Without this, the tab that saves
+            // last would erase the solves made in the other one.
+            _watchOtherTabs() {
+                window.addEventListener('storage', (e) => {
+                    if (e.key !== 'cubeTimerSessions' || !e.newValue) return;
+                    try { this.replaceSessions(JSON.parse(e.newValue), null, { save: false }); }
+                    catch (error) { console.error('Could not take over the change from another tab:', error); }
+                });
             }
 
             get solves() {
@@ -2735,32 +2356,53 @@
             }
 
             initEventListeners() {
-                // Keyboard control with hold-to-start (desktop)
+                // Keyboard: hold Space to start, any key stops. Everything the timer
+                // measures uses the time of the event itself, not of its handling.
+                const isFormControl = target => !!target && (
+                    target.closest?.('input, textarea, select, button, [contenteditable="true"]') || target.isContentEditable
+                );
                 document.addEventListener('keydown', (e) => {
-                    // Never steal the spacebar from a form control.  The timer
-                    // listener is global, but text fields (including those in
-                    // settings, shop and dialogs) must retain normal editing.
-                    const target = e.target;
-                    const isEditable = target && (
-                        target.closest?.('input, textarea, select, button, [contenteditable="true"]') ||
-                        target.isContentEditable
-                    );
-                    if (e.code === 'Space' && !isEditable) {
+                    if (this.isRunning) {
+                        const systemKey = /^F\d+$/.test(e.key) || ['Control', 'Shift', 'Alt', 'Meta', 'CapsLock', 'NumLock'].includes(e.key);
+                        if (systemKey || e.ctrlKey || e.metaKey || e.altKey) return;
+                        // The key that stopped the timer must not do anything else
+                        // (D would mark the fresh solve as DNF, Space would click a button).
                         e.preventDefault();
-                        this.handleSpaceDown();
+                        e.stopImmediatePropagation();
+                        if (e.repeat) return;
+                        this.stopTimer(this._eventTime(e));
+                        if (e.code === 'Space') this._waitForRelease = true;
+                        return;
                     }
+                    if (e.key === 'Escape' && this.isInspecting && !CubeTimer.isOverlayOpen()) {
+                        e.stopImmediatePropagation();
+                        this._cancelHold();
+                        this.stopInspection();
+                        return;
+                    }
+                    if (e.code !== 'Space' || isFormControl(e.target) || CubeTimer.isOverlayOpen()) return;
+                    e.preventDefault();
+                    if (!e.repeat) this.handleSpaceDown();
                 });
 
                 document.addEventListener('keyup', (e) => {
-                    const target = e.target;
-                    const isEditable = target && (
-                        target.closest?.('input, textarea, select, button, [contenteditable="true"]') ||
-                        target.isContentEditable
-                    );
-                    if (e.code === 'Space' && !isEditable) {
+                    if (e.code !== 'Space') return;
+                    if (this.isHolding || this._waitForRelease || this._inspectionPress) {
                         e.preventDefault();
-                        this.handleSpaceUp();
+                        this.handleSpaceUp(this._eventTime(e));
                     }
+                });
+
+                // Leaving the window while holding must not start or block the timer.
+                window.addEventListener('blur', () => {
+                    this._cancelHold();
+                    this._waitForRelease = false;
+                });
+
+                // A button or list that was just used with the mouse keeps the focus and
+                // would swallow the next Space. Keyboard users keep their focus.
+                document.addEventListener('click', (e) => {
+                    if (e.detail > 0 && !CubeTimer.isOverlayOpen()) e.target.closest?.('button')?.blur();
                 });
 
                 // Touch control (mobile) — tap/hold to start/stop, mirrors spacebar behavior
@@ -2769,6 +2411,7 @@
                     let touchActive = false;
 
                     touchArea.addEventListener('touchstart', (e) => {
+                        if (this.isRunning) return; // see _stopOnAnyTouch
                         if (e.target.closest('.target-time-btn, button, a, select, input, .new-scramble-btn')) return;
                         e.preventDefault();
                         touchActive = true;
@@ -2779,16 +2422,21 @@
                         if (!touchActive) return;
                         e.preventDefault();
                         touchActive = false;
-                        this.handleSpaceUp();
+                        this.handleSpaceUp(this._eventTime(e));
                     }, { passive: false });
 
                     touchArea.addEventListener('touchcancel', () => {
-                        if (touchActive && !this.isRunning) {
-                            touchActive = false;
-                            this.handleSpaceUp();
-                        }
+                        touchActive = false;
+                        this._cancelHold();
                     });
                 }
+                // While a solve is running the whole screen is the stop button.
+                this._stopOnAnyTouch = (e) => {
+                    if (!this.isRunning) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.stopTimer(this._eventTime(e));
+                };
 
                 // Statistics button
                 const statsBtn = document.getElementById('statisticsBtn');
@@ -2811,20 +2459,6 @@
                     this.generateScramble();
                 });
 
-                DOM('fireMenuDailyChallenge')?.addEventListener('click', () => {
-                    this.openDailyChallenge();
-                });
-                DOM('dailyChallengeCloseBtn')?.addEventListener('click', () => {
-                    DOM('dailyChallengeOverlay')?.classList.remove('visible');
-                });
-                DOM('dailyChallengeSolveBtn')?.addEventListener('click', () => {
-                    this.startDailyChallenge();
-                });
-                DOM('dailyChallengeOverlay')?.addEventListener('click', (e) => {
-                    if (e.target.id === 'dailyChallengeOverlay') {
-                        e.currentTarget.classList.remove('visible');
-                    }
-                });
                 DOM('streakButton')?.addEventListener('click', () => this.openStreakCalendar());
                 DOM('streakPrevMonth')?.addEventListener('click', () => {
                     this._streakCalendarMonth?.setMonth(this._streakCalendarMonth.getMonth() - 1);
@@ -2884,7 +2518,7 @@
                     const btn = document.getElementById('authBtn');
                     if (btn) {
                         const equippedTitle=authUser?window.progression?.getEquippedTitle?.():null;
-                        btn.innerHTML='<span class="auth-profile-icon">👤</span><span class="auth-profile-copy"><strong></strong><small></small></span>';
+                        btn.innerHTML=`<span class="auth-profile-icon">${uiIcon('user-circle')}</span><span class="auth-profile-copy"><strong></strong><small></small></span>`;
                         btn.querySelector('strong').textContent=authUser?(authUser.nickname||authUser.email):t.authBtn;
                         const titleSlot=btn.querySelector('small');titleSlot.classList.toggle('hidden',!equippedTitle);titleSlot.innerHTML=equippedTitle?window.progression._titleMarkup(equippedTitle):'';
                         window.progression?.fitTitleElements?.(btn);
@@ -2893,6 +2527,7 @@
                 this._updateAuthBtnUI = updateAuthBtnUI;
                 updateAuthBtnUI();
                 window.addEventListener('titlechange',updateAuthBtnUI);
+                window.addEventListener('languagechange', () => this._refreshTexts());
 
                 const updateSyncStatus = (state, code = '') => {
                     const root = DOM('authSyncStatus');
@@ -3084,7 +2719,10 @@
                             DOM('authAccountOverlay').classList.remove('visible');
                         };
                         if (window.CubeAuth && window.CubeAuth.logout) {
-                            window.CubeAuth.logout().catch(e => console.error('Logout failed:', e)).finally(finishLogout);
+                            // Unsent solves go out while there is still an account to send them to.
+                                Promise.resolve(window.AppSync?.flushEverything?.())
+                                    .catch(() => {})
+                                    .then(() => window.CubeAuth.logout()).catch(e => console.error('Logout failed:', e)).finally(finishLogout);
                         } else {
                             // Firebase module hasn't loaded in this page load (network
                             // hiccup, blocked request, etc). Still let the person log
@@ -3105,7 +2743,7 @@
                         'progressionStateV1', 'customPhrases', 'customPhrasesUpdatedAt',
                         'deletedSolveIds', 'deletedSessionIds', 'pendingSolveIds',
                         'pendingDeleteIds', 'cubeTimerSessionsSafetyBackup',
-                        'cubeTimerSessionsSafetyBackupInfo', 'lastSyncedUid',
+                        'cubeTimerSessionsSafetyBackupInfo', 'cubeTimerSessionsDamaged', 'lastSyncedUid',
                         'lastSyncedAt', 'cloudSyncCursorV3', 'cloudSyncInitializedV3',
                         'syncProtocolVersion', 'syncLocalSolveCount', 'leaderboardLastSig'
                     ];
@@ -3148,6 +2786,7 @@
                         if (!window.leaderboard?.deleteRemoteAccount) throw new Error('leaderboard-delete-unavailable');
                         await window.leaderboard.deleteRemoteAccount();
                         await window.CubeAuth.deleteCurrentUser();
+                        await window.AppSync?.forgetAccount?.(deletingUser.uid);
                         clearDeletedAccountLocalData();
                         statusEl.textContent = t.authDeleteAccountSuccess;
                         window.dispatchEvent(new CustomEvent('firebase-auth-state', { detail: { user: null } }));
@@ -3366,7 +3005,7 @@
                         const parsed = this._parseGoalTimeInput(targetTimeInput.value);
 
                         if (enabled && !parsed) {
-                            alert('Invalid goal time');
+                            alert(tr('invalidTime'));
                             return;
                         }
 
@@ -3375,8 +3014,7 @@
                         // and often means someone meant to type something shorter.
                         // Double-check before saving instead of silently accepting it.
                         if (enabled && parsed && parsed.time > 300) {
-                            const confirmMsg = `That's ${this.formatTime(parsed.time)} (${Math.round(parsed.time)} seconds). Is that really your goal time?`;
-                            if (!confirm(confirmMsg)) return;
+                            if (!confirm(tr('goalTooBig', { time: this.formatTime(parsed.time) }))) return;
                         }
 
                         const s = window.settingsManager.settings;
@@ -3427,7 +3065,7 @@
                     honestModeStart.addEventListener('click', () => {
                         const parsed = this._parseHonestModeMinutes(honestModeMinutesInput.value);
                         if (!parsed || parsed.time <= 0) {
-                            alert('Enter how many minutes Honest Mode should run for (up to 300).');
+                            alert(tr('honestModeMinutesPrompt'));
                             return;
                         }
                         this.startHonestMode(parsed.time);
@@ -3491,112 +3129,95 @@
                 }
             }
 
-            handleSpaceDown() {
-                // Store inspection state before any modifications
-                const wasInspecting = this.isInspecting;
+            // True while any window (settings, shop, dialogs...) covers the timer.
+            static isOverlayOpen() {
+                if (document.querySelector('.settings-overlay.visible, .statistics-overlay.visible, .sessions-overlay.visible, .new-session-overlay.visible, .algs-overlay.visible')) return true;
+                return ['subsessionOverlay', 'exportImgOverlay'].some(id => {
+                    const el = DOM(id);
+                    return !!el && el.style.display !== 'none';
+                });
+            }
 
-                // During inspection, holding space stops inspection and starts normal timer flow
-                if (this.isInspecting) {
-                    this.stopInspection();
-                    // Continue to normal hold logic below - inspection was active, so hold is allowed
-                }
+            // Moment of an input event on the performance.now() clock.
+            _eventTime(event) {
+                const now = performance.now();
+                const at = Number(event?.timeStamp);
+                return at > 0 && at <= now && now - at < 1000 ? at : now;
+            }
 
+            // Space / finger / mouse button pressed (the timer is not running).
+            handleSpaceDown(at = performance.now()) {
                 if (this.isRunning) {
-                    // Stop timer
-                    this.stopTimer();
+                    this.stopTimer(at);
+                    this._waitForRelease = true;
+                    return;
+                }
+                // The press that stopped the timer has to end before a new one counts.
+                if (this.isHolding || this._waitForRelease) return;
+
+                // With inspection on, the first press only starts the inspection (on
+                // release); holding to start the solve happens during it.
+                if (window.settingsManager?.settings.inspection && !this.isInspecting) {
+                    this._inspectionPress = true;
                     return;
                 }
 
-                if (this.isHolding) return;
-
-                // CRITICAL: Block hold ONLY if inspection is enabled AND was never active
-                // If inspection was just stopped (wasInspecting), allow hold to proceed
-                const inspectionEnabled = window.settingsManager && window.settingsManager.settings.inspection;
-
-                if (inspectionEnabled && !wasInspecting) {
-                    // Inspection is ON but was never active - only tap allowed, block hold
-                    this.tapStartTime = Date.now();
-                    return;
-                }
-
-                // Record tap start time for tap detection
-                this.tapStartTime = Date.now();
-
-                // Start holding
                 this.isHolding = true;
                 this.isReady = false;
-                this.holdStartTime = Date.now();
                 this.timerDisplay.classList.remove('target-met', 'target-missed');
                 if (this.timerContainer) {
                     this.timerContainer.style.setProperty('--hold-duration', `${this.HOLD_DURATION}ms`);
                     this.timerContainer.classList.remove('ready');
                     this.timerContainer.classList.add('holding');
                 }
-                // Set timeout for ready state
                 this.holdTimeout = setTimeout(() => {
                     this.isReady = true;
                     this.timerDisplay.classList.add('ready');
-                    if (this.timerContainer) {
-                        this.timerContainer.classList.remove('holding');
-                        this.timerContainer.classList.add('ready');
-                    }
-                    // Clear any inline color to let CSS take over
-                    this.timerDisplay.style.color = '';
+                    this.timerContainer?.classList.replace('holding', 'ready');
                 }, this.HOLD_DURATION);
             }
 
-            handleSpaceUp() {
+            handleSpaceUp(at = performance.now()) {
+                if (this._waitForRelease) { this._waitForRelease = false; return; }
                 if (this.isRunning) return;
-
-                if (this.holdTimeout) {
-                    clearTimeout(this.holdTimeout);
-                    this.holdTimeout = null;
+                if (this._inspectionPress) {
+                    this._inspectionPress = false;
+                    this.startInspection(at);
+                    return;
                 }
-
-                if (this.isReady) {
-                    // Start timer
-                    this.startTimer();
-                } else {
-                    // Check if this was a tap (quick press/release)
-                    const holdDuration = Date.now() - this.tapStartTime;
-                    const wasTap = holdDuration < 200; // Less than 200ms = tap
-
-                    if (wasTap && window.settingsManager && window.settingsManager.settings.inspection && !this.isInspecting) {
-                        // Start inspection
-                        this.startInspection();
-                    } else {
-                        // False start - reset
-                        this.timerDisplay.classList.remove('ready');
-
-                        // Reset color properly in light theme
-                        this.timerDisplay.style.color = '';
-                        if (document.body.classList.contains('light-theme')) {
-                            this.timerDisplay.style.color = '#222222';
-                        }
-                    }
-                }
-
-                if (this.timerContainer) {
-                    this.timerContainer.classList.remove('holding', 'ready');
-                }
-
-                this.isHolding = false;
-                this.isReady = false;
+                const ready = this.isHolding && this.isReady;
+                this._cancelHold(); // released too early: inspection, if any, simply goes on
+                if (ready) this.startTimer(at);
             }
 
-            startTimer() {
-                // Stop inspection if active
+            _cancelHold() {
+                clearTimeout(this.holdTimeout);
+                this.holdTimeout = null;
+                this.isHolding = false;
+                this.isReady = false;
+                this._inspectionPress = false;
+                this.timerDisplay.classList.remove('ready');
+                this.timerContainer?.classList.remove('holding', 'ready');
+            }
+
+            startTimer(at = performance.now()) {
+                // WCA A4d: started 15-17 s after the beginning of the inspection = +2.
+                this._startPenalty = null;
                 if (this.isInspecting) {
+                    if (this._inspectionMode() === 'wca' && at - this._inspectionStartedAt >= 15000) this._startPenalty = 2;
                     this.stopInspection();
+                } else {
+                    this._solveScramble = this.currentScramble;
                 }
 
                 this.isRunning = true;
-                this.startTime = performance.now();
-                this.timerDisplay.classList.remove('ready');
-                this.timerContainer?.classList.remove('holding', 'ready');
+                this.startTime = at;
+                this.time = 0;
+                this._cancelHold();
                 this.timerDisplay.classList.remove('target-met', 'target-missed');
                 this.timerDisplay.classList.add('running');
                 this.hideNewBestIndicator();
+                document.addEventListener('touchstart', this._stopOnAnyTouch, { capture: true, passive: false });
 
                 // Reset Target Time beeper state for the new solve
                 this._ttNextBeepAt = undefined;
@@ -3607,121 +3228,89 @@
                     this._setHideUiActive(true);
                 }
 
-                // Apply running timer color
-                if (window.settingsManager && window.settingsManager.settings.timerColor) {
-                    const timerColor = window.settingsManager.settings.timerColor;
-                    const isLightTheme = document.body.classList.contains('light-theme');
-                    const isDefaultColor = timerColor === '#e8edf4';
-                    // In light theme with default color, don't override — CSS handles it (#222)
-                    if (!(isLightTheme && isDefaultColor)) {
-                        this.timerDisplay.style.color = timerColor;
-                    } else {
-                        this.timerDisplay.style.color = '';
-                    }
-                }
+                // Running colour chosen in the settings; the default one is left to CSS
+                // in the light theme, where it would be unreadable.
+                const timerColor = this.TIMER_COLOR;
+                const unreadable = document.body.classList.contains('light-theme') && timerColor === '#e8edf4';
+                this.timerDisplay.style.color = unreadable ? '' : timerColor;
 
-                if (window.settingsManager) {
-                    window.settingsManager.playSound('start');
-                }
-
+                window.settingsManager?.playSound('start');
                 this.updateTimer();
             }
 
-            // Inspection methods
-            startInspection() {
-                this.isInspecting = true;
-                this.inspectionTime = 15;
-                this.timerDisplay.textContent = '15';
-                this.timerDisplay.style.fontSize = '';
-                this.timerDisplay.classList.add('inspection-countdown');
+            // ── Inspection ──
+            // Counted from its start time, so it can neither drift nor be restarted by
+            // pressing Space. WCA mode: "8 seconds" / "12 seconds" calls, +2 when the
+            // solve starts after 15 s, DNF after 17 s. Training mode: starts by itself.
+            _inspectionMode() {
+                return window.settingsManager?.settings.inspectionMode === 'training' ? 'training' : 'wca';
+            }
 
-                // Start countdown
-                this.inspectionInterval = setInterval(() => {
-                    this.updateInspection();
-                }, 1000);
+            startInspection(at = performance.now()) {
+                this.isInspecting = true;
+                this._inspectionStartedAt = at;
+                this._inspectionCalled = 0;
+                this._solveScramble = this.currentScramble;
+                this.timerDisplay.classList.remove('target-met', 'target-missed');
+                this.timerDisplay.classList.add('inspection-countdown');
+                this.updateInspection();
+                this.inspectionInterval = setInterval(() => this.updateInspection(), 50);
             }
 
             updateInspection() {
-                this.inspectionTime--;
-                this.timerDisplay.textContent = this.inspectionTime.toString();
+                if (!this.isInspecting) return;
+                const elapsed = (performance.now() - this._inspectionStartedAt) / 1000;
+                const training = this._inspectionMode() === 'training';
 
-                // WCA judges call "8 seconds" after 8s elapsed (7s remaining) and
-                // "12 seconds" after 12s elapsed (3s remaining).
-                if (this.inspectionTime === 7) {
-                    window.settingsManager?.speakInspectionWarning(8);
-                } else if (this.inspectionTime === 3) {
-                    window.settingsManager?.speakInspectionWarning(12);
+                if (training && elapsed >= 15) {
+                    this._waitForRelease = this.isHolding;
+                    this.startTimer();
+                    return;
+                }
+                if (elapsed >= 17) {
+                    this._waitForRelease = this.isHolding;
+                    this._cancelHold();
+                    this.stopInspection();
+                    this.saveSolveDNF();
+                    return;
                 }
 
-                // Color changes based on time
-                if (this.inspectionTime > 8) {
-                    // 15-9: normal color
-                    if (document.body.classList.contains('light-theme')) {
-                        this.timerDisplay.style.color = '#222222';
-                    } else {
-                        this.timerDisplay.style.color = '#e8edf4';
-                    }
-                } else if (this.inspectionTime > 4) {
-                    // 8-5: yellow
-                    this.timerDisplay.style.color = '#facc15';
-                } else {
-                    // 4-0: red
-                    this.timerDisplay.style.color = '#ef4444';
-                }
-
-                // Auto-start or DNF based on inspection mode
-                if (this.inspectionTime <= 0) {
-                    const mode = window.settingsManager ? window.settingsManager.settings.inspectionMode : 'wca';
-                    if (mode === 'training') {
-                        // Training: auto-start the timer
-                        this.stopInspection();
-                        this.startTimer();
-                    } else {
-                        // WCA: inspection expired = DNF
-                        this.stopInspection();
-                        this.saveSolveDNF();
+                // WCA judges call "8 seconds" and "12 seconds".
+                for (const call of [8, 12]) {
+                    if (elapsed >= call && this._inspectionCalled < call) {
+                        this._inspectionCalled = call;
+                        window.settingsManager?.speakInspectionWarning(call);
                     }
                 }
+
+                const text = elapsed >= 15 ? '+2' : String(Math.ceil(15 - elapsed));
+                if (this.timerDisplay.textContent !== text) this.timerDisplay.textContent = text;
+                this.timerDisplay.style.color = elapsed >= 12 ? '#ef4444' : elapsed >= 8 ? '#facc15' : '';
             }
 
             stopInspection() {
-                if (this.inspectionInterval) {
-                    clearInterval(this.inspectionInterval);
-                    this.inspectionInterval = null;
-                }
+                clearInterval(this.inspectionInterval);
+                this.inspectionInterval = null;
                 this.isInspecting = false;
                 this.timerDisplay.textContent = '0.00';
-                this.timerDisplay.style.fontSize = '';
                 this.timerDisplay.classList.remove('inspection-countdown');
-
-                // Reset color
-                if (document.body.classList.contains('light-theme')) {
-                    this.timerDisplay.style.color = '#222222';
-                } else {
-                    this.timerDisplay.style.color = '#e8edf4';
-                }
+                this.timerDisplay.style.color = '';
             }
 
-            stopTimer() {
+            stopTimer(at = performance.now()) {
                 this.isRunning = false;
+                cancelAnimationFrame(this.animationFrame);
+                this.time = CubeStats.truncate(Math.max(0, at - this.startTime) / 1000);
                 this.timerDisplay.classList.remove('running');
                 this.timerDisplay.style.color = '';
+                this.timerDisplay.textContent = this.formatTime(this.time + (this._startPenalty || 0)) + (this._startPenalty ? '+' : '');
+                // The rest of this touch must not press what lies under the finger.
+                setTimeout(() => document.removeEventListener('touchstart', this._stopOnAnyTouch, { capture: true }), 0);
 
                 // Restore hidden UI
                 this._setHideUiActive(false);
 
-                // Force proper color in light theme
-                if (document.body.classList.contains('light-theme')) {
-                    this.timerDisplay.style.color = '#222222';
-                }
-
-                if (this.animationFrame) {
-                    cancelAnimationFrame(this.animationFrame);
-                }
-
-                if (window.settingsManager) {
-                    window.settingsManager.playSound('stop');
-                }
+                window.settingsManager?.playSound('stop');
 
                 // Save current bests before adding new solve
                 this.previousBest = this.getBestTime();
@@ -3729,15 +3318,12 @@
                 this.previousBestAo12 = this.getBestAverage(12);
                 this.previousBestAo100 = this.getBestAverage(100);
 
-                // Save the solve
-                this.saveSolve(this.time);
+                const solve = this.saveSolve(this.time, this._startPenalty);
+                this._startPenalty = null;
 
                 // Target Time: flash the timer green (goal met) or red (goal missed)
-                const s = window.settingsManager?.settings;
-                if (s && s.targetTimeEnabled && s.targetTime > 0) {
-                    this.timerDisplay.classList.remove('target-met', 'target-missed');
-                    this.timerDisplay.classList.add(this.time <= s.targetTime ? 'target-met' : 'target-missed');
-                }
+                this.timerDisplay.classList.remove('target-met', 'target-missed');
+                if (solve.targetMet !== null) this.timerDisplay.classList.add(solve.targetMet ? 'target-met' : 'target-missed');
 
                 // Generate new scramble
                 setTimeout(() => {
@@ -3748,9 +3334,9 @@
             updateTimer() {
                 if (!this.isRunning) return;
 
-                const elapsed = (performance.now() - this.startTime) / 1000;
+                const elapsed = Math.max(0, performance.now() - this.startTime) / 1000;
                 this.time = elapsed;
-                this.timerDisplay.textContent = this.formatTime(elapsed);
+                this.timerDisplay.textContent = this.formatTime(CubeStats.truncate(elapsed));
                 this._updateTargetTimeBeeper(elapsed);
 
                 this.animationFrame = requestAnimationFrame(() => this.updateTimer());
@@ -3812,9 +3398,7 @@
             }
 
             _honestModeLockedAlert() {
-                const lang = getLang();
-                const t = translations[lang] || translations.en;
-                alert(t.honestModeLocked || "This solve is locked by Honest Mode and can't be edited or deleted until it ends.");
+                alert(tr('honestModeLocked'));
             }
 
             _honestModeSessionLabel(count) {
@@ -3919,55 +3503,32 @@
             }
 
             formatTime(seconds) {
-                const useMinutes = window.settingsManager
-                    && window.settingsManager.settings.timeFormat === 'minutes'
-                    && seconds >= 60;
-
-                if (useMinutes) {
-                    const m = Math.floor(seconds / 60);
-                    const s = (seconds % 60).toFixed(2).padStart(5, '0');
-                    return `${m}:${s}`;
+                const hundredths = Math.round(seconds * 100);
+                if (window.settingsManager?.settings.timeFormat === 'minutes' && hundredths >= 6000) {
+                    const rest = ((hundredths % 6000) / 100).toFixed(2).padStart(5, '0');
+                    return `${Math.floor(hundredths / 6000)}:${rest}`;
                 }
-                return seconds.toFixed(2);
+                return (hundredths / 100).toFixed(2);
             }
 
-            saveSolve(time) {
+            _storeSolve(solve) {
+                const session = this._targetSession();
+                session.solves.unshift(solve);
+                this._registerSolveInHonestMode(session, solve);
+                this.saveSessions();
+                this._maybeAutoExport();
+                window.AppSync?.pushNewSolve(this.currentSessionId, solve);
+                if (DOM('solveHistorySection')?.style.display === 'flex') this.populateSolveHistory();
+            }
+
+            saveSolve(time, penalty = null) {
                 const s = window.settingsManager?.settings;
                 const targetMet = (s && s.targetTimeEnabled && s.targetTime > 0)
-                    ? (time <= s.targetTime)
+                    ? (time + (penalty || 0) <= s.targetTime)
                     : null; // null = Target Time wasn't active for this solve
 
-                const now = Date.now();
-                const dailyChallengeTag = this._consumeDailyChallengeTag();
-                const solve = {
-                    id: `s_${now}_${Math.random().toString(36).slice(2,7)}`,
-                    time: time,
-                    timestamp: now,
-                    // Stamped at creation too (not just on later edits) so the
-                    // cloud delta-sync query (updatedAt > lastSyncedAt) picks
-                    // up brand-new solves, not just edited ones.
-                    updatedAt: now,
-                    scramble: DOM('scrambleText').textContent,
-                    penalty: null,
-                    dnf: false,
-                    targetMet,
-                    ...dailyChallengeTag
-                };
-
-                const currentSession = this.sessions[this.currentSessionId];
-                if (currentSession) {
-                    currentSession.solves.unshift(solve);
-                    this._registerSolveInHonestMode(currentSession, solve);
-                    this.saveSessions();
-                    this._maybeAutoExport();
-                    if (window.AppSync) window.AppSync.pushNewSolve(this.currentSessionId, solve);
-
-                    // Update solve history if it's open
-                    if (window.sessionsManager && DOM('solveHistorySection').style.display === 'flex') {
-                        window.sessionsManager.populateSolveHistory();
-                    }
-                }
-
+                const solve = this._newSolve({ time, penalty, targetMet });
+                this._storeSolve(solve);
                 this.updateUI();
                 this.checkNewRecords(time);
 
@@ -3975,42 +3536,29 @@
                 if (window.commentary) {
                     this.triggerCommentary();
                 }
+                return solve;
             }
 
-            // WCA mode: inspection expired → save DNF automatically
-            saveSolveDNF() {
+            // The scramble is the one shown when the solve (or its inspection) began;
+            // empty if it had not been generated yet.
+            _newSolve(fields) {
                 const now = Date.now();
-                const dailyChallengeTag = this._consumeDailyChallengeTag();
-                const solve = {
+                return {
                     id: `s_${now}_${Math.random().toString(36).slice(2,7)}`,
                     time: 0,
                     timestamp: now,
-                    // See saveSolve() above -- stamped at creation so delta
-                    // sync (updatedAt > lastSyncedAt) sees it immediately.
                     updatedAt: now,
-                    scramble: DOM('scrambleText').textContent,
+                    scramble: this._solveScramble ?? this.currentScramble ?? '',
                     penalty: null,
-                    dnf: true,
-                    ...dailyChallengeTag
+                    dnf: false,
+                    ...fields
                 };
+            }
 
-                const currentSession = this.sessions[this.currentSessionId];
-                if (currentSession) {
-                    currentSession.solves.unshift(solve);
-                    this._registerSolveInHonestMode(currentSession, solve);
-                    this.saveSessions();
-                    this._maybeAutoExport();
-                    if (window.AppSync) window.AppSync.pushNewSolve(this.currentSessionId, solve);
-
-                    if (window.sessionsManager && DOM('solveHistorySection').style.display === 'flex') {
-                        window.sessionsManager.populateSolveHistory();
-                    }
-                }
-
-                // Reset display to 0.00
-                this.timerDisplay.textContent = '0.00';
-                this.timerDisplay.style.fontSize = '';
-
+            // Inspection expired (WCA mode): the attempt is a DNF.
+            saveSolveDNF() {
+                this._storeSolve(this._newSolve({ dnf: true }));
+                this.timerDisplay.textContent = 'DNF';
                 this.updateUI();
 
                 // Trigger commentary with DNF context
@@ -4180,11 +3728,7 @@
             }
 
             getBestTime() {
-                const validSolves = this.solves.filter(s => !s.dnf);
-                if (validSolves.length === 0) return null;
-
-                const times = validSolves.map(s => s.time + (s.penalty || 0));
-                return Math.min(...times);
+                return CubeStats.min(this.solves.map(CubeStats.result));
             }
 
             openStatistics() {
@@ -4204,7 +3748,7 @@
 
                 // Update detail stats
                 const validSolves = this.solves.filter(s => !s.dnf);
-                const worst = validSolves.length > 0 ? Math.max(...validSolves.map(s => s.time + (s.penalty || 0))) : null;
+                const worst = validSolves.length > 0 ? validSolves.reduce((max, s) => Math.max(max, CubeStats.result(s)), 0) : null;
                 const dnfCount = this.solves.filter(s => s.dnf).length;
                 const penaltyCount = this.solves.filter(s => s.penalty).length;
 
@@ -4249,83 +3793,27 @@
                     window.progressChart.destroy();
                 }
 
-                // Prepare data
-                const labels = this.solves.map((_, i) => this.solves.length - i).reverse();
-                const singlesData = this.solves.map(s => s.dnf ? null : s.time + (s.penalty || 0)).reverse();
-
-                // Calculate rolling averages
-                const ao5Data = [];
-                const ao12Data = [];
-                const ao100Data = [];
-
-                for (let i = 0; i < this.solves.length; i++) {
-                    const subset5 = this.solves.slice(Math.max(0, i - 4), i + 1).reverse();
-                    const subset12 = this.solves.slice(Math.max(0, i - 11), i + 1).reverse();
-                    const subset100 = this.solves.slice(Math.max(0, i - 99), i + 1).reverse();
-
-                    ao5Data.push(subset5.length >= 5 ? this.calculateAverageForSubset(subset5) : null);
-                    ao12Data.push(subset12.length >= 12 ? this.calculateAverageForSubset(subset12) : null);
-                    ao100Data.push(subset100.length >= 100 ? this.calculateAverageForSubset(subset100) : null);
-                }
-
-                ao5Data.reverse();
-                ao12Data.reverse();
-                ao100Data.reverse();
-
-                const datasets = [];
-
-                if (document.getElementById('toggleSingles').checked) {
-                    datasets.push({
-                        label: 'Singles',
-                        data: singlesData,
-                        borderColor: '#60a5fa',
-                        backgroundColor: 'rgba(96, 165, 250, 0.1)',
-                        borderWidth: 2,
-                        pointRadius: 3,
-                        pointHoverRadius: 5,
-                        tension: 0.1,
-                        spanGaps: false
-                    });
-                }
-
-                if (document.getElementById('toggleAo5').checked) {
-                    datasets.push({
-                        label: 'Ao5',
-                        data: ao5Data,
-                        borderColor: '#4ade80',
-                        backgroundColor: 'rgba(74, 222, 128, 0.1)',
-                        borderWidth: 2,
-                        pointRadius: 2,
-                        pointHoverRadius: 4,
-                        tension: 0.3
-                    });
-                }
-
-                if (document.getElementById('toggleAo12').checked) {
-                    datasets.push({
-                        label: 'Ao12',
-                        data: ao12Data,
-                        borderColor: '#fbbf24',
-                        backgroundColor: 'rgba(251, 191, 36, 0.1)',
-                        borderWidth: 2,
-                        pointRadius: 2,
-                        pointHoverRadius: 4,
-                        tension: 0.3
-                    });
-                }
-
-                if (document.getElementById('toggleAo100').checked) {
-                    datasets.push({
-                        label: 'Ao100',
-                        data: ao100Data,
-                        borderColor: '#a78bfa',
-                        backgroundColor: 'rgba(167, 139, 250, 0.1)',
-                        borderWidth: 2,
-                        pointRadius: 2,
-                        pointHoverRadius: 4,
-                        tension: 0.3
-                    });
-                }
+                // Oldest solve first. Averages belong to the solve that completes them.
+                const results = this.solves.map(CubeStats.result); // newest first
+                const labels = results.map((_, i) => i + 1);
+                const lines = [
+                    { toggle: 'toggleSingles', label: tr('singles'), color: '#60a5fa', fill: 'rgba(96, 165, 250, 0.1)', data: results.map(r => r === Infinity ? null : r) },
+                    { toggle: 'toggleAo5', label: 'Ao5', color: '#4ade80', fill: 'rgba(74, 222, 128, 0.1)', count: 5 },
+                    { toggle: 'toggleAo12', label: 'Ao12', color: '#fbbf24', fill: 'rgba(251, 191, 36, 0.1)', count: 12 },
+                    { toggle: 'toggleAo100', label: 'Ao100', color: '#a78bfa', fill: 'rgba(167, 139, 250, 0.1)', count: 100 }
+                ];
+                const manyPoints = results.length > 300;
+                const datasets = lines.filter(line => DOM(line.toggle).checked).map(line => ({
+                    label: line.label,
+                    data: (line.data || CubeStats.rolling(results, line.count)).slice().reverse(),
+                    borderColor: line.color,
+                    backgroundColor: line.fill,
+                    borderWidth: 2,
+                    pointRadius: manyPoints ? 0 : line.count ? 2 : 3,
+                    pointHoverRadius: line.count ? 4 : 5,
+                    tension: line.count ? 0.3 : 0.1,
+                    spanGaps: false
+                }));
 
                 // Zoom state — persists across re-renders (e.g. toggle changes)
                 const totalPoints = labels.length;
@@ -4383,7 +3871,7 @@
                                 max: window.chartZoomState.xMax,
                                 title: {
                                     display: true,
-                                    text: 'Solve Number',
+                                    text: tr('chartSolveNumber'),
                                     font: { family: 'Manrope', size: 12 },
                                     color: textColor
                                 },
@@ -4397,7 +3885,7 @@
                             y: {
                                 title: {
                                     display: true,
-                                    text: 'Time (seconds)',
+                                    text: tr('chartSeconds'),
                                     font: { family: 'Manrope', size: 12 },
                                     color: textColor
                                 },
@@ -4418,10 +3906,8 @@
                 // Sync reset button state
                 this._updateChartResetBtn(totalPoints);
 
-                // Add event listeners to chart toggles
                 ['toggleSingles', 'toggleAo5', 'toggleAo12', 'toggleAo100'].forEach(id => {
-                    document.getElementById(id).removeEventListener('change', this.renderProgressChart.bind(this));
-                    document.getElementById(id).addEventListener('change', this.renderProgressChart.bind(this));
+                    DOM(id).onchange = () => this.renderProgressChart();
                 });
             }
 
@@ -4650,8 +4136,8 @@
                 }
 
                 const times = validSolves.map(s => s.time + (s.penalty || 0));
-                const min = Math.floor(Math.min(...times));
-                const max = Math.ceil(Math.max(...times));
+                const min = Math.floor(times.reduce((a, b) => Math.min(a, b)));
+                const max = Math.ceil(times.reduce((a, b) => Math.max(a, b)));
 
                 // Create bins with 1 second intervals
                 const binSize = 1;
@@ -4675,7 +4161,7 @@
                     data: {
                         labels: labels,
                         datasets: [{
-                            label: 'Solves',
+                            label: tr('totalSolves'),
                             data: bins,
                             backgroundColor: '#4a9eff',
                             borderColor: '#3a8eef',
@@ -4786,7 +4272,7 @@
                         return `
                             <div class="pie-chart-legend-item">
                                 <span class="pie-chart-legend-dot" style="background:${e.color}"></span>
-                                <span>${e.label}</span>
+                                <span>${escapeHtml(e.label)}</span>
                                 <span class="pie-chart-legend-value">${e.value} (${pct}%)</span>
                             </div>
                         `;
@@ -5003,7 +4489,7 @@
                     data: {
                         labels,
                         datasets: [{
-                            label: 'Avg time',
+                            label: tr('averages'),
                             data: avgs,
                             backgroundColor: barColors,
                             borderColor: barColors,
@@ -5023,8 +4509,8 @@
                                     title: (items) => labels[items[0].dataIndex],
                                     label: (item) => {
                                         const idx = item.dataIndex;
-                                        if (avgs[idx] === null) return 'No solves';
-                                        return `Avg: ${fmt.formatTime(avgs[idx])}  ·  ${counts[idx]} solve${counts[idx] !== 1 ? 's' : ''}`;
+                                        if (avgs[idx] === null) return tr('noSolves');
+                                        return `${tr('averageShort')}: ${fmt.formatTime(avgs[idx])}  ·  ${tr('solvesCount', { n: counts[idx] })}`;
                                     }
                                 }
                             }
@@ -5061,7 +4547,7 @@
                     const best = avgs.reduce((bestH, v, h) => v !== null && (bestH === -1 || v < avgs[bestH]) ? h : bestH, -1);
                     if (best !== -1) {
                         const bestLabel = t?.heatmapBestHour || 'Best hour';
-                        hint.textContent = `${bestLabel}: ${labels[best]} (avg ${fmt.formatTime(avgs[best])})`;
+                        hint.textContent = `${bestLabel}: ${labels[best]} (${fmt.formatTime(avgs[best])})`;
                     } else {
                         hint.textContent = t?.heatmapHint || 'Shows your average solve time by hour of day';
                     }
@@ -5130,127 +4616,99 @@
 
             populateSolveHistory() {
                 const session = this.sessions[this.currentSessionId];
-                if (!session) return;
+                const tbody = DOM('solveHistoryTableBody');
+                if (!session || !tbody) return;
+                this._bindSolveHistory(tbody);
 
-                const tbody = document.getElementById('solveHistoryTableBody');
-                tbody.innerHTML = '';
+                // solve id → subsession
+                const subsessionOf = new Map();
+                (session.subsessions || []).forEach(ss => ss.solveIds.forEach(id => subsessionOf.set(id, ss)));
+                const labelled = new Set();
 
-                const subsessions = session.subsessions || [];
+                const solves = session.solves;
+                const results = solves.map(CubeStats.result);
+                const averages = [5, 12, 100].map(count => CubeStats.rolling(results, count));
+                const deleteLabel = escapeHtml(tr('delete'));
 
-                // Build lookup: solveId → subsession
-                const solveSubMap = new Map();
-                subsessions.forEach(ss => {
-                    ss.solveIds.forEach(sid => solveSubMap.set(sid, ss));
-                });
+                tbody.innerHTML = solves.map((solve, index) => {
+                    const ss = subsessionOf.get(solve.id);
+                    const color = ss ? ` style="--ss-color:${escapeHtml(ss.color)}"` : '';
+                    let html = '';
 
-                // Track which subsession labels we've already inserted
-                const insertedLabels = new Set();
-
-                session.solves.forEach((solve, index) => {
-                    const ss = solveSubMap.get(solve.id);
-
-                    // Insert subsession label row (once per subsession, at first occurrence)
-                    if (ss && !insertedLabels.has(ss.id)) {
-                        insertedLabels.add(ss.id);
-                        const labelRow = document.createElement('tr');
-                        labelRow.classList.add('sh-subsession-label-row');
-                        labelRow.style.setProperty('--ss-color', ss.color);
-                        labelRow.innerHTML = `<td colspan="6">${ss.name}${ss.excludeFromAvg ? ' · excluded' : ''}</td>`;
-                        tbody.appendChild(labelRow);
+                    // Label row of a subsession, once, above its first solve
+                    if (ss && !labelled.has(ss.id)) {
+                        labelled.add(ss.id);
+                        const excluded = ss.excludeFromAvg ? ` · ${escapeHtml(tr('subsessionExcludedBadge'))}` : '';
+                        html += `<tr class="sh-subsession-label-row"${color}><td colspan="6">${escapeHtml(ss.name)}${excluded}</td></tr>`;
                     }
 
-                    const row = document.createElement('tr');
-                    row.dataset.index = index;
-                    row.dataset.solveId = solve.id || index;
+                    const rowClass = ss ? ` class="sh-in-subsession${ss.excludeFromAvg ? ' sh-excluded' : ''}"` : '';
+                    const targetClass = solve.targetMet === true ? 'sh-target-met' : solve.targetMet === false ? 'sh-target-missed' : '';
+                    const time = this.formatTime(solve.time);
+                    const timeText = solve.dnf ? (solve.time ? `DNF(${time})` : 'DNF') : solve.penalty ? `${time}+2` : time;
+                    const deleteButton = this._isSolveHonestLocked(session, solve)
+                        ? `<button class="solve-action-btn delete" data-action="delete" disabled title="${escapeHtml(tr('honestModeLocked'))}">${uiIcon('lock')}</button>`
+                        : `<button class="solve-action-btn delete" data-action="delete">${deleteLabel}</button>`;
 
-                    if (ss) {
-                        row.classList.add('sh-in-subsession');
-                        row.style.setProperty('--ss-color', ss.color);
-                        if (ss.excludeFromAvg) row.classList.add('sh-excluded');
-                    }
-
-                    const solveNumber = session.solves.length - index;
-
-                    const ao5 = (index + 5 <= session.solves.length)
-                        ? this.calculateAverageForSubset(session.solves.slice(index, index + 5)) : null;
-                    const ao12 = (index + 12 <= session.solves.length)
-                        ? this.calculateAverageForSubset(session.solves.slice(index, index + 12)) : null;
-                    const ao100 = (index + 100 <= session.solves.length)
-                        ? this.calculateAverageForSubset(session.solves.slice(index, index + 100)) : null;
-
-                    let timeDisplay = this.formatTime(solve.time);
-                    if (solve.dnf) {
-                        timeDisplay = 'DNF(' + timeDisplay + ')';
-                    } else if (solve.penalty) {
-                        timeDisplay += '+2';
-                    }
-
-                    const targetClass = solve.targetMet === true ? 'sh-target-met'
-                        : solve.targetMet === false ? 'sh-target-missed' : '';
-
-                    const honestLocked = this._isSolveHonestLocked(session, solve);
-                    const dailyChallengeBadge = solve.dailyChallenge
-                        ? `<span class="solve-daily-challenge-badge">\u{1F4C5} ${this._dailyChallengeTranslations().dailyChallengeActive}</span>`
-                        : '';
-                    const deleteBtnHtml = honestLocked
-                        ? `<button class="solve-action-btn delete" data-index="${index}" data-action="delete" disabled title="Locked by Honest Mode">🔒</button>`
-                        : `<button class="solve-action-btn delete" data-index="${index}" data-action="delete">Delete</button>`;
-
-                    row.innerHTML = `
-                        <td>${solveNumber}</td>
-                        <td><strong class="${targetClass}">${timeDisplay}</strong></td>
-                        <td>${ao5 !== null ? this.formatTime(ao5) : '–'}</td>
-                        <td>${ao12 !== null ? this.formatTime(ao12) : '–'}</td>
-                        <td>${ao100 !== null ? this.formatTime(ao100) : '–'}</td>
+                    return html + `<tr data-index="${index}" data-solve-id="${escapeHtml(solve.id)}"${rowClass}${color}>
+                        <td>${solves.length - index}</td>
+                        <td><strong class="${targetClass}">${timeText}</strong></td>
+                        ${averages.map(list => `<td>${list[index] !== null ? this.formatTime(list[index]) : '–'}</td>`).join('')}
                         <td>
-                            ${dailyChallengeBadge}
-                            <span class="solve-scramble">${solve.scramble || 'No scramble'}</span>
+                            <span class="solve-scramble">${escapeHtml(solve.scramble) || '–'}</span>
                             <div class="solve-actions">
-                                ${deleteBtnHtml}
-                                <button class="solve-action-btn penalty" data-index="${index}" data-action="penalty">+2</button>
-                                <button class="solve-action-btn dnf" data-index="${index}" data-action="dnf">DNF</button>
+                                ${deleteButton}
+                                <button class="solve-action-btn penalty" data-action="penalty">+2</button>
+                                <button class="solve-action-btn dnf" data-action="dnf">DNF</button>
                             </div>
                         </td>
-                    `;
+                    </tr>`;
+                }).join('');
 
-                    tbody.appendChild(row);
-                });
-
-                // ── Selection logic ──
-                let lastSelectedIndex = null;
+                this._lastSelectedSolveIndex = null;
                 this._selectedSolveIndices = new Set();
+            }
 
-                tbody.querySelectorAll('tr[data-index]').forEach(row => {
-                    row.addEventListener('click', (e) => {
-                        if (e.target.closest('.solve-action-btn')) return;
-                        const idx = parseInt(row.dataset.index);
-                        if (e.shiftKey && lastSelectedIndex !== null) {
-                            // Range select — add to existing selection
-                            const min = Math.min(idx, lastSelectedIndex);
-                            const max = Math.max(idx, lastSelectedIndex);
-                            tbody.querySelectorAll('tr[data-index]').forEach(r => {
-                                const i = parseInt(r.dataset.index);
-                                if (i >= min && i <= max) {
-                                    r.classList.add('sh-selected');
-                                    this._selectedSolveIndices.add(i);
-                                }
-                            });
-                            lastSelectedIndex = idx;
-                        } else {
-                            // Single click — toggle only this row, keep others
-                            if (row.classList.contains('sh-selected')) {
-                                row.classList.remove('sh-selected');
-                                this._selectedSolveIndices.delete(idx);
-                            } else {
-                                row.classList.add('sh-selected');
-                                this._selectedSolveIndices.add(idx);
-                                lastSelectedIndex = idx;
-                            }
-                        }
-                    });
+            // One set of listeners for the whole table, however many rows it has.
+            _bindSolveHistory(tbody) {
+                if (this._solveHistoryBound) return;
+                this._solveHistoryBound = true;
+
+                tbody.addEventListener('click', (e) => {
+                    const row = e.target.closest('tr[data-index]');
+                    if (!row) return;
+
+                    const button = e.target.closest('.solve-action-btn');
+                    if (button) {
+                        e.stopPropagation();
+                        // By id, not by position: a sync may have changed the list.
+                        const index = this.solves.findIndex(solve => String(solve.id) === row.dataset.solveId);
+                        if (index < 0) return;
+                        if (button.dataset.action === 'delete') this.deleteSolveFromHistory(index);
+                        else if (button.dataset.action === 'penalty') this.togglePenaltyFromHistory(index);
+                        else if (button.dataset.action === 'dnf') this.toggleDNFFromHistory(index);
+                        return;
+                    }
+
+                    const index = Number(row.dataset.index);
+                    const last = this._lastSelectedSolveIndex;
+                    if (e.shiftKey && last !== null) {
+                        // Range: added to what is already selected
+                        tbody.querySelectorAll('tr[data-index]').forEach(r => {
+                            const i = Number(r.dataset.index);
+                            if (i < Math.min(index, last) || i > Math.max(index, last)) return;
+                            r.classList.add('sh-selected');
+                            this._selectedSolveIndices.add(i);
+                        });
+                        this._lastSelectedSolveIndex = index;
+                    } else if (row.classList.toggle('sh-selected')) {
+                        this._selectedSolveIndices.add(index);
+                        this._lastSelectedSolveIndex = index;
+                    } else {
+                        this._selectedSolveIndices.delete(index);
+                    }
                 });
 
-                // ── Context menu ──
                 tbody.addEventListener('contextmenu', (e) => {
                     e.preventDefault();
                     if (this._selectedSolveIndices.size < 2) return;
@@ -5258,18 +4716,6 @@
                     menu.style.display = 'block';
                     menu.style.left = e.pageX + 'px';
                     menu.style.top  = e.pageY + 'px';
-                });
-
-                // ── Action buttons ──
-                tbody.querySelectorAll('.solve-action-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const index = parseInt(e.target.dataset.index);
-                        const action = e.target.dataset.action;
-                        if (action === 'delete') this.deleteSolveFromHistory(index);
-                        else if (action === 'penalty') this.togglePenaltyFromHistory(index);
-                        else if (action === 'dnf')     this.toggleDNFFromHistory(index);
-                    });
                 });
             }
 
@@ -5315,11 +4761,12 @@
                     };
 
                     this._mouseStartLeaveHandler = () => {
-                        // Mouse left the area mid-hold without releasing: treat like a
-                        // release so we don't get stuck in a "holding" state.
+                        // Mouse left the area mid-hold: call the start off, so we
+                        // neither start by accident nor get stuck "holding".
                         if (this._mouseHolding && !this.isRunning) {
                             this._mouseHolding = false;
-                            this.handleSpaceUp();
+                            this._waitForRelease = false;
+                            this._cancelHold();
                         }
                     };
 
@@ -5333,7 +4780,7 @@
 
                 // Keep the on-screen hint ("Space..." vs "Click...") in sync
                 if (window.settingsManager) {
-                    window.settingsManager.applyTranslations();
+                    window.settingsManager.updateTimerHint();
                 }
             }
 
@@ -5394,7 +4841,7 @@
                     b.classList.toggle('active', i === 0);
                 });
                 document.getElementById('subsessionSelectedInfo').textContent =
-                    `${count} solve${count !== 1 ? 's' : ''} selected`;
+                    tr('subsessionSolvesSelected', { n: count });
 
                 DOM('subsessionOverlay').style.display = 'flex';
                 setTimeout(() => DOM('subsessionNameInput').focus(), 50);
@@ -5405,7 +4852,7 @@
                 if (!session) return;
 
                 const name = DOM('subsessionNameInput').value.trim()
-                    || `Subsession ${(session.subsessions?.length || 0) + 1}`;
+                    || `${tr('subsessionDefaultName')} ${(session.subsessions?.length || 0) + 1}`;
                 const color = document.querySelector('.subsession-color-btn.active')?.dataset.color || '#4a9eff';
                 const excludeFromAvg = DOM('subsessionExcludeToggle').checked;
 
@@ -5487,7 +4934,7 @@
                     Object.values(this.sessions).forEach(s => {
                         const opt = document.createElement('option');
                         opt.value = s.id;
-                        opt.textContent = `${s.name} (${s.solves.length} solves)`;
+                        opt.textContent = `${this._sessionLabel(s)} (${tr('solvesCount', { n: s.solves.length })})`;
                         if (s.id === this.currentSessionId) opt.selected = true;
                         sel.appendChild(opt);
                     });
@@ -5541,15 +4988,11 @@
                 const disciplineLabel = ScrambleGenerator.getLabel(session?.discipline || '3x3');
                 const totalSolves     = solves.length;
                 const excl = new Set((session?.subsessions||[]).filter(ss=>ss.excludeFromAvg).flatMap(ss=>ss.solveIds));
-                const validTimes = solves.filter(s=>!s.dnf&&!excl.has(s.id)).map(s=>s.time+(s.penalty||0));
-                const best = validTimes.length ? Math.min(...validTimes) : null;
-
-                const calcAo = (n) => {
-                    const el = validTimes.slice(0,n);
-                    if (el.length < n) return null;
-                    const sorted = [...el].sort((a,b)=>a-b).slice(1,-1);
-                    return sorted.reduce((a,b)=>a+b,0)/sorted.length;
-                };
+                const results = solves.filter(s=>!excl.has(s.id)).map(CubeStats.result);
+                const validTimes = results.filter(Number.isFinite);
+                const best = CubeStats.min(results);
+                // Newest solves first; a DNF counts, as everywhere else on the site
+                const calcAo = n => results.length >= n ? CubeStats.average(results.slice(0, n)) : null;
                 const ao5 = calcAo(5), ao12 = calcAo(12);
 
                 const trendData = (() => {
@@ -5568,17 +5011,17 @@
 
                 const cards = [];
                 if (includeBest) {
-                    cards.push({label:'BEST SINGLE', value:best!==null?this.formatTime(best):'—', color:'#3b6ea5'});
-                    cards.push({label:'CURRENT AO5', value:ao5!==null?this.formatTime(ao5):'—',   color:'#b07d28'});
+                    cards.push({label:tr('cardBestSingle'), value:best!==null?this.formatTime(best):'—', color:'#3b6ea5'});
+                    cards.push({label:tr('cardCurrentAo',{n:5}), value:ao5!==null?this.formatTime(ao5):'—',   color:'#b07d28'});
                 }
                 if (includeTrend && trendData) {
                     const sign = trendData.direction==='up'?'−':trendData.direction==='down'?'+':'~';
-                    cards.push({label:'TREND', value:`${sign}${trendData.pct}%`,
+                    cards.push({label:tr('cardTrend'), value:`${sign}${trendData.pct}%`,
                         color:trendData.direction==='up'?'#4c8c5a':trendData.direction==='down'?'#b65454':'#8a8170'});
                 } else if (includeBest && ao12!==null) {
-                    cards.push({label:'BEST AO12', value:this.formatTime(ao12), color:'#5a8c5e'});
+                    cards.push({label:tr('cardCurrentAo',{n:12}), value:this.formatTime(ao12), color:'#5a8c5e'});
                 }
-                if (includeCount) cards.push({label:'SOLVES', value:String(totalSolves), color:'#7c5ca5'});
+                if (includeCount) cards.push({label:tr('cardSolves'), value:String(totalSolves), color:'#7c5ca5'});
                 const finalCards = cards.slice(0,4);
 
                 this._exportWoodBg(ctx,w,h);
@@ -5701,7 +5144,7 @@
                 ctx.textBaseline='alphabetic';
                 ctx.font=`700 ${Math.round(55*s)}px Georgia,serif`;
                 ctx.fillStyle='#2b2519';
-                ctx.fillText('CUBE TIMER',x,y+Math.round(50*s));
+                ctx.fillText('NEXT CUBE PRO',x,y+Math.round(50*s));
                 ctx.font=`400 ${Math.round(24*s)}px 'Inter',sans-serif`;
                 ctx.fillStyle='#9a8060';
                 ctx.fillText(dateStr,x,y+Math.round(50*s)+Math.round(34*s));
@@ -5767,7 +5210,7 @@
                 this._exportStamp(ctx,w-pad-sR,h-pad-sR,sR);
                 ctx.font=`400 ${Math.round(w*0.019)}px 'Inter',sans-serif`;
                 ctx.fillStyle='rgba(220,190,150,0.55)'; ctx.textBaseline='alphabetic';
-                ctx.fillText('Made with Cube Timer',pad,h-Math.round(pad*.38));
+                ctx.fillText(tr('cardMadeWith'),pad,h-Math.round(pad*.38));
             }
 
             _exportWide(ctx,w,h,{disciplineLabel,dateStr,includeDiscipline,includeTrend,finalCards,sparkData}) {
@@ -5799,7 +5242,7 @@
                 this._exportStamp(ctx,w-pad*.6-sR,h-pad*.6-sR,sR);
                 ctx.font=`400 ${Math.round(h*0.022)}px 'Inter',sans-serif`;
                 ctx.fillStyle='rgba(220,190,150,0.55)'; ctx.textBaseline='alphabetic';
-                ctx.fillText('Made with Cube Timer',pad,h-Math.round(pad*.28));
+                ctx.fillText(tr('cardMadeWith'),pad,h-Math.round(pad*.28));
             }
 
             _roundRect(ctx,x,y,w,h,r) {
@@ -5852,24 +5295,24 @@
                     const excludedBadge = t?.subsessionExcludedBadge || 'excluded';
 
                     return `
-                        <div class="subsession-stat-card" style="--ss-color:${ss.color}" data-ssid="${ss.id}">
-                            <span class="ss-name">${ss.name}</span>
+                        <div class="subsession-stat-card" style="--ss-color:${escapeHtml(ss.color)}" data-ssid="${escapeHtml(ss.id)}">
+                            <span class="ss-name">${escapeHtml(ss.name)}</span>
                             <div class="ss-meta">
                                 <div class="ss-meta-item">
-                                    <span class="ss-meta-label">Solves</span>
+                                    <span class="ss-meta-label">${escapeHtml(tr('totalSolves'))}</span>
                                     <span class="ss-meta-value">${solves.length}</span>
                                 </div>
                                 <div class="ss-meta-item">
-                                    <span class="ss-meta-label">Best</span>
+                                    <span class="ss-meta-label">${escapeHtml(tr('bestSolve'))}</span>
                                     <span class="ss-meta-value">${best !== null ? this.formatTime(best) : '—'}</span>
                                 </div>
                                 <div class="ss-meta-item">
-                                    <span class="ss-meta-label">Avg</span>
+                                    <span class="ss-meta-label">${escapeHtml(tr('mean'))}</span>
                                     <span class="ss-meta-value">${avg !== null ? this.formatTime(avg) : '—'}</span>
                                 </div>
                             </div>
                             ${ss.excludeFromAvg ? `<span class="ss-excluded-badge">${excludedBadge}</span>` : ''}
-                            <button class="ss-delete-btn" data-ssid="${ss.id}" title="Delete subsession">×</button>
+                            <button class="ss-delete-btn" data-ssid="${escapeHtml(ss.id)}" title="${escapeHtml(tr('delete'))}">×</button>
                         </div>
                     `;
                 }).join('');
@@ -5901,7 +5344,7 @@
                     return;
                 }
 
-                if (!confirm('Delete this solve?')) return;
+                if (!confirm(tr('confirmDeleteSolve'))) return;
 
                 session.solves.splice(index, 1);
                 if (window.SyncTombstones) window.SyncTombstones.addDeletedSolve(solve.id);
@@ -5974,6 +5417,21 @@
                 }
             }
 
+            // After a language switch: everything the timer draws itself.
+            _refreshTexts() {
+                this._updateAuthBtnUI?.();
+                this._updateTargetTimeBtn();
+                this._updateHonestModeBtn();
+                this.updateUI();
+                const settings = window.settingsManager;
+                settings?.buildBgOptions();
+                if (DOM('holdDelayValue') && settings) DOM('holdDelayValue').textContent = `${tr('holdDelay')}: ${settings.settings.holdDelay} ms`;
+            }
+
+            _sessionLabel(session) {
+                return session.isDefault ? tr('noSession') : (session.name || tr('sessionDefaultName'));
+            }
+
             renderSessionsList() {
                 const container = document.getElementById('sessionsList');
                 if (!container) return;
@@ -6000,14 +5458,14 @@
                     const disciplineLabel = ScrambleGenerator.getLabel(discipline);
                     // Show short label: strip " Cube" suffix for compactness
                     const shortLabel = disciplineLabel.replace(' Cube', '');
-                    const displayName = session.isDefault ? sessionTranslations.noSession : (session.name || 'Session');
+                    const displayName = this._sessionLabel(session);
                     const countTemplate = sessionTranslations.solvesCount || '{n} solves';
                     const countLabel = countTemplate.replace('{n}', count);
 
                     item.innerHTML = `
                         <div class="session-item-name">
                             <span class="session-item-icon">${icon}</span>
-                            <span>${displayName}</span>
+                            <span>${escapeHtml(displayName)}</span>
                             <span class="session-discipline-badge">${shortLabel}</span>
                         </div>
                         <div class="session-item-count">${countLabel}</div>
@@ -6040,12 +5498,6 @@
                     this.populateSolveHistory();
                 }
 
-                // Update session select in header
-                const sessionSelect = DOM('sessionSelect');
-                if (sessionSelect) {
-                    this.updateSessionDropdown();
-                }
-
                 // Honest Mode is per-session: reflect whichever session we just
                 // switched to, and (re)start/stop the countdown ticker accordingly.
                 this._updateHonestModeBtn();
@@ -6064,9 +5516,7 @@
                 session.solves = Array.isArray(session.solves) ? session.solves : [];
                 session.subsessions = Array.isArray(session.subsessions) ? session.subsessions : [];
 
-                document.getElementById('sessionDetailsTitle').textContent = session.isDefault
-                    ? sessionTranslations.noSession
-                    : (session.name || 'Session');
+                document.getElementById('sessionDetailsTitle').textContent = this._sessionLabel(session);
                 document.getElementById('sessionDetailsSubtitle').textContent = session.isDefault
                     ? sessionTranslations.defaultSession
                     : sessionTranslations.solvesCount.replace('{n}', session.solves.length);
@@ -6107,7 +5557,7 @@
                 const cancelBtn = document.getElementById('newSessionCancel');
 
                 // Pre-fill default name
-                nameInput.value = `Session ${Object.keys(this.sessions).length}`;
+                nameInput.value = `${tr('sessionDefaultName')} ${Object.keys(this.sessions).length}`;
                 disciplineSelect.value = '3x3';
 
                 overlay.classList.add('visible');
@@ -6158,19 +5608,18 @@
                 const session = this.sessions[this.currentSessionId];
                 if (session.isDefault) return;
 
-                const newName = prompt('Enter new name:', session.name);
+                const newName = prompt(tr('promptSessionName'), session.name)?.trim();
                 if (!newName) return;
 
                 session.name = newName;
                 this.saveSessions();
                 this.renderSessionsList();
                 this.updateSessionDetails();
-                this.updateSessionDropdown();
             }
 
             resetCurrentSession() {
                 const session = this.sessions[this.currentSessionId];
-                if (!confirm(`Reset "${session.name}"? This will delete all ${session.solves.length} solves.`)) return;
+                if (!confirm(tr('confirmResetSession', { name: this._sessionLabel(session), n: session.solves.length }))) return;
 
                 // Cloud-friendly reset: one metadata write instead of one delete per solve.
                 if (window.AppSync?.resetSessionSolves) window.AppSync.resetSessionSolves(session); else session.solves = [];
@@ -6184,7 +5633,7 @@
                 const session = this.sessions[this.currentSessionId];
                 if (session.isDefault) return;
 
-                if (!confirm(`Delete "${session.name}"? This will permanently delete all ${session.solves.length} solves.`)) return;
+                if (!confirm(tr('confirmDeleteSession', { name: this._sessionLabel(session), n: session.solves.length }))) return;
 
                 const removedSolveCount = (session.solves || []).length;
                 delete this.sessions[this.currentSessionId];
@@ -6200,7 +5649,7 @@
             exportSessionCSV() {
                 const session = this.sessions[this.currentSessionId];
                 if (session.solves.length === 0) {
-                    alert('No data to export');
+                    alert(tr('nothingToExport'));
                     return;
                 }
 
@@ -6226,8 +5675,8 @@
                         penalty = 'none';
                     }
 
-                    const timestamp = new Date(solve.timestamp).toISOString();
-                    const scramble = `"${solve.scramble}"`;
+                    const timestamp = solve.timestamp ? new Date(solve.timestamp).toISOString() : '';
+                    const scramble = `"${String(solve.scramble || '').replace(/"/g, '""')}"`;
 
                     csv += `${solveNum},${finalTime},${rawTime},${penalty},${scramble},${timestamp}\n`;
                 });
@@ -6237,29 +5686,9 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `${session.name.replace(/[^a-z0-9]/gi, '_')}-${Date.now()}.csv`;
+                a.download = `${session.name.replace(/[^\p{L}\p{N}]+/gu, '_')}-${Date.now()}.csv`;
                 a.click();
                 URL.revokeObjectURL(url);
-            }
-
-            updateSessionDropdown() {
-                const select = DOM('sessionSelect');
-                if (!select) return;
-
-                select.innerHTML = '';
-                Object.values(this.sessions).forEach(session => {
-                    const option = document.createElement('option');
-                    option.value = session.id;
-                    option.textContent = session.name;
-                    if (session.id === this.currentSessionId) {
-                        option.selected = true;
-                    }
-                    select.appendChild(option);
-                });
-
-                select.onchange = (e) => {
-                    this.switchSession(e.target.value);
-                };
             }
 
             updateUI() {
@@ -6287,7 +5716,6 @@
                         solvesHTML.push(`
                             <li class="solve-item">
                                 <span class="solve-number">${i + 1}.</span>
-                                ${solve.dailyChallenge ? `<span class="solve-daily-challenge-icon" title="${this._dailyChallengeTranslations().dailyChallengeActive}">\u{1F4C5}</span>` : ''}
                                 <span class="solve-time ${classes}">${timeStr}</span>
                             </li>
                         `);
@@ -6350,21 +5778,13 @@
             }
 
             getBestAverage(count) {
-                const excluded = this._getExcludedSolveIds();
-                const eligible = excluded.size > 0
-                    ? this.solves.filter(s => !excluded.has(s.id))
-                    : this.solves;
-                if (eligible.length < count) return null;
+                return CubeStats.min(CubeStats.rolling(this._countedSolves().map(CubeStats.result), count));
+            }
 
-                let bestAvg = null;
-                for (let i = 0; i <= eligible.length - count; i++) {
-                    const subset = eligible.slice(i, i + count);
-                    const avg = this.calculateAverageForSubset(subset);
-                    if (avg !== null && (bestAvg === null || avg < bestAvg)) {
-                        bestAvg = avg;
-                    }
-                }
-                return bestAvg;
+            // Solves that take part in the averages (without excluded subsessions).
+            _countedSolves() {
+                const excluded = this._getExcludedSolveIds();
+                return excluded.size > 0 ? this.solves.filter(s => !excluded.has(s.id)) : this.solves;
             }
 
             // Returns Set of solve IDs that are excluded from session averages
@@ -6378,37 +5798,13 @@
             }
 
             calculateAverage(count) {
-                const excluded = this._getExcludedSolveIds();
-                const eligible = excluded.size > 0
-                    ? this.solves.filter(s => !excluded.has(s.id))
-                    : this.solves;
+                const eligible = this._countedSolves();
                 if (eligible.length < count) return null;
                 return this.calculateAverageForSubset(eligible.slice(0, count));
             }
 
             calculateAverageForSubset(solves) {
-                const count = solves.length;
-
-                // Count DNFs
-                const dnfCount = solves.filter(s => s.dnf).length;
-                if (dnfCount >= 2) return null; // 2+ DNFs = no average
-
-                // Get times
-                const times = solves.map(s => {
-                    if (s.dnf) return Infinity; // DNF is worst
-                    return s.time + (s.penalty || 0);
-                });
-
-                // Sort to find best and worst
-                const sorted = [...times].sort((a, b) => a - b);
-
-                // Remove best and worst
-                const trimmed = sorted.slice(1, -1);
-
-                // If trimmed has Infinity (DNF), it means DNF was not worst, return null
-                if (trimmed.some(t => t === Infinity)) return null;
-
-                return trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+                return CubeStats.average(solves.map(CubeStats.result));
             }
 
             calculateSessionAverage() {
@@ -6488,7 +5884,7 @@
                     return;
                 }
 
-                if (confirm('Delete last solve?')) {
+                if (confirm(tr('confirmDeleteLast'))) {
                     const removed = currentSession.solves.shift();
                     if (removed && window.SyncTombstones) window.SyncTombstones.addDeletedSolve(removed.id);
                     this.hideNewBestIndicator();
@@ -6623,12 +6019,12 @@
                 }
 
                 const currentTime = currentSession.solves[0].dnf ? 'DNF' : this.formatTime(currentSession.solves[0].time);
-                const newTime = prompt('Enter new time (e.g. 15.68, 1:02.36, or just 1568) or DNF:', currentTime);
+                const newTime = prompt(tr('promptNewTime'), currentTime);
 
                 if (newTime !== null) {
                     const parsed = this._parseTimeInput(newTime);
                     if (!parsed) {
-                        alert('Invalid time format');
+                        alert(tr('invalidTime'));
                         return;
                     }
                     if (parsed.dnf) {
@@ -6739,7 +6135,7 @@
                 const weekdays = DOM('streakWeekdays');
                 const monthTitle = DOM('streakMonthTitle');
                 if (!calendar || !weekdays || !monthTitle || !this._streakCalendarMonth) return;
-                const t = this._dailyChallengeTranslations();
+                const t = translations[getLang()] || translations.en;
                 const locale = getLang() === 'ru' ? 'ru-RU' : 'en-US';
                 const displayed = this._streakCalendarMonth;
                 const today = new Date();
@@ -6805,121 +6201,19 @@
                 }
             }
 
-            _dailyChallengeTranslations() {
-                return translations[getLang()] || translations.en;
-            }
-
-            _setDailyChallengeState(state, message = '') {
-                const status = DOM('dailyChallengeStatus');
-                const content = DOM('dailyChallengeContent');
-                const solveButton = DOM('dailyChallengeSolveBtn');
-                if (status) {
-                    status.textContent = message;
-                    status.classList.toggle('hidden', state === 'ready');
-                    status.classList.toggle('error', state === 'error');
-                }
-                content?.classList.toggle('hidden', state !== 'ready');
-                solveButton?.classList.toggle('hidden', state !== 'ready');
-            }
-
-            async openDailyChallenge() {
-                const overlay = DOM('dailyChallengeOverlay');
-                if (!overlay) return;
-                const t = this._dailyChallengeTranslations();
-                const dateKey = this._getLocalDateKey();
-                this._loadedDailyChallenge = null;
-                const date = new Date(`${dateKey}T12:00:00`);
-                DOM('dailyChallengeTitle').textContent = t.dailyChallengeTitle;
-                DOM('dailyChallengeDate').textContent = new Intl.DateTimeFormat(
-                    getLang() === 'ru' ? 'ru-RU' : 'en-US',
-                    { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
-                ).format(date);
-                DOM('dailyChallengeCloseBtn').textContent = t.dailyChallengeClose;
-                DOM('dailyChallengeSolveBtn').textContent = t.dailyChallengeSolve;
-                this._setDailyChallengeState('loading', t.dailyChallengeLoading);
-                overlay.classList.add('visible');
-
-                try {
-                    let challenge;
-                    if (this._dailyChallengeCache?.date === dateKey) {
-                        challenge = this._dailyChallengeCache.data;
-                    } else {
-                        if (!window.CubeSync?.loadDailyChallenge) throw new Error('Daily Challenge API is unavailable');
-                        challenge = await window.CubeSync.loadDailyChallenge(dateKey);
-                        this._dailyChallengeCache = { date: dateKey, data: challenge };
-                    }
-
-                    if (!challenge) {
-                        this._setDailyChallengeState('missing', t.dailyChallengeMissing);
-                        return;
-                    }
-
-                    const scramble = typeof challenge.scramble === 'string' ? challenge.scramble.trim() : '';
-                    if (scramble.length < 5 || scramble.length > 500) {
-                        throw new Error('Daily Challenge scramble is invalid');
-                    }
-                    const puzzle = typeof challenge.puzzle === 'string' && challenge.puzzle.trim()
-                        ? challenge.puzzle.trim()
-                        : '3x3';
-                    const note = getLang() === 'ru'
-                        ? (challenge.noteRu || challenge.note || challenge.noteEn || '')
-                        : (challenge.noteEn || challenge.note || challenge.noteRu || '');
-
-                    this._loadedDailyChallenge = { date: dateKey, puzzle, scramble, note };
-                    DOM('dailyChallengePuzzle').textContent = `${t.dailyChallengePuzzle}: ${puzzle}`;
-                    DOM('dailyChallengeScramble').textContent = scramble;
-                    DOM('dailyChallengeNote').textContent = note;
-                    DOM('dailyChallengeNote').classList.toggle('hidden', !note);
-                    this._setDailyChallengeState('ready');
-                } catch (error) {
-                    console.error('Daily Challenge load failed:', error);
-                    this._setDailyChallengeState('error', t.dailyChallengeError);
-                }
-            }
-
-            startDailyChallenge() {
-                if (!this._loadedDailyChallenge) return;
-                this.activeDailyChallenge = { ...this._loadedDailyChallenge };
-                this.activeDailyChallengeConsumed = false;
-                // Invalidate a normal scramble request that may still be loading.
-                this._scrambleRequestId++;
-                DOM('scrambleText').textContent = this.activeDailyChallenge.scramble;
-                const badge = DOM('dailyChallengeActiveBadge');
-                if (badge) {
-                    badge.textContent = `\u{1F4C5} ${this._dailyChallengeTranslations().dailyChallengeActive}`;
-                    badge.classList.remove('hidden');
-                }
-                DOM('dailyChallengeOverlay')?.classList.remove('visible');
-            }
-
-            _consumeDailyChallengeTag() {
-                if (!this.activeDailyChallenge || this.activeDailyChallengeConsumed) return {};
-                this.activeDailyChallengeConsumed = true;
-                return {
-                    dailyChallenge: true,
-                    dailyChallengeDate: this.activeDailyChallenge.date,
-                    dailyChallengePuzzle: this.activeDailyChallenge.puzzle
-                };
-            }
-
-            _clearDailyChallenge() {
-                this.activeDailyChallenge = null;
-                this.activeDailyChallengeConsumed = false;
-                DOM('dailyChallengeActiveBadge')?.classList.add('hidden');
-            }
-
             async generateScramble() {
-                this._clearDailyChallenge();
                 const session = this.sessions[this.currentSessionId];
                 const discipline = session?.discipline || '3x3';
                 // Real WCA-engine scrambles load async (cubing.js), so show a
                 // placeholder immediately and swap it in once it's ready.
                 const el = DOM('scrambleText');
                 const requestId = ++this._scrambleRequestId;
+                this.currentScramble = null;
                 if (el) el.textContent = '...';
                 const scramble = await ScrambleGenerator.getScramble(discipline);
                 // Ignore stale results if the discipline changed while we were waiting.
                 if (requestId !== this._scrambleRequestId) return;
+                this.currentScramble = scramble;
                 if (el) el.textContent = scramble;
             }
 
@@ -6950,7 +6244,7 @@
                     ctx.fillStyle = '#6b7896';
                     ctx.font = '14px Anybody';
                     ctx.textAlign = 'center';
-                    ctx.fillText('Not enough data', width / 2, height / 2);
+                    ctx.fillText(tr('notEnoughData'), width / 2, height / 2);
                     return;
                 }
 
@@ -7019,7 +6313,7 @@
 
             resetSession() {
                 const session = this.sessions[this.currentSessionId];
-                if (confirm(`Are you sure? This will delete all ${session.solves.length} solves in "${session.name}".`)) {
+                if (confirm(tr('confirmResetSession', { name: this._sessionLabel(session), n: session.solves.length }))) {
                     if (window.AppSync?.resetSessionSolves) window.AppSync.resetSessionSolves(session); else session.solves = [];
                     this.hideNewBestIndicator();
                     this.saveSessions();
@@ -7186,7 +6480,7 @@
             // `timerLabel` is used both for the modal title and to prefix session names.
             _finishImport(timerLabel, parsedSessions) {
                 if (!parsedSessions || parsedSessions.length === 0) {
-                    alert(`No valid ${timerLabel} data found in this file.`);
+                    alert(tr('importNothingFound', { timer: timerLabel }));
                     return;
                 }
 
@@ -7237,14 +6531,13 @@
                 }
 
                 if (newSessionIds.length === 0) {
-                    alert(`No valid ${timerLabel} data found in this file.`);
+                    alert(tr('importNothingFound', { timer: timerLabel }));
                     return;
                 }
 
                 this.currentSessionId = newSessionIds[0];
                 this.saveSessions();
                 this.updateUI();
-                this.updateSessionDropdown();
                 window.AppSync?.pushImportedSessions?.(newSessionIds.map(id => ({ sessionId: id, solves: this.sessions[id].solves })));
 
                 this._showImportResult({ timerLabel, imported: importedSolves, skipped, sessions: sessionBreakdown, warnings });
@@ -7276,14 +6569,14 @@
                 const list = document.getElementById('importResultSessionsList');
                 list.innerHTML = (sessions || []).map(s => `
                     <div class="cst-import-session-row">
-                        <span class="name">${this._escapeHtml(s.name)}</span>
+                        <span class="name">${escapeHtml(s.name)}</span>
                         <span class="count">+${s.count}</span>
                     </div>
                 `).join('');
 
                 const warnList = document.getElementById('importResultWarningsList');
                 warnList.innerHTML = (warnings || []).map(w => `
-                    <div class="cst-import-warning-row">⚠️ ${this._escapeHtml(w)}</div>
+                    <div class="cst-import-warning-row">${uiIcon('warning')} ${escapeHtml(w)}</div>
                 `).join('');
 
                 const titleTmpl = t.importCompleteTitle || '{timer} Import Complete';
@@ -7921,7 +7214,7 @@
                         const parsedSessions = entry.parse(text, fileName);
                         this._finishImport(entry.label, parsedSessions);
                     } catch (error) {
-                        alert(`Error importing ${entry.label} data: ` + error.message);
+                        alert(tr('importFailed', { timer: entry.label, error: error.message }));
                     }
                 });
             }
@@ -7937,43 +7230,6 @@
                 }
             }
 
-            importData() {
-                const input = document.createElement('input');
-                input.type = 'file';
-                input.accept = '.json,application/json';
-
-                input.onchange = (e) => {
-                    const file = e.target.files[0];
-                    const reader = new FileReader();
-
-                    reader.onload = (event) => {
-                        try {
-                            const data = JSON.parse(event.target.result);
-
-                            // Check if it's new format (sessions) or old format (single session)
-                            if (data.sessions) {
-                                this.sessions = data.sessions;
-                                this.currentSessionId = data.currentSessionId || 'no-session';
-                            } else if (data.solves) {
-                                // Old format - import to current session
-                                const currentSession = this.sessions[this.currentSessionId];
-                                currentSession.solves = data.solves;
-                            }
-
-                            this.saveSessions();
-                            this.updateUI();
-                            this.updateSessionDropdown();
-                            alert('Data imported successfully!');
-                        } catch (error) {
-                            alert('Error importing data: ' + error.message);
-                        }
-                    };
-
-                    reader.readAsText(file);
-                };
-
-                input.click();
-            }
         }
 
         // ══════════════════════════════════════════
@@ -8007,7 +7263,7 @@
             }
 
             _isTimerBusy() {
-                return window.timer && (window.timer.isRunning || window.timer.isInspecting);
+                return window.timer && (window.timer.isRunning || window.timer.isInspecting || window.timer.isHolding);
             }
 
             _overlayVisible(id) {
@@ -8074,12 +7330,12 @@
             // ── settings keyboard navigation ──────────
 
             _getNavItems() {
-                return [...document.querySelectorAll('.settings-nav-item')];
+                return [...document.querySelectorAll('#settingsOverlay .settings-nav-item')];
             }
 
             _getContentFocusables() {
                 // All interactive elements in the active settings section
-                const activeSection = document.querySelector('.settings-section-content.active');
+                const activeSection = document.querySelector('#settingsOverlay .settings-section-content.active');
                 if (!activeSection) return [];
                 return [...activeSection.querySelectorAll(
                     'button:not([disabled]), input[type="range"], input[type="checkbox"], .toggle-switch, .theme-btn, .color-option-new, .mood-card:not(.disabled), .lang-btn-new, .segmented-btn'
@@ -8361,6 +7617,11 @@
                 });
 
                 document.addEventListener('keydown', (e) => {
+                    // Browser shortcuts (Ctrl+D, Ctrl+S, Alt+...) are not ours.
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    // Latin letter of the pressed key, also on a Russian layout.
+                    const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : (/^Key([A-Z])$/.exec(e.code)?.[1] || '').toLowerCase();
+
                     // ── activate nav mode on arrow keys ──
                     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
                         this._activateKbNav();
@@ -8395,10 +7656,10 @@
                         // Allow typing in inputs inside the overlay (e.g. new session name)
                         if (this._isTyping() && !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(e.key)) return;
                         if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.key) ||
-                            ['d','e','+'].includes(e.key.toLowerCase()) ||
+                            ['d','e'].includes(letter) || e.key === '+' ||
                             e.key === 'Delete' || e.key === 'Backspace') {
                             e.preventDefault();
-                            this._navigateSessions(e.key);
+                            this._navigateSessions(letter || e.key);
                         }
                         return;
                     }
@@ -8410,43 +7671,46 @@
                     if (this._overlayVisible('statisticsOverlay')) return;
                     if (this._overlayVisible('shopConfirmOverlay')) return;
                     if (this._overlayVisible('progressionOverlay')) {
-                        if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey) {
+                        if (letter === 'n') {
                             e.preventDefault();
                             DOM('progressionOverlay')?.classList.remove('visible');
                         }
                         return;
                     }
                     if (this._overlayVisible('shopOverlay')) {
-                        if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey) {
+                        if (letter === 'm') {
                             e.preventDefault();
                             DOM('shopOverlay')?.classList.remove('visible');
                         }
                         return;
                     }
 
+                    // Any other window on top of the timer.
+                    if (CubeTimer.isOverlayOpen()) return;
+
                     // ══ GLOBAL HOTKEYS (main screen only) ══
                     // Block hotkeys during timer running or inspection
-                    if (this._isTimerBusy()) return;
+                    if (this._isTimerBusy() || e.repeat) return;
 
                     const key = e.key;
 
                     // Section toggles
-                    if (key.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey) {
+                    if (letter === 's') {
                         e.preventDefault();
                         this._toggleOverlay('sessionsOverlay', () => window.timer?.openSessions());
                         return;
                     }
-                    if (key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey) {
+                    if (letter === 'n') {
                         e.preventDefault();
                         window.progression?.open('achievements');
                         return;
                     }
-                    if (key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey) {
+                    if (letter === 'm') {
                         e.preventDefault();
                         window.progression?.openShop();
                         return;
                     }
-                    if (key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) {
+                    if (letter === 'c') {
                         e.preventDefault();
                         this._toggleOverlay('statisticsOverlay', () => window.timer?.openStatistics());
                         return;
@@ -8458,7 +7722,7 @@
                         window.timer?.deleteSolve();
                         return;
                     }
-                    if (key.toLowerCase() === 'd') {
+                    if (letter === 'd') {
                         e.preventDefault();
                         window.timer?.markDNF();
                         return;
@@ -8468,7 +7732,7 @@
                         window.timer?.addPenalty();
                         return;
                     }
-                    if (key.toLowerCase() === 'e') {
+                    if (letter === 'e') {
                         e.preventDefault();
                         window.timer?.editSolve();
                         return;
@@ -8807,6 +8071,8 @@
                 }
                 if (!this._enginePromise) {
                     this._enginePromise = import('https://cdn.cubing.net/v0/js/cubing/scramble');
+                    // Do not remember a failure: try again for the next scramble.
+                    this._enginePromise.catch(() => { this._enginePromise = null; });
                 }
                 return this._enginePromise;
             }
@@ -8818,8 +8084,11 @@
             static async getScramble(discipline) {
                 const eventId = this.WCA_EVENT_IDS[discipline] || '333';
                 try {
-                    const { randomScrambleForEvent } = await this._loadEngine();
-                    const alg = await randomScrambleForEvent(eventId);
+                    // A stalled connection must not leave the user without a scramble.
+                    const alg = await Promise.race([
+                        this._loadEngine().then(engine => engine.randomScrambleForEvent(eventId)),
+                        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000))
+                    ]);
                     return this._normalize(alg.toString());
                 } catch (err) {
                     if (err?.message !== 'file-protocol') {
@@ -8907,6 +8176,7 @@
             // CubeTimer reads the selected language during its constructor.
             window.settingsManager = settingsManager;
             const timer = new CubeTimer();
+            timer._watchOtherTabs();
             const hotkeyManager = new HotkeyManager();
 
             // Make globally accessible
@@ -9205,6 +8475,7 @@ const AlgsDiagram = (function() {
             const key = el.getAttribute('data-i18n');
             if (T[key]) el.textContent = T[key];
         });
+        document.querySelectorAll('#algsOverlay [data-cases]').forEach(el => { el.textContent = T.cases(el.dataset.cases); });
     }
 
     function openAlgs() {
@@ -9345,7 +8616,7 @@ const AlgsDiagram = (function() {
             const card = document.createElement('div');
             card.className = 'algs-alg-card';
             const precondBadge = entry.precondition
-                ? `<div class="algs-alg-card-precond">⚠ ${entry.precondition} slot must be empty</div>` : '';
+                ? `<div class="algs-alg-card-precond">${uiIcon('warning')} ${escapeHtml(T.slotEmpty(entry.precondition))}</div>` : '';
             card.innerHTML = `
                 <div class="algs-alg-card-left">
                     <div class="algs-alg-card-name">${entry.name}</div>
@@ -9356,7 +8627,7 @@ const AlgsDiagram = (function() {
                             <input type="checkbox" class="algs-alg-card-learned" data-id="${entry.id}" ${learned[entry.id] ? 'checked' : ''}>
                             <span>${T.learned}</span>
                         </label>
-                        <button class="algs-alg-practice-row-btn" data-practice-id="${entry.id}">${T.practiceThis}</button>
+                        <button class="algs-alg-practice-row-btn" data-practice-id="${entry.id}">${uiIcon('play')} ${T.practiceThis}</button>
                     </div>
                 </div>
                 <div class="algs-alg-diagram">${AlgsDiagram.render(entry)}</div>
@@ -9506,6 +8777,11 @@ const AlgsDiagram = (function() {
         let metroPos = 0; // linear index across all cycles: cycle = floor(pos/moves.length)+1
         let metroEntry = null;
         let metroPaused = false;
+        const setMetroPauseButton = () => {
+            metroPauseBtn.innerHTML = metroPaused
+                ? `${uiIcon('play')} <span data-i18n="metroResume">${algsT().metroResume}</span>`
+                : `${uiIcon('pause')} <span data-i18n="metroPause">${algsT().metroPause}</span>`;
+        };
 
         function metroCycleOf(pos) { return Math.floor(pos / metroMoves.length) + 1; }
 
@@ -9540,13 +8816,13 @@ const AlgsDiagram = (function() {
             metroMoves = entry.alg.trim().split(/\s+/);
             metroPos = 0;
             metroPaused = false;
-            metroPauseBtn.textContent = algsT().metroPause;
+            setMetroPauseButton();
             metroScheduleNext();
         }
 
         metroPauseBtn?.addEventListener('click', () => {
             metroPaused = !metroPaused;
-            metroPauseBtn.textContent = metroPaused ? algsT().metroResume : algsT().metroPause;
+            setMetroPauseButton();
             if (metroTimeoutId) clearTimeout(metroTimeoutId);
             if (!metroPaused) metroScheduleNext();
         });
@@ -9554,7 +8830,7 @@ const AlgsDiagram = (function() {
             if (metroTimeoutId) clearTimeout(metroTimeoutId);
             metroPos = Math.max(0, metroPos - 1);
             metroPaused = true;
-            metroPauseBtn.textContent = algsT().metroResume;
+            setMetroPauseButton();
             metroRenderCurrent();
         });
         metroSkipBtn?.addEventListener('click', () => {
@@ -9689,24 +8965,8 @@ const AlgsDiagram = (function() {
     const btn = document.getElementById('fireMenuBtn');
     const dropdown = DOM('fireMenuDropdown');
     if (!btn || !dropdown) return;
-    function translateDropdown() {
-        const T = algsT();
-        const map = {
-            fireMenuTargetTime: T === ALGS_I18N.ru ? 'Целевое время' : 'Target Time',
-            fireMenuHonestMode: T === ALGS_I18N.ru ? 'Честный режим' : 'Honest Mode',
-            fireMenuDailyChallenge: T === ALGS_I18N.ru ? 'Скрамбл дня' : 'Daily Scramble',
-            fireMenuAlgsTrainer: T === ALGS_I18N.ru ? 'Тренер алгоритмов' : 'Algs Trainer',
-            fireMenuMultiplayer: T === ALGS_I18N.ru ? 'Мультиплеер' : 'Multiplayer',
-            fireMenuSoon: T.soon,
-        };
-        document.querySelectorAll('.fire-menu-dropdown [data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (map[key]) el.textContent = map[key];
-        });
-    }
     btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        translateDropdown();
         dropdown.classList.toggle('visible');
         btn.setAttribute('aria-expanded', dropdown.classList.contains('visible'));
     });

@@ -1,4 +1,5 @@
-name = "next-cube-pro-leaderboard"
+# Must match the address in leaderboard.js, otherwise "deploy" creates a second Worker
+name = "nextcubepro-leaderboard-api"
 main = "src/index.js"
 compatibility_date = "2026-08-01"
 workers_dev = true
