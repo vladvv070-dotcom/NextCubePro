@@ -1,7 +1,5 @@
 /* ============================================================
    Next Cube Pro -- Algorithm database (OLL/PLL/F2L/ZZ/COLL/OCELL/CPLL/ZZLL)
-   Extracted from script.js for readability.
-   Loaded via <script> before script.js in index.html.
    ============================================================ */
 
 // ===================== Algs Trainer: algorithm database =====================

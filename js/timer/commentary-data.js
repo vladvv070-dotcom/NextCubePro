@@ -1,7 +1,5 @@
 /* ============================================================
    Next Cube Pro -- Commentary database (moods & phrases)
-   Extracted from script.js for readability.
-   Loaded via <script> before script.js in index.html.
    ============================================================ */
 
                 const COMMENTARY_MOODS = {

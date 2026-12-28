@@ -1,0 +1,654 @@
+/* ============================================================
+   Next Cube Pro -- inspection switch, keyboard focus, fonts, theme generator
+   ============================================================ */
+
+/* Inspection Mode Segmented Control */
+.inspection-mode-group {
+    margin-top: 1.25rem;
+    display: none; /* hidden when inspection is OFF */
+}
+
+.inspection-mode-group.visible {
+    display: block;
+}
+
+.inspection-mode-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.6rem;
+}
+
+.segmented-control {
+    display: flex;
+    background: #f3f4f6;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 0;
+    width: 100%;
+}
+
+body:not(.light-theme) .segmented-control {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(74, 158, 255, 0.15);
+}
+
+.segmented-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 0.6rem 0.75rem;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Manrope', sans-serif;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.segmented-btn .seg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid #9ca3af;
+    background: transparent;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.segmented-btn.active .seg-dot {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+}
+
+.segmented-btn .seg-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #6b7280;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+}
+
+.segmented-btn.active .seg-title {
+    color: var(--accent-primary);
+}
+
+body:not(.light-theme) .segmented-btn .seg-title {
+    color: #a8b4c8;
+}
+
+body:not(.light-theme) .segmented-btn.active .seg-title {
+    color: var(--accent-primary);
+}
+
+.segmented-btn .seg-desc {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: #9ca3af;
+    text-align: center;
+    line-height: 1.2;
+    transition: color 0.2s ease;
+}
+
+.segmented-btn.active .seg-desc {
+    color: #60a5fa;
+}
+
+body:not(.light-theme) .segmented-btn .seg-desc {
+    color: #6b7896;
+}
+
+body:not(.light-theme) .segmented-btn.active .seg-desc {
+    color: #60a5fa;
+}
+
+.segmented-btn.active {
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+
+body:not(.light-theme) .segmented-btn.active {
+    background: rgba(74, 158, 255, 0.12);
+    box-shadow: 0 1px 6px rgba(74, 158, 255, 0.2);
+}
+
+.segmented-btn:not(.active):hover {
+    background: rgba(0,0,0,0.04);
+}
+
+body:not(.light-theme) .segmented-btn:not(.active):hover {
+    background: rgba(255,255,255,0.05);
+}
+
+/* ── Keyboard Navigation Focus ── */
+body.kb-nav-active *:focus {
+    outline: none; /* suppress browser default */
+}
+
+/* Universal focus ring — works in both themes */
+body .kb-focus {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.35);
+}
+
+body.light-theme .kb-focus {
+    outline-color: #222;
+    box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.25);
+}
+
+/* Hotkey badge — small label shown in corner when kb-nav is active */
+.hotkey-hint {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: rgba(30, 37, 60, 0.92);
+    border: 1px solid rgba(74, 158, 255, 0.25);
+    border-radius: 10px;
+    padding: 0.45rem 1.1rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.78rem;
+    color: #a8b4c8;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 9999;
+    white-space: nowrap;
+}
+
+.hotkey-hint.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+body.light-theme .hotkey-hint {
+    background: rgba(255,255,255,0.95);
+    border-color: #d1d5db;
+    color: #374151;
+}
+
+.hotkey-hint kbd {
+    display: inline-block;
+    background: rgba(74, 158, 255, 0.15);
+    border: 1px solid rgba(74, 158, 255, 0.3);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 0.75rem;
+    font-family: 'Manrope', monospace;
+    color: var(--accent-primary);
+    margin: 0 2px;
+}
+
+body.light-theme .hotkey-hint kbd {
+    background: rgba(74, 158, 255, 0.1);
+    border-color: #93c5fd;
+    color: #2563eb;
+}
+
+/* Solve history row keyboard focus */
+.solve-history-table tbody tr.kb-focus,
+body.light-theme .solve-history-table tbody tr.kb-focus {
+    outline: none;
+    box-shadow: none;
+    border-radius: 0;
+    background: rgba(74, 158, 255, 0.18);
+    position: relative;
+}
+
+.solve-history-table tbody tr.kb-focus td:first-child::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent-primary);
+    border-radius: 0;
+}
+
+/* ══════════════════════════════════════════
+   ADVANCED CUSTOMIZATION LAYER
+   Applied via data-font / data-bg on <body>
+   and --custom-accent on :root
+   ══════════════════════════════════════════ */
+
+/* Accent color override — set by JS via CSS var */
+
+/* When customization is active (body.custom-active):
+   override accent-primary with custom value */
+body.custom-active {
+    --accent-primary: var(--custom-accent);
+    /* timer-glow is handled by JS applyCustomization() via inline style on :root */
+}
+
+/* ── Font variants ── */
+body[data-font="mono"],
+body[data-font="mono"] .timer-display,
+body[data-font="mono"] .scramble-text,
+body[data-font="mono"] .solve-time,
+body[data-font="mono"] .average-value,
+body[data-font="mono"] .best-value {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+body[data-font="rounded"],
+body[data-font="rounded"] .timer-display,
+body[data-font="rounded"] .scramble-text,
+body[data-font="rounded"] .card-title,
+body[data-font="rounded"] .site-title {
+    font-family: 'Nunito', sans-serif;
+}
+
+body[data-font="tech"],
+body[data-font="tech"] .timer-display,
+body[data-font="tech"] .scramble-text,
+body[data-font="tech"] .card-title,
+body[data-font="tech"] .site-title {
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* NEW fonts */
+body[data-font="orbitron"],
+body[data-font="orbitron"] .timer-display,
+body[data-font="orbitron"] .scramble-text,
+body[data-font="orbitron"] .card-title,
+body[data-font="orbitron"] .site-title,
+body[data-font="orbitron"] .solve-time,
+body[data-font="orbitron"] .average-value,
+body[data-font="orbitron"] .best-value {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.04em;
+}
+
+body[data-font="bebas"],
+body[data-font="bebas"] .timer-display,
+body[data-font="bebas"] .scramble-text,
+body[data-font="bebas"] .card-title,
+body[data-font="bebas"] .site-title,
+body[data-font="bebas"] .solve-time,
+body[data-font="bebas"] .average-value,
+body[data-font="bebas"] .best-value {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.06em;
+}
+
+body[data-font="playfair"],
+body[data-font="playfair"] .timer-display,
+body[data-font="playfair"] .scramble-text,
+body[data-font="playfair"] .card-title,
+body[data-font="playfair"] .site-title,
+body[data-font="playfair"] .solve-time,
+body[data-font="playfair"] .average-value,
+body[data-font="playfair"] .best-value {
+    font-family: 'Playfair Display', serif;
+}
+
+body[data-font="rajdhani"],
+body[data-font="rajdhani"] .timer-display,
+body[data-font="rajdhani"] .scramble-text,
+body[data-font="rajdhani"] .card-title,
+body[data-font="rajdhani"] .site-title,
+body[data-font="rajdhani"] .solve-time,
+body[data-font="rajdhani"] .average-value,
+body[data-font="rajdhani"] .best-value {
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 0.05em;
+}
+
+/* ── DARK Background variants ── */
+/* ═══════════════════════════════════════
+   THEME GENERATOR
+═══════════════════════════════════════ */
+.theme-gen-wrap {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+}
+.theme-gen-input {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(74,158,255,0.2);
+    background: rgba(255,255,255,0.04);
+    color: inherit;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.theme-gen-input:focus { border-color: rgba(74,158,255,0.5); }
+.theme-gen-input::placeholder { color: rgba(255,255,255,0.3); }
+body.light-theme .theme-gen-input {
+    background: rgba(0,0,0,0.03);
+    border-color: rgba(99,102,241,0.2);
+    color: #1e1e3c;
+}
+body.light-theme .theme-gen-input::placeholder { color: rgba(30,30,60,0.35); }
+body.light-theme .theme-gen-input:focus { border-color: rgba(99,102,241,0.5); }
+
+.theme-gen-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(74,158,255,0.3);
+    background: rgba(74,158,255,0.1);
+    color: #4a9eff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+.theme-gen-btn:hover { background: rgba(74,158,255,0.2); }
+body.light-theme .theme-gen-btn {
+    border-color: rgba(99,102,241,0.3);
+    background: rgba(99,102,241,0.08);
+    color: #4338ca;
+}
+body.light-theme .theme-gen-btn:hover { background: rgba(99,102,241,0.16); }
+
+.theme-gen-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.theme-gen-card {
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.07);
+    overflow: hidden;
+    background: rgba(255,255,255,0.03);
+    transition: border-color 0.15s;
+}
+.theme-gen-card:hover { border-color: rgba(255,255,255,0.14); }
+body.light-theme .theme-gen-card {
+    border-color: rgba(0,0,0,0.07);
+    background: rgba(0,0,0,0.02);
+}
+
+.theme-gen-preview {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px 8px 0 0;
+    transition: outline 0.2s;
+}
+.theme-gen-timer {
+    font-weight: 700;
+    letter-spacing: normal;
+    text-shadow: 0 0 12px currentColor;
+}
+
+.theme-gen-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px 0;
+    flex-wrap: wrap;
+}
+.theme-gen-tag {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.5);
+    text-transform: capitalize;
+}
+body.light-theme .theme-gen-tag {
+    background: rgba(0,0,0,0.05);
+    color: rgba(30,30,60,0.5);
+}
+.theme-gen-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: auto;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+
+.theme-gen-apply {
+    display: block;
+    width: calc(100% - 20px);
+    margin: 6px 10px 8px;
+    padding: 5px;
+    border-radius: 6px;
+    border: 1px solid rgba(74,158,255,0.25);
+    background: transparent;
+    color: #4a9eff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.theme-gen-apply:hover { background: rgba(74,158,255,0.1); }
+
+/* ── Advanced Customization UI styles ── */
+.custom-divider {
+    height: 1px;
+    background: rgba(74, 158, 255, 0.12);
+    margin: 1.5rem 0;
+}
+body.light-theme .custom-divider {
+    background: #e5e7eb;
+}
+
+.accent-palette {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 0.6rem;
+}
+
+.accent-swatch {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+}
+.accent-swatch:hover {
+    transform: scale(1.12);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+}
+.accent-swatch.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.35), 0 3px 10px rgba(0,0,0,0.3);
+    transform: scale(1.1);
+}
+body.light-theme .accent-swatch.selected {
+    border-color: #374151;
+    box-shadow: 0 0 0 3px rgba(55,65,81,0.2), 0 3px 8px rgba(0,0,0,0.15);
+}
+
+.font-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 0.6rem;
+}
+
+.font-btn {
+    padding: 0.65rem 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f9fafb;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+}
+body:not(.light-theme) .font-btn {
+    border-color: rgba(74, 158, 255, 0.18);
+    background: rgba(255,255,255,0.05);
+}
+.font-btn:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-1px);
+}
+.font-btn.active {
+    border-color: var(--accent-primary);
+    background: rgba(74,158,255,0.1);
+    box-shadow: 0 0 0 3px rgba(74,158,255,0.12);
+}
+.font-btn-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+}
+body:not(.light-theme) .font-btn-name { color: #a8b4c8; }
+.font-btn.active .font-btn-name { color: var(--accent-primary); }
+
+.font-btn-preview {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #222;
+    line-height: 1.2;
+}
+body:not(.light-theme) .font-btn-preview { color: #e8edf4; }
+
+.bg-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 0.6rem;
+}
+
+
+.bg-btn {
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.18s ease;
+}
+.bg-btn:hover { transform: scale(1.04); }
+.bg-btn.active {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(74,158,255,0.2);
+}
+.bg-btn-label {
+    position: absolute;
+    bottom: 3px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.85);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+
+body.light-theme .bg-btn .bg-btn-label           { color: rgba(30,30,30,0.7); text-shadow: none; }
+.bg-show-more-btn {
+    grid-column: 1 / -1;
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(74,158,255,0.2);
+    background: rgba(74,158,255,0.07);
+    color: rgba(255,255,255,0.6);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 2px;
+}
+.bg-show-more-btn:hover { background: rgba(74,158,255,0.14); }
+body.light-theme .bg-show-more-btn {
+    border-color: rgba(99,102,241,0.2);
+    background: rgba(99,102,241,0.06);
+    color: rgba(30,30,60,0.55);
+}
+body.light-theme .bg-show-more-btn:hover { background: rgba(99,102,241,0.12); }
+
+.custom-reset-btn {
+    margin-top: 1.5rem;
+    margin-top: 1rem;
+    width: 100%;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(239,68,68,0.3);
+    background: transparent;
+    color: #ef4444;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+.custom-reset-btn:hover {
+    background: rgba(239,68,68,0.08);
+    border-color: #ef4444;
+}
+
+/* ── Time Display Format ── */
+.time-format-preview {
+    margin-top: 0.85rem;
+    padding: 0.7rem 1rem;
+    background: rgba(74, 158, 255, 0.07);
+    border: 1px solid rgba(74, 158, 255, 0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+body.light-theme .time-format-preview {
+    background: rgba(74, 158, 255, 0.06);
+    border-color: #dbeafe;
+}
+
+.time-format-preview-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.78rem;
+    color: #9ca3af;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+body.light-theme .time-format-preview-label {
+    color: #6b7280;
+}
+
+.time-format-preview-value {
+    font-family: 'Manrope', monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    letter-spacing: -0.01em;
+}
+
+/* ── Discipline badge in session list ── */
+.session-discipline-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(74, 158, 255, 0.13);
+    color: var(--accent-primary);
+    border: 1px solid rgba(74, 158, 255, 0.22);
+    margin-left: 0.4rem;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+body.light-theme .session-discipline-badge {
+    background: rgba(74, 158, 255, 0.09);
+    border-color: rgba(74, 158, 255, 0.2);
+}

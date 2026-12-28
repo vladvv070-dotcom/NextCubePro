@@ -14,7 +14,7 @@
 8. Скопируйте отдельно:
    - `UPSTASH_REDIS_REST_URL` — адрес базы;
    - `UPSTASH_REDIS_REST_TOKEN` — обычный Standard Token.
-9. Не публикуйте Standard Token, не вставляйте его в `leaderboard.js`, `index.html` или GitHub. Он будет сохранён только как зашифрованный секрет Cloudflare.
+9. Не публикуйте Standard Token, не вставляйте его в `js/cloud/leaderboard.js`, `index.html` или GitHub. Он будет сохранён только как зашифрованный секрет Cloudflare.
 
 Создавать коллекции, таблицы или ключи вручную не требуется. Worker создаст Sorted Sets и профили автоматически при первой отправке результата.
 
@@ -57,7 +57,7 @@ https://nextcubepro-leaderboard-api.ИМЯ-ПОДДОМЕНА.workers.dev
 
 ## 3. Подключение адреса Worker к сайту
 
-Откройте `leaderboard.js`. В начале файла находится строка:
+Откройте `js/cloud/leaderboard.js`. В начале файла находится строка:
 
 ```js
 const API_URL='https://nextcubepro-leaderboard-api.YOUR-SUBDOMAIN.workers.dev';
@@ -127,7 +127,7 @@ npx wrangler deploy
 ## 8. Если таблица не работает
 
 1. Проверьте `АДРЕС_WORKER/health`.
-2. Проверьте, что в `leaderboard.js` нет текста `YOUR-SUBDOMAIN`.
+2. Проверьте, что в `js/cloud/leaderboard.js` нет текста `YOUR-SUBDOMAIN`.
 3. Убедитесь, что пользователь вошёл в аккаунт Firebase.
 4. В Cloudflare откройте **Workers & Pages → nextcubepro-leaderboard-api → Logs**.
 5. В Upstash откройте базу и проверьте появление ключей `ncp:*`.

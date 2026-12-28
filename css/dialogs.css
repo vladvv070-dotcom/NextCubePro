@@ -1,0 +1,373 @@
+/* ============================================================
+   Next Cube Pro -- new session, import and export
+   ============================================================ */
+
+/* ── New Session Modal ── */
+.new-session-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+/* ─── csTimer Import Results ─── */
+.cst-import-bar-track {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.25);
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.cst-import-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+    border-radius: 999px;
+    transition: width 0.6s ease;
+}
+
+.cst-import-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.cst-import-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+body:not(.light-theme) .cst-import-stat {
+    color: #e8edf4;
+}
+
+.cst-import-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.cst-import-dot.ok { background: #22c55e; }
+.cst-import-dot.skip { background: #ef4444; }
+
+.cst-import-sessions {
+    max-height: 180px;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: rgba(120, 130, 160, 0.08);
+    padding: 0.25rem 0;
+    margin-bottom: 0.5rem;
+}
+
+.cst-import-session-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.9rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    color: #4b5563;
+}
+
+body:not(.light-theme) .cst-import-session-row {
+    color: #9aa7c2;
+}
+
+.cst-import-session-row .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cst-import-session-row .count {
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #22c55e;
+}
+
+/* Warnings list: "Session X (Puzzle) is marked as 3x3" style messages */
+.cst-import-warnings {
+    max-height: 140px;
+    overflow-y: auto;
+    margin-top: 0.5rem;
+}
+
+.cst-import-warning-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.1);
+    border-radius: 8px;
+    margin-bottom: 0.4rem;
+}
+
+body:not(.light-theme) .cst-import-warning-row {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+}
+
+/* ─── Import / Export menu ─── */
+.ie-modal {
+    max-width: 420px;
+}
+
+.ie-section {
+    margin-bottom: 1.1rem;
+}
+
+.ie-section-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.ie-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.ie-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(120, 130, 160, 0.18);
+    background: rgba(120, 130, 160, 0.06);
+    color: var(--text-primary);
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+}
+
+.ie-menu-item:hover {
+    background: rgba(74, 158, 255, 0.12);
+    border-color: rgba(74, 158, 255, 0.4);
+}
+
+.ie-menu-sub {
+    font-weight: 500;
+    opacity: 0.6;
+    font-size: 0.82em;
+}
+
+.ie-arrow {
+    opacity: 0.4;
+    font-size: 1.1rem;
+}
+
+.new-session-overlay.visible {
+    display: flex;
+}
+
+.new-session-modal {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+body:not(.light-theme) .new-session-modal {
+    background: #1a2137;
+    border: 1px solid rgba(74, 158, 255, 0.2);
+}
+
+.new-session-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1.5rem;
+}
+
+body:not(.light-theme) .new-session-title {
+    color: #e8edf4;
+}
+
+.new-session-field {
+    margin-bottom: 1.25rem;
+}
+
+.new-session-label {
+    display: block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+}
+
+body:not(.light-theme) .new-session-label {
+    color: #a8b4c8;
+}
+
+.new-session-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #111827;
+    background: #f9fafb;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.new-session-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.12);
+    background: #ffffff;
+}
+
+body:not(.light-theme) .new-session-input {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(74, 158, 255, 0.25);
+    color: #e8edf4;
+}
+
+body:not(.light-theme) .new-session-input:focus {
+    background: rgba(74, 158, 255, 0.06);
+    border-color: var(--accent-primary);
+}
+
+/* Custom discipline select */
+.discipline-select-wrapper {
+    position: relative;
+}
+
+.discipline-select {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #111827;
+    background: #f9fafb;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.discipline-select:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.12);
+}
+
+body:not(.light-theme) .discipline-select {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(74, 158, 255, 0.25);
+    color: #e8edf4;
+}
+
+body:not(.light-theme) .discipline-select:focus {
+    background: rgba(74, 158, 255, 0.06);
+    border-color: var(--accent-primary);
+}
+
+body:not(.light-theme) .discipline-select option {
+    background: #1a2137;
+    color: #e8edf4;
+}
+
+.discipline-select-arrow {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #9ca3af;
+    font-size: 0.8rem;
+}
+
+.new-session-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+}
+
+.new-session-btn {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: none;
+}
+
+.new-session-btn.primary {
+    background: var(--accent-primary);
+    color: #ffffff;
+}
+
+.new-session-btn.primary:hover {
+    filter: brightness(1.1);
+}
+
+.new-session-btn.cancel {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.new-session-btn.cancel:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+body:not(.light-theme) .new-session-btn.cancel {
+    background: rgba(255, 255, 255, 0.08);
+    color: #a8b4c8;
+}
+
+body:not(.light-theme) .new-session-btn.cancel:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e8edf4;
+}
+
+.new-session-btn.danger {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.new-session-btn.danger:hover {
+    filter: brightness(1.1);
+}

@@ -1,0 +1,531 @@
+/* ============================================================
+   Next Cube Pro -- timer, target time, honest mode, best times
+   ============================================================ */
+
+/* Center Column - Timer */
+.center-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1.5rem;
+    padding: 0.35rem 0 0;
+    touch-action: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    min-width: 0;
+    width: 100%;
+}
+
+.timer-container {
+    -webkit-touch-callout: none;
+    touch-action: none;
+    overscroll-behavior: none;
+    --timer-panel-surface: color-mix(in srgb, var(--bg-card) 90%, var(--bg-primary));
+    --timer-panel-surface-deep: color-mix(in srgb, var(--bg-card) 76%, var(--bg-primary));
+    --timer-panel-accent-soft: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    --timer-panel-accent-border: rgba(30, 181, 226, 0.42);
+    background:
+        radial-gradient(circle at 50% 42%, var(--timer-panel-accent-soft), transparent 50%),
+        linear-gradient(145deg, var(--timer-panel-surface), var(--timer-panel-surface-deep));
+    backdrop-filter: blur(30px);
+    border-radius: var(--border-radius-lg);
+    padding: clamp(1.15rem, 2.5vw, 2rem) clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--timer-panel-accent-border);
+    box-shadow:
+        0 0 0 1px rgba(0, 174, 232, 0.05),
+        0 0 26px rgba(0, 174, 232, 0.09),
+        0 18px 45px rgba(0, 0, 0, 0.34),
+        inset 0 0 30px color-mix(in srgb, var(--accent-primary) 7%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    justify-content: center;
+    max-width: 100%;width:min(94vw,600px);height:280px;min-height:280px;
+}
+
+.timer-container::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    background:
+        linear-gradient(#31b5e3, #31b5e3) left top / 18px 1px no-repeat,
+        linear-gradient(#31b5e3, #31b5e3) left top / 1px 18px no-repeat,
+        linear-gradient(#31b5e3, #31b5e3) right bottom / 18px 1px no-repeat,
+        linear-gradient(#31b5e3, #31b5e3) right bottom / 1px 18px no-repeat;
+    opacity: 0.62;
+    pointer-events: none;
+}
+
+.timer-container::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(
+        from var(--timer-neon-angle),
+        transparent 0deg 276deg,
+        rgba(39, 199, 244, 0.08) 300deg,
+        rgba(153, 235, 255, 0.95) 326deg,
+        #e7fbff 336deg,
+        rgba(39, 199, 244, 0.1) 350deg,
+        transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 5px rgba(60, 205, 247, 0.9));
+    pointer-events: none;
+    animation: timer-neon-orbit 4.2s linear infinite;
+}
+
+.timer-container > * {
+    position: relative;
+    z-index: 1;
+}
+
+.timer-hold-progress {
+    position: absolute;
+    z-index: 2;
+    left: 14px;
+    right: 14px;
+    bottom: 8px;
+    height: 4px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.055);
+    opacity: 0;
+    transition: opacity 140ms ease, background-color 180ms ease;
+    pointer-events: none;
+}
+
+.timer-hold-progress::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #ff9d2e;
+    box-shadow: 0 0 7px #ff8a1f, 0 0 15px rgba(255, 126, 24, 0.82);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+.timer-container.holding,
+.timer-container.ready {
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+#timerBox.holding {
+    border-color: rgba(255, 146, 42, 0.9);
+    box-shadow:
+        0 0 0 1px rgba(255, 139, 35, 0.28),
+        0 0 28px rgba(255, 111, 18, 0.3),
+        0 18px 45px rgba(0, 0, 0, 0.34),
+        inset 0 0 28px rgba(255, 111, 18, 0.08);
+}
+
+.timer-container.holding::before {
+    filter: sepia(1) saturate(7) hue-rotate(342deg) brightness(1.2);
+}
+
+.timer-container.holding::after {
+    background: conic-gradient(
+        from var(--timer-neon-angle),
+        transparent 0deg 276deg,
+        rgba(255, 139, 35, 0.08) 300deg,
+        rgba(255, 178, 83, 0.96) 326deg,
+        #fff0d5 336deg,
+        rgba(255, 139, 35, 0.12) 350deg,
+        transparent 360deg
+    );
+    filter: drop-shadow(0 0 6px rgba(255, 128, 25, 0.95));
+}
+
+#timerBox.holding .timer-display {
+    color: #ffad4a;
+    text-shadow: 0 0 9px rgba(255, 190, 105, 0.72), 0 0 27px rgba(255, 121, 25, 0.58);
+}
+
+.timer-container.holding .timer-hold-progress {
+    opacity: 1;
+}
+
+.timer-container.holding .timer-hold-progress::after {
+    animation: timer-hold-fill var(--hold-duration, 600ms) linear forwards;
+}
+
+#timerBox.ready {
+    border-color: rgba(60, 221, 116, 0.94);
+    box-shadow:
+        0 0 0 1px rgba(51, 215, 109, 0.28),
+        0 0 34px rgba(34, 197, 94, 0.38),
+        0 18px 45px rgba(0, 0, 0, 0.34),
+        inset 0 0 32px rgba(34, 197, 94, 0.1);
+}
+
+.timer-container.ready::before {
+    filter: sepia(1) saturate(6) hue-rotate(76deg) brightness(1.15);
+}
+
+.timer-container.ready::after {
+    background: conic-gradient(
+        from var(--timer-neon-angle),
+        transparent 0deg 270deg,
+        rgba(55, 225, 117, 0.12) 298deg,
+        rgba(116, 255, 165, 0.98) 326deg,
+        #e4ffed 337deg,
+        rgba(55, 225, 117, 0.14) 352deg,
+        transparent 360deg
+    );
+    filter: drop-shadow(0 0 7px rgba(52, 226, 113, 0.98));
+}
+
+#timerBox.ready .timer-display {
+    color: #42df79;
+    text-shadow: 0 0 9px rgba(142, 255, 181, 0.76), 0 0 30px rgba(34, 197, 94, 0.66);
+}
+
+.timer-container.ready .timer-hold-progress {
+    opacity: 1;
+}
+
+.timer-container.ready .timer-hold-progress::after {
+    background: #43e17b;
+    box-shadow: 0 0 8px #43e17b, 0 0 17px rgba(34, 197, 94, 0.9);
+    transform: scaleX(1);
+}
+
+@property --timer-neon-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes timer-neon-orbit {
+    to { --timer-neon-angle: 360deg; }
+}
+
+@keyframes timer-hold-fill {
+    to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .timer-container::after {
+        animation: none;
+    }
+
+    .timer-container.holding .timer-hold-progress::after {
+        animation-duration: 1ms;
+    }
+}
+
+.timer-display {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-shadow:
+        0 0 8px color-mix(in srgb, var(--text-primary) 58%, transparent),
+        0 0 24px color-mix(in srgb, var(--accent-primary) 48%, transparent);
+    position: relative;
+    z-index: 1;
+    user-select: none;
+    transition: color 0.2s ease, text-shadow 0.2s ease;font-size:clamp(4rem,8vw,7.5rem);
+}
+
+.timer-display.ready {
+    color: #22c55e;
+    text-shadow: 0 0 40px rgba(34, 197, 94, 0.4);
+}
+
+.timer-display.running {
+    color: var(--text-primary);
+    text-shadow: none;
+}
+
+body.light-theme .timer-display {
+    color: #172033;
+    text-shadow: 0 0 9px rgba(255, 255, 255, 0.9), 0 0 20px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+
+body.light-theme .timer-display.ready {
+    color: #16a34a;
+    text-shadow: 0 0 20px rgba(22, 163, 74, 0.3);
+}
+
+body.light-theme .timer-display.running {
+    color: #222222;
+    text-shadow: none;
+}
+
+.timer-hint {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+}
+
+/* ─── Target Time & Honest Mode pills ─── */
+/* Sits in the middle grid column of .header (auto 1fr auto), so it's
+   genuinely centered in the leftover space between the logo and the
+   session dropdown/buttons — and can never overlap either, regardless of
+   window width or how long the current session's name is. */
+
+.target-time-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(120, 130, 160, 0.25);
+    background: rgba(120, 130, 160, 0.08);
+    color: var(--text-muted);
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.target-time-btn:hover {
+    background: rgba(120, 130, 160, 0.15);
+}
+
+.target-time-btn.active {
+    border-color: rgba(74, 158, 255, 0.5);
+    background: rgba(74, 158, 255, 0.12);
+    color: #4a9eff;
+}
+
+/* Honest Mode uses green ("truth") instead of Target Time's blue when active */
+.honest-mode-btn.active {
+    border-color: rgba(74, 222, 128, 0.5);
+    background: rgba(74, 222, 128, 0.14);
+    color: #22c55e;
+}
+
+.target-time-goal-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    margin-top: 0.35rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* Honest Mode modal */
+.hm-desc {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+}
+
+.hm-countdown {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.4rem;
+    font-weight: 700;
+    text-align: center;
+    color: #22c55e;
+    margin: 0.5rem 0 1.25rem;
+}
+
+/* Solve History: colors the time cell green/red based on whether that
+   solve met the Target Time goal that was active when it was recorded. */
+.solve-history-table .sh-target-met {
+    color: #22c55e;
+}
+
+.solve-history-table .sh-target-missed {
+    color: #ef4444;
+}
+
+.tt-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Timer display flashes this color right after a solve, showing whether
+   the Target Time goal was met (green) or missed (red). Cleared on next hold. */
+/* Colour of the running time chosen in the settings; inspection calls at 8 and 12 s */
+#timerDisplay.own-color { color: var(--running-color); }
+#timerDisplay.inspection-8 { color: #facc15; }
+#timerDisplay.inspection-12 { color: #ef4444; }
+#timerDisplay.target-met {
+    color: #22c55e;
+}
+
+#timerDisplay.target-missed {
+    color: #ef4444;
+}
+
+/* Right Column */
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: -10rem;
+    min-width: 0;
+}
+
+.best-times {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.best-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.best-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.best-value {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-success);
+}
+
+.progress-chart {
+    height: 150px;
+    position: relative;
+    margin-top: 1rem;
+}
+
+.chart-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Solve control buttons, now under Last 5 Solves in the left column */
+.control-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.control-btn {
+    background: var(--bg-card);
+    border: 1px solid rgba(74, 158, 255, 0.2);
+    color: var(--text-secondary);
+    padding: 0.8rem 1.2rem;
+    border-radius: var(--border-radius-sm);
+    font-family: 'Anybody', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    flex: 1 1 calc(50% - 0.75rem);
+}
+
+.control-btn:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.control-btn.danger:hover {
+    background: var(--accent-danger);
+    border-color: var(--accent-danger);
+    color: white;
+}
+
+.control-btn.warning:hover {
+    background: var(--accent-warning);
+    border-color: var(--accent-warning);
+    color: white;
+}
+
+/* Import/Export + Log in, the last row of the page: in the normal flow,
+   so it never covers the buttons of a solve on a low screen */
+.bottom-left-buttons {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    padding: 0 1rem 1.25rem;
+}
+
+.export-buttons {display:flex;flex-direction:column;align-items:flex-start;gap:.28rem;
+}
+
+.export-btn {
+    background: var(--accent-primary);
+    border: none;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: var(--border-radius-sm);
+    font-family: 'Anybody', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.export-btn:hover {
+    background: var(--accent-secondary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.session-stats {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-family: 'Manrope', sans-serif;
+    display: flex;
+    gap: 2rem;
+}
+
+.stat-item {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.stat-label {
+    color: var(--text-muted);
+}
+
+.stat-value {
+    color: var(--accent-primary);
+    font-weight: 700;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }

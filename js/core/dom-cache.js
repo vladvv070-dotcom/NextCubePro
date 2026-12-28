@@ -1,7 +1,7 @@
 /* ============================================================
    Next Cube Pro -- DOM lookup cache
    Only used for elements looked up by id in more than one place
-   in script.js (~40 ids, ~120 call sites out of 296 total). The
+   in the scripts (~40 ids, ~120 call sites out of 296 total). The
    many one-off getElementById calls are left as-is -- caching
    those would add indirection with zero benefit.
 

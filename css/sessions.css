@@ -1,0 +1,552 @@
+/* ============================================================
+   Next Cube Pro -- sessions window and solve history
+   ============================================================ */
+
+/* Sessions Modal */
+.sessions-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.sessions-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.sessions-modal {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 95%;
+    max-width: 1200px;
+    max-height: 85vh;
+    overflow: hidden;
+    position: relative;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.sessions-overlay.visible .sessions-modal {
+    transform: scale(1);
+}
+
+.sessions-header {
+    padding: 2rem;
+    border-bottom: 2px solid #e5e7eb;
+    background: #ffffff;
+}
+
+.sessions-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #222222;
+    margin: 0;
+}
+
+.sessions-close {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: #f3f4f6;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #6b7280;
+    transition: all 0.2s ease;
+}
+
+.sessions-close:hover {
+    background: #e5e7eb;
+    color: #222222;
+}
+
+.sessions-content {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Session List */
+.sessions-list {
+    background: #f9fafb;
+    border-right: 2px solid #e5e7eb;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.session-item {
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid rgba(74, 158, 255, 0.12);
+    position: relative;
+}
+
+.session-item:hover {
+    background: rgba(74, 158, 255, 0.08);
+    transform: translateX(4px);
+}
+
+.session-item.active,
+.session-item.no-session.active,
+body:not(.light-theme) .session-item.active {
+    background: var(--accent-primary);
+    color: white;
+    border-color: var(--accent-primary);
+    font-weight: 600;
+}
+
+.session-item.active:hover,
+body:not(.light-theme) .session-item.active:hover {
+    background: var(--accent-primary);
+    color: white;
+    transform: translateX(4px);
+}
+
+.session-item.no-session {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.session-item-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.session-item-icon {
+    font-size: 1rem;
+}
+
+.session-item-count {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    opacity: 0.7;
+}
+
+/* Session Details */
+.session-details {
+    padding: 2rem;
+    overflow-y: auto;
+}
+
+.session-details-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #222222;
+    margin-bottom: 0.5rem;
+}
+
+.session-details-subtitle {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-bottom: 2rem;
+}
+
+.session-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.session-stat-card {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+    border: 1px solid #e5e7eb;
+}
+
+.session-stat-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.session-stat-value {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #222222;
+}
+
+.session-stat-value.clickable {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.session-stat-value.clickable:hover {
+    color: var(--accent-primary);
+    transform: scale(1.05);
+}
+
+body.light-theme .session-stat-value.clickable:hover {
+    color: var(--accent-primary);
+}
+
+.session-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.session-action-btn {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.session-action-btn.primary {
+    background: var(--accent-primary);
+    color: white;
+}
+
+.session-action-btn.primary:hover {
+    background: #3a8eef;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.4);
+}
+
+.session-action-btn.secondary {
+    background: rgba(74, 158, 255, 0.12);
+    color: var(--text-primary);
+}
+
+.session-action-btn.secondary:hover {
+    background: rgba(74, 158, 255, 0.22);
+    transform: translateY(-2px);
+}
+
+.session-action-btn.danger {
+    background: #ef4444;
+    color: white;
+}
+
+.session-action-btn.danger:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.session-action-btn:disabled,
+.session-action-btn:disabled:hover {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Solve History Styles */
+.solve-history-section {
+    margin-top: 2rem;
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 1.5rem;
+    max-height: 60vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.solve-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.solve-history-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.solve-history-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.solve-history-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.solve-history-table-container {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.solve-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Manrope', sans-serif;
+}
+
+.solve-history-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-secondary);
+    padding: 0.75rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid rgba(74, 158, 255, 0.2);
+}
+
+.solve-history-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.solve-history-table tbody tr:hover {
+    background: rgba(74, 158, 255, 0.05);
+}
+
+.solve-history-table tbody td {
+    padding: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.solve-history-table tbody td:first-child {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.solve-history-table .solve-scramble {
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    transition: opacity 0.2s ease;
+}
+
+.solve-history-table tbody tr:hover .solve-scramble {
+    opacity: 0;
+}
+
+.solve-history-table .solve-actions {
+    opacity: 0;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    transition: opacity 0.2s ease;
+}
+
+.solve-history-table tbody tr:hover .solve-actions {
+    opacity: 1;
+}
+
+.solve-action-btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.solve-action-btn.delete {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.solve-action-btn.delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+}
+
+.solve-action-btn.penalty {
+    background: rgba(251, 146, 60, 0.1);
+    color: #fb923c;
+}
+
+.solve-action-btn.penalty:hover {
+    background: rgba(251, 146, 60, 0.2);
+}
+
+.solve-action-btn.dnf {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.solve-action-btn.dnf:hover {
+    background: rgba(239, 68, 68, 0.2);
+}
+
+.solve-action-btn.edit {
+    background: rgba(74, 158, 255, 0.1);
+    color: var(--accent-primary);
+}
+
+.solve-action-btn.edit:hover {
+    background: rgba(74, 158, 255, 0.2);
+}
+
+/* Light theme for Solve History */
+body.light-theme .solve-history-section {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+}
+
+body.light-theme .solve-history-header {
+    border-bottom-color: #e5e7eb;
+}
+
+body.light-theme .solve-history-title {
+    color: #111827;
+}
+
+body.light-theme .solve-history-close {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+body.light-theme .solve-history-close:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+body.light-theme .solve-history-table thead th {
+    background: #f3f4f6;
+    color: #6b7280;
+    border-bottom-color: #d1d5db;
+}
+
+body.light-theme .solve-history-table tbody tr {
+    border-bottom-color: #f3f4f6;
+}
+
+body.light-theme .solve-history-table tbody tr:hover {
+    background: rgba(74, 158, 255, 0.05);
+}
+
+body.light-theme .solve-history-table tbody td {
+    color: #111827;
+}
+
+body.light-theme .solve-history-table tbody td:first-child {
+    color: #6b7280;
+}
+
+body.light-theme .solve-history-table .solve-scramble {
+    color: #6b7280;
+}
+
+/* Dark theme for Sessions modal */
+body:not(.light-theme) .sessions-modal {
+    background: rgba(26, 33, 55, 0.95);
+    backdrop-filter: blur(20px);
+}
+
+body:not(.light-theme) .sessions-header {
+    background: rgba(26, 33, 55, 0.95);
+    border-bottom-color: rgba(74, 158, 255, 0.2);
+}
+
+body:not(.light-theme) .sessions-title {
+    color: var(--text-primary);
+}
+
+body:not(.light-theme) .sessions-close {
+    background: rgba(74, 158, 255, 0.1);
+    color: var(--text-secondary);
+}
+
+body:not(.light-theme) .sessions-close:hover {
+    background: rgba(74, 158, 255, 0.2);
+    color: var(--text-primary);
+}
+
+body:not(.light-theme) .sessions-list {
+    background: rgba(20, 25, 40, 0.4);
+    border-right-color: rgba(74, 158, 255, 0.2);
+}
+
+body:not(.light-theme) .session-item {
+    background: rgba(26, 33, 55, 0.6);
+    border-color: rgba(74, 158, 255, 0.2);
+    color: var(--text-secondary);
+}
+
+body:not(.light-theme) .session-item:hover {
+    background: rgba(74, 158, 255, 0.1);
+}
+
+body:not(.light-theme) .session-details-title {
+    color: var(--text-primary);
+}
+
+body:not(.light-theme) .session-details-subtitle {
+    color: var(--text-secondary);
+}
+
+body:not(.light-theme) .session-stat-card {
+    background: rgba(20, 25, 40, 0.6);
+    border-color: rgba(74, 158, 255, 0.2);
+}
+
+body:not(.light-theme) .session-stat-label {
+    color: var(--text-secondary);
+}
+
+body:not(.light-theme) .session-stat-value {
+    color: var(--text-primary);
+}

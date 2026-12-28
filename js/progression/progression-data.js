@@ -1,4 +1,4 @@
-/* Next Cube Pro progression catalogs. Keep content here, not in script.js. */
+/* Next Cube Pro progression catalogs. Keep content here, not in progression-system.js. */
 (function () {
     const item = (id, ru, en, ruDesc, enDesc, reward, condition, requires = []) => ({
         id, name: { ru, en }, description: { ru: ruDesc, en: enDesc }, reward, condition, requires

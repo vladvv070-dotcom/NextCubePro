@@ -34,23 +34,28 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./images/android-chrome-192x192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png">
-    <script>
-        if (location.protocol !== 'file:') {
-            const manifestLink = document.createElement('link');
-            manifestLink.rel = 'manifest';
-            manifestLink.href = './manifest.json';
-            document.head.appendChild(manifestLink);
-        }
-    </script>
+    <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#0d0f14">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@300;400;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;900&family=Cinzel:wght@900&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&family=Orbitron:wght@400;600;700;900&family=Bebas+Neue&family=Playfair+Display:wght@400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="icons.css?v=2.13.0">
-    <link rel="stylesheet" href="styles.css?v=2.13.0">
-    <link rel="stylesheet" href="leaderboard.css?v=2.13.0">
+    <link rel="stylesheet" href="css/icons.css?v=2.14.0">
+    <link rel="stylesheet" href="css/base.css?v=2.14.0">
+    <link rel="stylesheet" href="css/main-page.css?v=2.14.0">
+    <link rel="stylesheet" href="css/timer.css?v=2.14.0">
+    <link rel="stylesheet" href="css/settings.css?v=2.14.0">
+    <link rel="stylesheet" href="css/controls.css?v=2.14.0">
+    <link rel="stylesheet" href="css/statistics.css?v=2.14.0">
+    <link rel="stylesheet" href="css/sessions.css?v=2.14.0">
+    <link rel="stylesheet" href="css/customization.css?v=2.14.0">
+    <link rel="stylesheet" href="css/dialogs.css?v=2.14.0">
+    <link rel="stylesheet" href="css/algs-trainer.css?v=2.14.0">
+    <link rel="stylesheet" href="css/mobile.css?v=2.14.0">
+    <link rel="stylesheet" href="css/account.css?v=2.14.0">
+    <link rel="stylesheet" href="css/progression.css?v=2.14.0">
+    <link rel="stylesheet" href="css/leaderboard.css?v=2.14.0">
 
     <script type="application/ld+json">
     {
@@ -199,8 +204,8 @@
                     <span class="ui-icon icon-shuffle" aria-hidden="true"></span>
                     <span data-tr="newScramble">New Scramble</span>
                 </button>
-                <div class="timer-container">
-                    <div style="position: relative;">
+                <div class="timer-container" id="timerBox">
+                    <div class="timer-display-wrap">
                         <div class="timer-display" id="timerDisplay">0.00</div>
                     </div>
                     <div class="timer-hint">Space to start/stop</div>
@@ -270,7 +275,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.13.0</div>
+            <div class="version-display">2.14.0</div>
         </div>
 
         <!-- Privacy policy -->
@@ -285,7 +290,7 @@
             </div>
         </div>
 
-        <!-- Hidden: kept in DOM only for script.js compatibility, no longer shown -->
+        <!-- Hidden: the scripts still write to it, no longer shown -->
         <footer class="bottom-controls">
             <div class="session-stats">
                 <div class="stat-item">
@@ -411,35 +416,35 @@
                             <div class="font-options" id="fontOptions">
                                 <button class="font-btn active" data-font="default">
                                     <div class="font-btn-name" data-tr="fontDefault">Default</div>
-                                    <div class="font-btn-preview" style="font-family:'Anybody',sans-serif;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="mono">
                                     <div class="font-btn-name" data-tr="fontMono">Mono</div>
-                                    <div class="font-btn-preview" style="font-family:'JetBrains Mono',monospace;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="rounded">
                                     <div class="font-btn-name" data-tr="fontRounded">Rounded</div>
-                                    <div class="font-btn-preview" style="font-family:'Nunito',sans-serif;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="tech">
                                     <div class="font-btn-name" data-tr="fontTech">Tech</div>
-                                    <div class="font-btn-preview" style="font-family:'Space Grotesk',sans-serif;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="orbitron">
                                     <div class="font-btn-name" data-tr="fontFuturistic">Futuristic</div>
-                                    <div class="font-btn-preview" style="font-family:'Orbitron',sans-serif;font-size:0.82rem;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="bebas">
                                     <div class="font-btn-name" data-tr="fontBold">Bold</div>
-                                    <div class="font-btn-preview" style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:0.06em;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="playfair">
                                     <div class="font-btn-name" data-tr="fontElegant">Elegant</div>
-                                    <div class="font-btn-preview" style="font-family:'Playfair Display',serif;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                                 <button class="font-btn" data-font="rajdhani">
                                     <div class="font-btn-name" data-tr="fontTimer">Timer</div>
-                                    <div class="font-btn-preview" style="font-family:'Rajdhani',sans-serif;letter-spacing:0.05em;">Aa 012</div>
+                                    <div class="font-btn-preview">Aa 012</div>
                                 </button>
                             </div>
                         </div>
@@ -449,14 +454,14 @@
                         <h3 class="section-title" id="st-theme-timercolor" data-tr="runningTimerColor">Running Timer Color</h3>
                         <div class="setting-group">
                             <div class="color-picker-new" id="colorPicker">
-                                <div class="color-option-new selected" data-color="#e8edf4" style="background: #e8edf4;" data-tr-attr="title:colorWhite" title="White"></div>
-                                <div class="color-option-new" data-color="#4ade80" style="background: #4ade80;" data-tr-attr="title:colorGreen" title="Green"></div>
-                                <div class="color-option-new" data-color="#60a5fa" style="background: #60a5fa;" data-tr-attr="title:colorBlue" title="Blue"></div>
-                                <div class="color-option-new" data-color="#fbbf24" style="background: #fbbf24;" data-tr-attr="title:colorYellow" title="Yellow"></div>
-                                <div class="color-option-new" data-color="#fb923c" style="background: #fb923c;" data-tr-attr="title:colorOrange" title="Orange"></div>
-                                <div class="color-option-new" data-color="#f87171" style="background: #f87171;" data-tr-attr="title:colorRed" title="Red"></div>
-                                <div class="color-option-new" data-color="#a78bfa" style="background: #a78bfa;" data-tr-attr="title:colorPurple" title="Purple"></div>
-                                <div class="color-option-new" data-color="#9ca3af" style="background: #9ca3af;" data-tr-attr="title:colorGray" title="Gray"></div>
+                                <div class="color-option-new selected" data-color="#e8edf4" data-tr-attr="title:colorWhite" title="White"></div>
+                                <div class="color-option-new" data-color="#4ade80" data-tr-attr="title:colorGreen" title="Green"></div>
+                                <div class="color-option-new" data-color="#60a5fa" data-tr-attr="title:colorBlue" title="Blue"></div>
+                                <div class="color-option-new" data-color="#fbbf24" data-tr-attr="title:colorYellow" title="Yellow"></div>
+                                <div class="color-option-new" data-color="#fb923c" data-tr-attr="title:colorOrange" title="Orange"></div>
+                                <div class="color-option-new" data-color="#f87171" data-tr-attr="title:colorRed" title="Red"></div>
+                                <div class="color-option-new" data-color="#a78bfa" data-tr-attr="title:colorPurple" title="Purple"></div>
+                                <div class="color-option-new" data-color="#9ca3af" data-tr-attr="title:colorGray" title="Gray"></div>
                             </div>
                         </div>
 
@@ -694,7 +699,7 @@
                             <p class="setting-hint" id="st-analytics-hint" data-tr="timeOffsetHint">If your device clock is correct, leave this as-is. The heatmap uses your system time automatically.</p>
                             <div class="setting-row setting-row--spaced">
                                 <span class="setting-label-new" id="st-analytics-offset-label" data-tr="timeOffsetLabel">Time offset (hours)</span>
-                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div class="analytics-offset-controls">
                                     <button class="analytics-offset-btn" id="offsetMinus">−</button>
                                     <span class="analytics-offset-value" id="analyticsOffsetValue">0</span>
                                     <button class="analytics-offset-btn" id="offsetPlus">+</button>
@@ -1221,7 +1226,7 @@
                     </div>
 
                     <!-- Solve History -->
-                    <div class="solve-history-section" id="solveHistorySection" style="display: none;">
+                    <div class="solve-history-section hidden" id="solveHistorySection">
                         <div class="solve-history-header">
                             <h3 class="solve-history-title" data-tr="solveHistory">Solve History</h3>
                             <button class="solve-history-close" id="closeSolveHistory" data-tr-attr="aria-label:close">×</button>
@@ -1389,7 +1394,7 @@
             </div>
 
             <div class="new-session-actions">
-                <button class="new-session-btn primary" id="authRegisterBtn" data-tr="authRegisterBtn" style="width:100%;">Зарегистрироваться</button>
+                <button class="new-session-btn primary" id="authRegisterBtn" data-tr="authRegisterBtn">Зарегистрироваться</button>
             </div>
             <p class="auth-error" id="authRegError"></p>
 
@@ -1443,7 +1448,7 @@
                     <button class="new-session-btn danger" id="authLogoutBtn" data-tr="authLogoutBtn">Выйти</button>
                 </div>
             </div>
-            <div id="authChangeNicknameView" style="display:none;">
+            <div id="authChangeNicknameView" class="hidden">
                 <div class="new-session-title" id="authChangeNicknameTitle">Изменить ник</div>
                 <div class="new-session-field">
                     <label class="new-session-label" for="authNewNickname" id="authNewNicknameLabel">Новый ник</label>
@@ -1455,14 +1460,14 @@
                 </div>
                 <p class="auth-error" id="authChangeNicknameError"></p>
             </div>
-            <div id="authLogoutConfirmView" style="display:none;">
+            <div id="authLogoutConfirmView" class="hidden">
                 <div class="new-session-title" id="authLogoutConfirmTitle" data-tr="authLogoutConfirm">Выйти из аккаунта?</div>
                 <div class="new-session-actions">
                     <button class="new-session-btn cancel" id="authLogoutCancelBtn" data-tr="authLogoutCancelBtn">Отмена</button>
                     <button class="new-session-btn danger" id="authLogoutConfirmBtn" data-tr="authLogoutBtn">Выйти</button>
                 </div>
             </div>
-            <div id="authDeleteAccountView" style="display:none;">
+            <div id="authDeleteAccountView" class="hidden">
                 <div class="new-session-title" id="authDeleteAccountTitle">Удалить аккаунт?</div>
                 <p class="auth-warning-text" id="authDeleteAccountWarning">Это действие необратимо. Будут удалены аккаунт, сборки, синхронизация и записи в таблице лидеров.</p>
                 <div class="new-session-actions">
@@ -1554,7 +1559,7 @@
     </div>
 
     <!-- Add Subsession Modal -->
-    <div class="subsession-overlay" id="subsessionOverlay" style="display:none;">
+    <div class="subsession-overlay hidden" id="subsessionOverlay">
         <div class="subsession-modal">
             <div class="subsession-modal-header">
                 <h3 class="subsession-modal-title" id="subsessionModalTitleEl" data-tr="subsessionModalTitle">New Subsession</h3>
@@ -1568,14 +1573,14 @@
                 <div class="subsession-field">
                     <label class="subsession-label" id="subsessionColorLabelEl" data-tr="subsessionColorLabel">Color</label>
                     <div class="subsession-colors" id="subsessionColors">
-                        <button class="subsession-color-btn active" data-color="#4a9eff" style="background:#4a9eff;"></button>
-                        <button class="subsession-color-btn" data-color="#4ade80" style="background:#4ade80;"></button>
-                        <button class="subsession-color-btn" data-color="#f87171" style="background:#f87171;"></button>
-                        <button class="subsession-color-btn" data-color="#fbbf24" style="background:#fbbf24;"></button>
-                        <button class="subsession-color-btn" data-color="#c084fc" style="background:#c084fc;"></button>
-                        <button class="subsession-color-btn" data-color="#fb923c" style="background:#fb923c;"></button>
-                        <button class="subsession-color-btn" data-color="#34d399" style="background:#34d399;"></button>
-                        <button class="subsession-color-btn" data-color="#f472b6" style="background:#f472b6;"></button>
+                        <button class="subsession-color-btn active" data-color="#4a9eff"></button>
+                        <button class="subsession-color-btn" data-color="#4ade80"></button>
+                        <button class="subsession-color-btn" data-color="#f87171"></button>
+                        <button class="subsession-color-btn" data-color="#fbbf24"></button>
+                        <button class="subsession-color-btn" data-color="#c084fc"></button>
+                        <button class="subsession-color-btn" data-color="#fb923c"></button>
+                        <button class="subsession-color-btn" data-color="#34d399"></button>
+                        <button class="subsession-color-btn" data-color="#f472b6"></button>
                     </div>
                 </div>
                 <div class="subsession-field subsession-toggle-row">
@@ -1598,7 +1603,7 @@
     </div>
 
     <!-- Export Image Modal -->
-    <div class="export-img-overlay" id="exportImgOverlay" style="display:none;">
+    <div class="export-img-overlay hidden" id="exportImgOverlay">
         <div class="export-img-modal">
             <div class="export-img-header">
                 <h3 class="export-img-title" id="exportImgTitleEl" data-tr="exportImageTitle">Export Image</h3>
@@ -1664,30 +1669,49 @@
         </div>
     </div>
 
-    <script type="module">
-        if (location.protocol !== 'file:') import('./firebase-init.js?v=2.13.0');
-    </script>
-    <script defer src="cube-engine.js?v=2.13.0"></script>
-    <script defer src="storage.js?v=2.13.0"></script>
-    <script defer src="sync.js?v=2.13.0"></script>
-    <script defer src="dom-cache.js?v=2.13.0"></script>
-    <script defer src="lang-utils.js?v=2.13.0"></script>
-    <script defer src="stats.js?v=2.13.0"></script>
-    <script defer src="commentary-data.js?v=2.13.0"></script>
-    <script defer src="translations.js?v=2.13.0"></script>
-    <script defer src="privacy-policy.js?v=2.13.0"></script>
-    <script defer src="progression-data.js?v=2.13.0"></script>
-    <script defer src="titles-data.js?v=2.13.0"></script>
-    <script defer src="skins-data.js?v=2.13.0"></script>
-    <script defer src="legendary-metal-presets.js?v=2.13.0"></script>
-    <script defer src="legendary-metal-fx.js?v=2.13.0"></script>
-    <script defer src="timer-skin-effects.js?v=2.13.0"></script>
-    <script defer src="progression-system.js?v=2.13.0"></script>
-    <script defer src="leaderboard.js?v=2.13.0"></script>
-    <script defer src="algs-database.js?v=2.13.0"></script>
-    <script defer src="algs-i18n.js?v=2.13.0"></script>
-    <script defer src="backgrounds-data.js?v=2.13.0"></script>
-    <script defer src="script.js?v=2.13.0"></script>
+    <script type="module" async src="js/cloud/firebase-init.js?v=2.14.0"></script>
+    <script defer src="js/core/storage.js?v=2.14.0"></script>
+    <script defer src="js/core/extend-class.js?v=2.14.0"></script>
+    <script defer src="js/core/dom-cache.js?v=2.14.0"></script>
+    <script defer src="js/core/lang-utils.js?v=2.14.0"></script>
+    <script defer src="js/core/stats.js?v=2.14.0"></script>
+    <script defer src="js/core/translations.js?v=2.14.0"></script>
+    <script defer src="js/cloud/sync.js?v=2.14.0"></script>
+    <script defer src="js/settings/backgrounds-data.js?v=2.14.0"></script>
+    <script defer src="js/settings/settings-manager.js?v=2.14.0"></script>
+    <script defer src="js/settings/settings-appearance.js?v=2.14.0"></script>
+    <script defer src="js/settings/settings-phrases.js?v=2.14.0"></script>
+    <script defer src="js/settings/settings-sounds.js?v=2.14.0"></script>
+    <script defer src="js/settings/privacy-policy.js?v=2.14.0"></script>
+    <script defer src="js/progression/progression-data.js?v=2.14.0"></script>
+    <script defer src="js/progression/titles-data.js?v=2.14.0"></script>
+    <script defer src="js/progression/skins-data.js?v=2.14.0"></script>
+    <script defer src="js/progression/legendary-metal-presets.js?v=2.14.0"></script>
+    <script defer src="js/progression/legendary-metal-fx.js?v=2.14.0"></script>
+    <script defer src="js/progression/timer-skin-effects.js?v=2.14.0"></script>
+    <script defer src="js/progression/progression-system.js?v=2.14.0"></script>
+    <script defer src="js/cloud/leaderboard.js?v=2.14.0"></script>
+    <script defer src="js/timer/commentary-data.js?v=2.14.0"></script>
+    <script defer src="js/timer/commentary-system.js?v=2.14.0"></script>
+    <script defer src="js/timer/scrambles.js?v=2.14.0"></script>
+    <script defer src="js/timer/cube-timer.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-run.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-modes.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-solves.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-sessions.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-history.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-statistics.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-streak.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-share-image.js?v=2.14.0"></script>
+    <script defer src="js/timer/timer-import-export.js?v=2.14.0"></script>
+    <script defer src="js/cloud/account-ui.js?v=2.14.0"></script>
+    <script defer src="js/core/hotkeys.js?v=2.14.0"></script>
+    <script defer src="js/algs/cube-engine.js?v=2.14.0"></script>
+    <script defer src="js/algs/algs-database.js?v=2.14.0"></script>
+    <script defer src="js/algs/algs-i18n.js?v=2.14.0"></script>
+    <script defer src="js/algs/algs-diagram.js?v=2.14.0"></script>
+    <script defer src="js/algs/algs-trainer.js?v=2.14.0"></script>
+    <script defer src="js/core/app.js?v=2.14.0"></script>
 <!-- Algs Trainer Modal -->
 <div class="algs-overlay" id="algsOverlay">
     <div class="algs-modal">
@@ -1715,7 +1739,7 @@
         </div>
 
         <!-- Step 2: method -->
-        <div class="algs-step algs-step-hidden" id="algsStep2">
+        <div class="algs-step hidden" id="algsStep2">
             <div class="algs-grid algs-grid-2x2">
                 <button class="algs-card" data-method="cfop">
                     <div class="algs-card-label">CFOP</div>
@@ -1735,7 +1759,7 @@
         </div>
 
         <!-- Step 2b: ZZ variant (only shown when ZZ is chosen) -->
-        <div class="algs-step algs-step-hidden" id="algsStep2b">
+        <div class="algs-step hidden" id="algsStep2b">
             <div class="algs-grid algs-grid-2x2">
                 <button class="algs-card" data-method="zz-a">
                     <div class="algs-card-label">ZZ-A</div>
@@ -1755,7 +1779,7 @@
         </div>
 
         <!-- Step 2c: ZZ-A sub-variant choice -->
-        <div class="algs-step algs-step-hidden" id="algsStep2c">
+        <div class="algs-step hidden" id="algsStep2c">
             <div class="algs-grid">
                 <button class="algs-card" data-method="zz-2828">
                     <div class="algs-card-label">OCLL + PLL</div>
@@ -1777,7 +1801,7 @@
         </div>
 
         <!-- Step 2d: ZZ-B sub-variant choice -->
-        <div class="algs-step algs-step-hidden" id="algsStep2d">
+        <div class="algs-step hidden" id="algsStep2d">
             <div class="algs-grid">
                 <button class="algs-card" data-method="zz-zzll">
                     <div class="algs-card-label">ZZLL</div>
@@ -1791,7 +1815,7 @@
         </div>
 
         <!-- Step 3: set -->
-        <div class="algs-step algs-step-hidden" id="algsStep3">
+        <div class="algs-step hidden" id="algsStep3">
             <div class="algs-grid">
                 <button class="algs-card" data-set="OLL">
                     <div class="algs-card-label">OLL</div>
@@ -1809,7 +1833,7 @@
         </div>
 
         <!-- Step 3b: F2L slot angle (only shown when F2L is chosen) -->
-        <div class="algs-step algs-step-hidden" id="algsStep3b">
+        <div class="algs-step hidden" id="algsStep3b">
             <div class="algs-grid">
                 <button class="algs-card" data-slot="FR">
                     <div class="algs-card-label" data-i18n="slotFR">Front-Right</div>
@@ -1827,7 +1851,7 @@
         </div>
 
         <!-- Step 4: alg list -->
-        <div class="algs-step algs-step-hidden algs-step-fullscreen" id="algsStep4">
+        <div class="algs-step hidden algs-step-fullscreen" id="algsStep4">
             <div class="algs-list-toolbar">
                 <span id="algsListCount" class="algs-list-count">0 / 0 learned</span>
                 <label class="algs-toolbar-check">
@@ -1839,7 +1863,7 @@
         </div>
 
         <!-- Step 5: practice / drilling -->
-        <div class="algs-step algs-step-hidden algs-step-fullscreen" id="algsStepPractice">
+        <div class="algs-step hidden algs-step-fullscreen" id="algsStepPractice">
             <!-- Phase 0: warning -->
             <div class="algs-phase" id="algsPhase0">
                 <div class="algs-phase0-wrap">
@@ -1852,7 +1876,7 @@
             </div>
 
             <!-- Phase 1: metronome drilling -->
-            <div class="algs-phase algs-step-hidden" id="algsPhase1">
+            <div class="algs-phase hidden" id="algsPhase1">
                 <div class="algs-metronome-wrap">
                     <div class="algs-metronome-move" id="algsMetronomeMove">R</div>
                     <div class="algs-metronome-progress" id="algsMetronomeProgress">Cycle 1 / 10</div>
@@ -1865,7 +1889,7 @@
             </div>
 
             <!-- Phase 2: timed drill (no scramble, static full algorithm text) -->
-            <div class="algs-phase algs-step-hidden" id="algsPhase2">
+            <div class="algs-phase hidden" id="algsPhase2">
                 <div class="algs-practice-wrap">
                     <div class="algs-practice-scramble" id="algsPracticeScramble">R U R' U'</div>
                     <div class="algs-practice-timer" id="algsPracticeTimer">0.00</div>
@@ -1877,7 +1901,7 @@
             </div>
 
             <!-- Completion summary -->
-            <div class="algs-phase algs-step-hidden" id="algsPhaseDone">
+            <div class="algs-phase hidden" id="algsPhaseDone">
                 <div class="algs-phase0-wrap">
                     <p class="algs-phase0-text" id="algsPhaseDoneText">Congratulations! You mastered it!</p>
                     <div class="algs-phase0-btns">

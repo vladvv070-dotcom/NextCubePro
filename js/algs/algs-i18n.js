@@ -1,7 +1,5 @@
 /* ============================================================
    Next Cube Pro -- Algs Trainer translations + language helper
-   Extracted from script.js for readability.
-   Loaded via <script> before script.js in index.html.
    ============================================================ */
 
 const ALGS_I18N = {

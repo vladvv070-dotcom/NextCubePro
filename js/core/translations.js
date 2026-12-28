@@ -1,7 +1,5 @@
 /* ============================================================
    Next Cube Pro -- UI translations (ru/en)
-   Extracted from script.js for readability.
-   Loaded via <script> before script.js in index.html.
    ============================================================ */
 
         const TRANSLATIONS = {

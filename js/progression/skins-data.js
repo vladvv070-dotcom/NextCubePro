@@ -1,5 +1,8 @@
 /* Timer skin catalog. Prices and tiers are provisional until the shop launches. */
 (function () {
+    // Full address: a relative one would be looked for next to the stylesheet
+    const skinImage = file => new URL(`images/skins/${file}`, document.baseURI).href;
+
     const tiers = [
         { id: 'basic', order: 1, name: { ru: 'Базовые', en: 'Basic' }, minPrice: 100, maxPrice: 1000 },
         { id: 'textures', order: 2, name: { ru: 'Текстуры', en: 'Textures' }, minPrice: 1001, maxPrice: 2500 },
@@ -165,7 +168,7 @@
             },
             source: 'animated-svg-texture',
             assetType: 'animated-svg',
-            asset: './images/skins/fire-fill.svg',
+            asset: skinImage('fire-fill.svg'),
             status: 'concept'
         },
         {
@@ -178,7 +181,7 @@
                 en: 'The pixelated brown Minecraft dirt texture fills the timer digits.'
             },
             source: 'image-texture',
-            asset: './images/skins/minecraft-dirt.jpg',
+            asset: skinImage('minecraft-dirt.jpg'),
             status: 'concept'
         },
         {
@@ -191,7 +194,7 @@
                 en: 'A warm, natural walnut grain across the timer digits.'
             },
             source: 'image-texture',
-            asset: './images/skins/walnut-veneer.webp',
+            asset: skinImage('walnut-veneer.webp'),
             status: 'concept'
         },
         {
@@ -204,7 +207,7 @@
                 en: 'A rough, dark stone-wall texture inside the digits.'
             },
             source: 'image-texture',
-            asset: './images/skins/rock-wall.webp',
+            asset: skinImage('rock-wall.webp'),
             status: 'concept'
         },
         {
@@ -217,7 +220,7 @@
                 en: 'A worn, rusty metal texture fills the timer digits.'
             },
             source: 'image-texture',
-            asset: './images/skins/rusty-metal.webp',
+            asset: skinImage('rusty-metal.webp'),
             status: 'concept'
         },
         {
@@ -230,7 +233,7 @@
                 en: 'Glowing golden cracks and a molten surface fill the timer digits.'
             },
             source: 'image-texture',
-            asset: './images/skins/golden-lava.jpg',
+            asset: skinImage('golden-lava.jpg'),
             status: 'concept'
         }
     ];
