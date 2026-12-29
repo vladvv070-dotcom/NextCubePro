@@ -206,6 +206,8 @@
 .sync-alert-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
 .sync-alert[data-state="syncing"] { background: #1d5fae; border-color: #7db8ff; animation: none; }
 .sync-alert[data-state="syncing"] .sync-alert-dot { animation: sync-alert-blink .7s ease-in-out infinite; }
+.sync-alert[data-state="update"] { background: #1d5fae; border-color: #7db8ff; animation-duration: 1.8s; }
+.sync-alert[data-state="update"] small { text-decoration: underline; text-underline-offset: 3px; }
 .sync-alert[data-state="done"] { background: #15803d; border-color: #6ee7a0; animation: none; }
 /* Pressing does not help until the daily limit is reset, so it does not blink. */
 .sync-alert[data-state="paused"] { background: #92580a; border-color: #fbbf24; animation: none; }
