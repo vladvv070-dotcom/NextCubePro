@@ -113,10 +113,6 @@ body[data-layout="arena"] {
         opacity: 1;
     }
 
-    body:not([data-layout="classic"]) .icon-img {
-        display: none;
-    }
-
     body:not([data-layout="classic"]) .tab-icon,
     body:not([data-layout="classic"]) .more-btn .ui-icon {
         display: block;

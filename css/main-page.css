@@ -127,6 +127,7 @@ body.light-theme .record-title {
 
 .header-icon-row {
     display: flex;
+    justify-content: center;
     gap: 10px;
     margin: 0 4px;
 }
@@ -149,13 +150,6 @@ body.light-theme .record-title {
     background: var(--bg-card-hover);
     border-color: var(--accent-primary);
     transform: translateY(-1px);
-}
-
-.icon-img {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-    opacity: 0.85;
 }
 
 .more-btn {
@@ -217,11 +211,7 @@ body.light-theme .record-title {
     text-align: center;
 }
 
-/* Line icons of the menu: on phones and in the other layouts */
-.tab-icon {
-    display: none;
-}
-
+.tab-icon,
 .more-btn .ui-icon {
     width: 28px;
     height: 28px;

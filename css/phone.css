@@ -357,10 +357,6 @@
         background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
     }
 
-    .icon-img {
-        display: none;
-    }
-
     .tab-icon,
     .more-btn .ui-icon {
         display: block;

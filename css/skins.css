@@ -426,6 +426,12 @@ body.light-theme .skin-card {
     cursor: not-allowed;
 }
 
+.skin-btn.is-worn {
+    border-color: transparent;
+    color: var(--accent-primary);
+    cursor: default;
+}
+
 .skin-chip {
     display: inline-flex;
     align-items: center;
