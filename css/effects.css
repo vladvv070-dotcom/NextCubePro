@@ -1,0 +1,291 @@
+/* ============================================================
+   Next Cube Pro -- timer effects and the "Effects" tab of the shop
+   Cards, stages and buttons come from skins.css, the drawing from js/effects.
+   ============================================================ */
+
+/* ───────────── Canvases of the timer ───────────── */
+.fx-canvas {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.timer-container > .fx-box {
+    position: absolute;
+    z-index: 0;
+}
+
+.fx-front,
+.fx-back {
+    position: fixed;
+}
+
+.fx-front {
+    z-index: 900;
+}
+
+/* Over the background of the page, under everything on it */
+.fx-back {
+    z-index: 1;
+    animation: fx-appear 0.6s ease-out;
+}
+
+/* The background shines through the panel of the timer, and is always dark.
+   The id is doubled to win over every interface in layouts.css. */
+body.fx-running #timerBox#timerBox {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+body.fx-running .timer-container::before,
+body.fx-running .timer-container::after {
+    opacity: 0;
+}
+
+body.light-theme.fx-running #timerDisplay:not([data-paint], .own-color) {
+    color: #e8edf4;
+}
+
+body.light-theme.fx-running .timer-hint,
+body.light-theme.fx-running:not([data-layout="tiles"]) .commentary-text {
+    color: #dbe4f0;
+}
+
+/* Here the scramble has no panel of its own */
+@media (min-width: 701px) {
+    body.light-theme.fx-running:not([data-layout="studio"], [data-layout="tiles"], [data-layout="arena"]) .scramble-text {
+        color: #dbe4f0;
+    }
+}
+
+@keyframes fx-appear {
+    from { opacity: 0; }
+}
+
+/* ───────────── "Show" on the real timer ───────────── */
+#shopOverlay.fx-aside {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.fx-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 1rem max(1.6rem, env(safe-area-inset-bottom));
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.fx-cover span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 45%, transparent);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--bg-secondary) 90%, transparent);
+    box-shadow: var(--shadow-md);
+    color: var(--text-secondary);
+    font: 600 0.8rem/1.4 'Manrope', sans-serif;
+}
+
+.fx-cover b {
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+/* ───────────── The tab ───────────── */
+.fx-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.fx-heading .section-title {
+    margin: 0;
+}
+
+.fx-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-secondary);
+    font: 700 0.8rem 'Manrope', sans-serif;
+}
+
+.fx-switch .toggle-switch {
+    flex: none;
+    border: 0;
+}
+
+.fx-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 1.1rem;
+}
+
+.fx-tab {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.75rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 22%, transparent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
+    color: var(--text-secondary);
+    font-family: 'Manrope', sans-serif;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.fx-tab .ui-icon {
+    margin-bottom: 0.15rem;
+    font-size: 1.4rem;
+}
+
+.fx-tab b {
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.fx-tab small {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fx-tab small.worn {
+    color: var(--accent-primary);
+}
+
+.fx-tab:hover,
+.fx-tab.active {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.fx-tab.active {
+    background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+
+.fx-tab.active .ui-icon {
+    color: var(--accent-primary);
+}
+
+.fx-tab:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.fx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 14px;
+}
+
+[data-fx-tier="bright"] .skin-tier-title {
+    color: #a78bfa;
+}
+
+[data-fx-tier="legendary"] .skin-tier-title {
+    color: #f5b52e;
+}
+
+body.light-theme [data-fx-tier="bright"] .skin-tier-title {
+    color: #7c3aed;
+}
+
+body.light-theme [data-fx-tier="legendary"] .skin-tier-title {
+    color: #b45309;
+}
+
+[data-fx-tier="legendary"] .skin-card:not(.is-active) {
+    border-color: color-mix(in srgb, #f5b52e 38%, transparent);
+}
+
+/* The stage of an effect is always dark: light is seen only in the dark */
+.fx-stage {
+    height: 158px;
+    background: radial-gradient(circle at 50% 50%, #17233b, #0a101d 78%);
+}
+
+.fx-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.fx-stage .skin-demo {
+    z-index: 1;
+}
+
+.fx-stage .skin-digits {
+    font-size: 2.7rem;
+    color: #f1f5fb;
+}
+
+.fx-stage.is-front canvas {
+    z-index: 2;
+}
+
+.skin-now .fx-stage {
+    height: 178px;
+}
+
+.skin-now .fx-stage .skin-digits {
+    font-size: 3.2rem;
+}
+
+.shop-confirm-icon > .fx-stage {
+    width: 100%;
+    height: 100%;
+}
+
+/* ───────────── Phones ───────────── */
+@media (max-width: 760px) {
+    .fx-tabs {
+        display: flex;
+        margin-inline: -0.2rem;
+        padding: 0.2rem 0.2rem 0.4rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .fx-tab {
+        flex: 0 0 108px;
+    }
+
+    .fx-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .skin-now .fx-stage {
+        height: 130px;
+    }
+
+    .skin-now .fx-stage .skin-digits {
+        font-size: 2.3rem;
+    }
+}

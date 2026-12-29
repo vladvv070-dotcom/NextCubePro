@@ -283,7 +283,6 @@ body.light-theme .progression-modal{background:#fff}body.light-theme .achievemen
 .shop-body{min-height:0;height:calc(100% - 72px)}
 .shop-sidebar .settings-nav-item{display:grid;grid-template-columns:24px 1fr auto;align-items:center;text-align:left;gap:.55rem}
 .shop-sidebar .settings-nav-item small{padding:.18rem .38rem;border-radius:999px;background:color-mix(in srgb,var(--text-muted) 12%,transparent);font-size:.52rem;text-transform:uppercase;letter-spacing:.06em}
-.settings-nav-item.shop-nav-locked{opacity:.48;cursor:not-allowed}
 .shop-content{overflow:auto}
 .shop-wallet-line{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:1rem;min-height:28px;margin:0 0 1rem}
 .shop-wallet-line>span{display:flex;align-items:center;gap:.34rem;padding:0;border:0;background:none;color:var(--text-secondary);font:800 .78rem Manrope,sans-serif;line-height:1}.shop-wallet-line .economy-icon{width:25px;height:25px}

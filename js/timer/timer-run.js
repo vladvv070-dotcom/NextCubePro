@@ -102,6 +102,7 @@ extendClass(CubeTimer, class {
 
         window.settingsManager?.playSound('start');
         this.updateTimer();
+        TimerFx.started();
     }
 
     // ── Inspection ──

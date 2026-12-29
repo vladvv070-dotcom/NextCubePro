@@ -12,10 +12,11 @@
             this.state = this._load();
             this._timer = null;
             this._applyTimerSkin();
+            this._applyEffects();
         }
 
         _defaultState() {
-            return { version: 1, rewardLedger: {}, inventoryLedger: {}, unlocked: {}, events: {}, frozenDays: {}, freezeCancelledDays: {}, activeBoostUntil: 0, ownedTitles: {}, equippedTitle: null, titleUpdatedAt: 0, ownedSkins: {}, equippedSkin: null, skinUpdatedAt: 0, skinGradient: { colors: ['#ff5a8a', '#9b5de5', '#00d4ff'], direction: 90, updatedAt: 0 }, legendaryMetalSlots: [], equippedMetalSlotId: null, metalFxUpdatedAt: 0, daily: null, updatedAt: 0 };
+            return { version: 1, rewardLedger: {}, inventoryLedger: {}, unlocked: {}, events: {}, frozenDays: {}, freezeCancelledDays: {}, activeBoostUntil: 0, ownedTitles: {}, equippedTitle: null, titleUpdatedAt: 0, ownedSkins: {}, equippedSkin: null, skinUpdatedAt: 0, ownedEffects: {}, equippedEffects: {}, effectsUpdatedAt: 0, skinGradient: { colors: ['#ff5a8a', '#9b5de5', '#00d4ff'], direction: 90, updatedAt: 0 }, legendaryMetalSlots: [], equippedMetalSlotId: null, metalFxUpdatedAt: 0, daily: null, updatedAt: 0 };
         }
         _load() { return { ...this._defaultState(), ...(AppStorage.getJSON(STORAGE_KEY, {}) || {}) }; }
         // Keeps the state without redrawing anything.
@@ -29,10 +30,11 @@
             this._persist(push);
             this.render();
             this._applyTimerSkin();
+            this._applyEffects();
             window.dispatchEvent(new CustomEvent('titlechange', { detail: { title: this.getEquippedTitle() } }));
         }
         exportState() { return JSON.parse(JSON.stringify(this.state)); }
-        clearLocalState() { this.state=this._defaultState();AppStorage.setJSON(STORAGE_KEY,this.state);this.ensureDaily();this._applyTimerSkin();this.render(); }
+        clearLocalState() { this.state=this._defaultState();AppStorage.setJSON(STORAGE_KEY,this.state);this.ensureDaily();this._applyTimerSkin();this._applyEffects();this.render(); }
         mergeCloudState(remote) {
             if (!remote) return;
             const local = this.state;
@@ -45,6 +47,10 @@
             merged.freezeCancelledDays = { ...(remote.freezeCancelledDays || {}), ...(local.freezeCancelledDays || {}) };
             merged.ownedTitles = { ...(remote.ownedTitles || {}), ...(local.ownedTitles || {}) };
             merged.ownedSkins = { ...(remote.ownedSkins || {}), ...(local.ownedSkins || {}) };
+            merged.ownedEffects = { ...(remote.ownedEffects || {}), ...(local.ownedEffects || {}) };
+            const effects = Number(remote.effectsUpdatedAt || 0) > Number(local.effectsUpdatedAt || 0) ? remote : local;
+            merged.equippedEffects = effects.equippedEffects || {};
+            merged.effectsUpdatedAt = Number(effects.effectsUpdatedAt || 0);
             // A saved metal always wins over a draft of the same slot; otherwise the later one
             const metalSlots=new Map(),isSaved=slot=>slot.configured!==false;[...(remote.legendaryMetalSlots||[]),...(local.legendaryMetalSlots||[])].forEach(slot=>{const previous=metalSlots.get(slot.id);if(!previous||(isSaved(slot)===isSaved(previous)?Number(slot.updatedAt||0)>=Number(previous.updatedAt||0):isSaved(slot)))metalSlots.set(slot.id,slot);});
             merged.legendaryMetalSlots=[...metalSlots.values()];
@@ -66,6 +72,7 @@
             this.state = merged;
             AppStorage.setJSON(STORAGE_KEY, merged);
             this._applyTimerSkin();
+            this._applyEffects();
             this.ensureDaily();
             window.dispatchEvent(new CustomEvent('titlechange', { detail: { title: this.getEquippedTitle() } }));
             this.scheduleEvaluation('cloud');
@@ -263,6 +270,7 @@
             DOM('shopItemsGrid')?.addEventListener('click',e=>{const buy=e.target.closest('[data-buy-item]'),use=e.target.closest('[data-use-item]');if(buy)this.requestPurchase(buy.dataset.buyItem);if(use?.dataset.useItem==='coinBoosters')this.activateCoinBooster();});
             document.querySelectorAll('[data-shop-section]').forEach(button=>button.addEventListener('click',()=>{this.shopSection=button.dataset.shopSection;this.renderShop();button.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}));
             this._bindSkinsShop();
+            this._bindEffectsShop();
             this._bindStreakRewards();
             DOM('shopTitlesList')?.addEventListener('click',e=>{const buy=e.target.closest('[data-buy-title]'),equip=e.target.closest('[data-equip-title]');if(buy)this.requestTitlePurchase(buy.dataset.buyTitle);if(equip)this.equipTitle(equip.dataset.equipTitle);});
             DOM('shopTitleUnequip')?.addEventListener('click',()=>this.unequipTitle());
@@ -280,8 +288,8 @@
             DOM('shopConfirmText').textContent=ru?`Купить титул «${title.name.ru}» за ${title.price.toLocaleString('ru-RU')} монет?`:`Buy the “${title.name.en}” title for ${title.price.toLocaleString('en-US')} coins?`;
             DOM('shopConfirmCancel').textContent=ru?'Отмена':'Cancel';DOM('shopConfirmBuy').textContent=ru?'Купить':'Buy';DOM('shopConfirmOverlay')?.classList.add('visible');this.fitTitleElements(DOM('shopConfirmIcon'));
         }
-        cancelPurchaseConfirmation(){this.pendingPurchaseType=null;this.pendingTitlePurchase=null;this.pendingSkinPurchase=null;this.pendingMetalSave=false;DOM('shopConfirmOverlay')?.classList.remove('visible');}
-        confirmPurchase(){const type=this.pendingPurchaseType,titleId=this.pendingTitlePurchase,skinId=this.pendingSkinPurchase,saveMetal=this.pendingMetalSave;this.cancelPurchaseConfirmation();if(saveMetal){this.saveLegendaryMetalConfiguration();return;}if(type)this.purchaseItem(type);else if(titleId)this.purchaseTitle(titleId);else if(skinId)this.purchaseSkin(skinId);}
+        cancelPurchaseConfirmation(){this.pendingPurchaseType=null;this.pendingTitlePurchase=null;this.pendingSkinPurchase=null;this.pendingMetalSave=false;if(this.pendingEffectPurchase){this.pendingEffectPurchase=null;DOM('shopConfirmIcon').innerHTML='';}DOM('shopConfirmOverlay')?.classList.remove('visible');}
+        confirmPurchase(){const type=this.pendingPurchaseType,titleId=this.pendingTitlePurchase,skinId=this.pendingSkinPurchase,saveMetal=this.pendingMetalSave,effectId=this.pendingEffectPurchase;this.cancelPurchaseConfirmation();if(saveMetal){this.saveLegendaryMetalConfiguration();return;}if(type)this.purchaseItem(type);else if(titleId)this.purchaseTitle(titleId);else if(skinId)this.purchaseSkin(skinId);else if(effectId)this.purchaseEffect(effectId);}
         _requireAuth(feature){
             if(window.CubeAuth?.getCurrentUser?.()?.uid||AppStorage.getJSON('authUser')?.uid)return true;
             const ru=this._lang()==='ru',isShop=feature==='shop';
@@ -294,13 +302,14 @@
         openShop(){if(!this._requireAuth('shop'))return;this.ensureDaily();this.shopSection='skins';DOM('shopOverlay')?.classList.add('visible');this.renderShop();}
         renderShop(){
             const root=DOM('shopOverlay');if(!root)return;const ru=this._lang()==='ru',inv=this.inventory;
-            const text=ru?{title:'Магазин',skins:'Скины',effects:'Эффекты',items:'Предметы',titles:'Титулы',soon:'Скоро'}:{title:'Shop',skins:'Skins',effects:'Effects',items:'Items',titles:'Titles',soon:'Soon'};
-            const set=(id,v)=>{if(DOM(id))DOM(id).textContent=v};set('shopTitle',text.title);set('shopSkinsTab',text.skins);set('shopEffectsTab',text.effects);set('shopItemsTab',text.items);set('shopTitlesTab',text.titles);set('shopItemsTitle',text.items);set('shopTitlesTitle',text.titles);set('shopEffectsSoon',text.soon);
+            const text=ru?{title:'Магазин',skins:'Скины',effects:'Эффекты',items:'Предметы',titles:'Титулы'}:{title:'Shop',skins:'Skins',effects:'Effects',items:'Items',titles:'Titles'};
+            const set=(id,v)=>{if(DOM(id))DOM(id).textContent=v};set('shopTitle',text.title);set('shopSkinsTab',text.skins);set('shopEffectsTab',text.effects);set('shopItemsTab',text.items);set('shopTitlesTab',text.titles);set('shopItemsTitle',text.items);set('shopTitlesTitle',text.titles);
             this.renderSkinsCatalog(ru);
             const section=this.shopSection||'items';
             document.querySelectorAll('[data-shop-section]').forEach(button=>button.classList.toggle('active',button.dataset.shopSection===section));
-            DOM('shop-section-skins')?.classList.toggle('active',section==='skins');DOM('shop-section-items')?.classList.toggle('active',section==='items');DOM('shop-section-titles')?.classList.toggle('active',section==='titles');
+            DOM('shop-section-skins')?.classList.toggle('active',section==='skins');DOM('shop-section-effects')?.classList.toggle('active',section==='effects');DOM('shop-section-items')?.classList.toggle('active',section==='items');DOM('shop-section-titles')?.classList.toggle('active',section==='titles');
             set('shopCoins',this._formatCoins(this.coins));set('shopFreezes',inv.freezes);set('shopBoosters',inv.coinBoosters);set('shopInsurance',inv.dnfInsurance);
+            this.renderEffectsShop(ru);
             this.renderItemsShop(ru);
             this.renderTitlesShop();
         }

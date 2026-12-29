@@ -97,6 +97,8 @@ extendClass(CubeTimer, class {
             }
         }
 
+        TimerFx.finished(messages.includes('single'));
+
         // Show messages sequentially
         if (messages.length > 0) {
             this.showNewBestMessages(messages);
