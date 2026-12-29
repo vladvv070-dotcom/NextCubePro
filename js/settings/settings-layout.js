@@ -65,6 +65,7 @@ extendClass(SettingsManager, class {
             this.settings.layout = card.dataset.layoutId;
             this.applyLayout();
             this.saveSettings();
+            window.dispatchEvent(new CustomEvent('progressionevent', { detail: { type: 'layoutChanged' } }));
         });
         this.applyLayout();
     }

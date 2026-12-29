@@ -44,6 +44,7 @@ extendClass(CubeTimer, class {
 
         DOM('exportImgDownloadBtn')?.addEventListener('click', () => {
             this._downloadExportCard();
+            window.dispatchEvent(new CustomEvent('progressionevent', { detail: { type: 'imageSaved' } }));
         });
     }
 

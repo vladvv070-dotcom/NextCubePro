@@ -1,4 +1,4 @@
-/* Achievements, daily tasks, rewards and inventory. Catalog lives in progression-data.js. */
+/* Coins, inventory, titles and the shop. Achievements and daily tasks are in progress-window.js. */
 (function () {
     const STORAGE_KEY = 'progressionStateV1';
     const DAY_MS = 86400000;
@@ -11,7 +11,6 @@
             this.titleCatalog = window.TITLE_CATALOG || { tiers: {}, titles: [] };
             this.state = this._load();
             this._timer = null;
-            this.sessionStartedAt = Date.now();
             this._applyTimerSkin();
         }
 
@@ -63,18 +62,7 @@
                 merged.titleUpdatedAt = Number(local.titleUpdatedAt || 0);
             }
             merged.activeBoostUntil = Math.max(Number(remote.activeBoostUntil)||0,Number(local.activeBoostUntil)||0);
-            if (remote.daily?.date === local.daily?.date) {
-                const currentOwner=window.CubeAuth?.getCurrentUser?.()?.uid;
-                if(currentOwner&&remote.daily?.ownerId===currentOwner&&local.daily?.ownerId!==currentOwner) merged.daily=remote.daily;
-                else if(currentOwner&&local.daily?.ownerId===currentOwner&&remote.daily?.ownerId!==currentOwner) merged.daily=local.daily;
-                else merged.daily = Number(remote.daily.updatedAt || 0) > Number(local.daily.updatedAt || 0) ? remote.daily : local.daily;
-                const sameAssignment=remote.daily?.ownerId===local.daily?.ownerId&&JSON.stringify(remote.daily?.ids||[])===JSON.stringify(local.daily?.ids||[]);
-                if(sameAssignment){
-                    merged.daily.completed = { ...(remote.daily.completed || {}), ...(local.daily.completed || {}) };
-                    merged.daily.rewarded = { ...(remote.daily.rewarded || {}), ...(local.daily.rewarded || {}) };
-                    merged.daily.bonusClaimed = !!(remote.daily.bonusClaimed || local.daily.bonusClaimed);
-                }
-            } else if (remote.daily && (!local.daily || remote.daily.date > local.daily.date)) merged.daily = remote.daily;
+            merged.daily = this._mergeDaily(local.daily, remote.daily);
             this.state = merged;
             AppStorage.setJSON(STORAGE_KEY, merged);
             this._applyTimerSkin();
@@ -158,13 +146,6 @@
             return map;
         }
         _results(solves) { return solves.map(s=>s.dnf?Infinity:s.effective); }
-        _average(solves) { return CubeStats.average(this._results(solves)); }
-        // solves are oldest first; index = the solve that completes the average
-        _rolling(solves, count) {
-            return CubeStats.rolling(this._results(solves),count)
-                .map((value,i)=>({index:i+count-1,value,get solves(){return solves.slice(i,i+count);}}))
-                .filter(x=>x.value!==null);
-        }
         _bestAvg(solves,count) {
             const cache=this._bestAvgCache||=new WeakMap();
             if(!cache.has(solves))cache.set(solves,{});
@@ -190,26 +171,6 @@
             return { solves,byDisc,valid,total:solves.length,pb:CubeStats.min(valid.map(s=>s.effective)),
                 bestAo5:best(5),bestAo12:best(12),bestAo100:best(100),
                 dayCounts,streak,bestStreak,counts,disciplines,mainDiscipline:disciplines[0]||null,secondaryDiscipline:disciplines[1]||null };
-        }
-        _snapshot(m=this._metrics()) {
-            const currentSession=this.timer?.sessions?.[this.timer.currentSessionId], current=(currentSession?.solves||[]).map(s=>({dnf:s.dnf,effective:s.dnf?Infinity:Number(s.time||0)+Number(s.penalty||0)}));
-            const days=Object.values(m.dayCounts); const byDisc={};
-            Object.entries(m.byDisc).forEach(([d,s])=>byDisc[d]={pb:CubeStats.min(this._results(s))??Infinity,bestAo5:this._bestAvg(s,5),bestAo12:this._bestAvg(s,12),bestAo100:this._bestAvg(s,100)});
-            return { createdAt:Date.now(),pb:m.pb,bestAo5:Number.isFinite(m.bestAo5)?m.bestAo5:null,bestAo12:Number.isFinite(m.bestAo12)?m.bestAo12:null,bestAo100:Number.isFinite(m.bestAo100)?m.bestAo100:null,
-                currentAo5:this._bestAvg(current,5),
-                ao12:this._bestAvg(current,12),
-                ao100:this._bestAvg(current,100),
-                dailyAverage:days.length?days.reduce((a,b)=>a+b,0)/days.length:0,yesterdayCount:m.dayCounts[this._dateKey(new Date(Date.now()-DAY_MS))]||0,
-                mainDiscipline:m.mainDiscipline,secondaryDiscipline:m.secondaryDiscipline,disciplineCount:m.disciplines.length,byDisc };
-        }
-        _eligible(task,s) { return (task.requires||[]).every(r=>({pb:s.pb,ao12:s.ao12,ao100:s.ao100,bestAo5:s.bestAo5,bestAo100:s.bestAo100,dailyAverage:s.dailyAverage,yesterdayCount:s.yesterdayCount,mainDiscipline:s.mainDiscipline,secondaryDiscipline:s.secondaryDiscipline,currentAo5:s.currentAo5,threeDisciplines:s.disciplineCount>=3}[r] ?? false)); }
-        _seeded(seed) { let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return()=>((h=Math.imul(h^(h>>>15),1|h))>>>0)/4294967296; }
-        ensureDaily() {
-            const date=this._dateKey(),uid=this._identity(); if(this.state.daily?.date===date&&this.state.daily?.ownerId===uid)return;
-            const snapshot=this._snapshot(), eligible=this.catalog.daily.filter(x=>this._eligible(x,snapshot));
-            const rnd=this._seeded(`${uid}:${date}`), pool=[...eligible]; for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-            this.state.daily={date,ownerId:uid,ids:pool.slice(0,3).map(x=>x.id),snapshot,completed:{},rewarded:{},bonusClaimed:false,firstSolveAt:null,openSessionStart:Date.now(),deletedCount:0,updatedAt:Date.now()};
-            this._save();
         }
         _maybeUseStreakFreeze(todayKey) {
             if(this.inventory.freezes<1)return false;
@@ -245,8 +206,8 @@
         _dateFromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
 
         init() {
-            this.ensureDaily(); this.evaluate(true);
-            window.addEventListener('timerdatachange',e=>{if(e.detail?.type==='delete'&&this.state.daily)this.state.daily.deletedCount++;this.scheduleEvaluation(e.detail?.type||'data');});
+            this.ensureDaily(); this.evaluate();
+            window.addEventListener('timerdatachange',e=>{this.scheduleEvaluation(e.detail?.type||'data');});
             window.addEventListener('progressionevent',e=>this.recordEvent(e.detail?.type));
             window.addEventListener('sync-status',e=>{if(e.detail?.state==='synced'&&window.CubeAuth?.getCurrentUser?.())this._checkStreakFreezeAfterSync();});
             window.addEventListener('resize',()=>{clearTimeout(this._titleResizeTimer);this._titleResizeTimer=setTimeout(()=>this.fitTitleElements(),80);});
@@ -256,11 +217,12 @@
         _scheduleMidnightReset() {
             clearTimeout(this._midnightTimer);
             const next=new Date();next.setHours(24,0,0,100);
-            this._midnightTimer=setTimeout(()=>{this.ensureDaily();this.evaluate(false);this._scheduleMidnightReset();},Math.max(1000,next-Date.now()));
+            this._midnightTimer=setTimeout(()=>{this.ensureDaily();this.evaluate();this._scheduleMidnightReset();},Math.max(1000,next-Date.now()));
         }
-        scheduleEvaluation() { clearTimeout(this._timer);this._timer=setTimeout(()=>this.evaluate(false),80); }
-        recordEvent(type) { if(!type)return;this.state.events[type]=Date.now();this.evaluate(false); }
-        _claim(id,amount,label) { if(this.state.rewardLedger[id])return false;const awarded=this._rewardAmount(amount);this.state.rewardLedger[id]={amount:awarded,baseAmount:amount,multiplier:awarded/amount,at:Date.now()};this._toast(`+${awarded} · ${label}`,'info','coins');return true; }
+        scheduleEvaluation() { clearTimeout(this._timer);this._timer=setTimeout(()=>this.evaluate(),80); }
+        recordEvent(type) { if(!type)return;this.state.events[type]=Date.now();this.evaluate(); }
+        // Gives the coins once; returns how many were given
+        _claim(id,amount) { if(this.state.rewardLedger[id])return 0;const awarded=this._rewardAmount(amount);this.state.rewardLedger[id]={amount:awarded,baseAmount:amount,multiplier:awarded/amount,at:Date.now()};return awarded; }
         _grantInventory(id,type,amount=1) { if(this.state.inventoryLedger[id])return false;this.state.inventoryLedger[id]={type,amount,at:Date.now()};return true; }
         purchaseItem(type) {
             const products={freezes:{price:1000},dnfInsurance:{price:600},coinBoosters:{price:800}},product=products[type];
@@ -300,64 +262,6 @@
             this._grantInventory(`insuranceUsed:${Date.now()}:${Math.random().toString(36).slice(2,7)}`,'dnfInsurance',-1);this._toast(this._lang()==='ru'?'Штраф исправлен — страховка использована':'Penalty corrected — insurance used','info','dnfInsurance');this._save();return true;
         }
 
-        _achievementDone(a,m) {
-            const p=a.condition.split(':');
-            if(p[0]==='total')return m.total>=+p[1]; if(p[0]==='single')return m.pb!==null&&m.pb<+p[1]; if(p[0]==='streak')return m.bestStreak>=+p[1];
-            if(p[0]==='coins')return this.coins>=+p[1]; if(p[0]==='event')return !!this.state.events[p[1]]; if(p[0]==='disciplines')return m.disciplines.length>=+p[1];
-            if(p[0]==='dayCount')return Math.max(0,...Object.values(m.dayCounts))>=+p[1];
-            if(p[0]==='ao')return Object.values(m.byDisc).some(s=>s.length>=+p[1]);
-            if(p[0]==='avg')return Object.values(m.byDisc).some(s=>this._bestAvg(s,+p[1])!==null&&this._bestAvg(s,+p[1])<+p[2]);
-            if(p[0]==='aoDisciplines')return Object.values(m.byDisc).filter(s=>s.length>=+p[1]).length>=+p[2];
-            if(p[0]==='cleanStreak'){let run=0,best=0;m.solves.forEach(s=>{run=(!s.dnf&&!s.penalty)?run+1:0;best=Math.max(best,run);});return best>=+p[1];}
-            if(p[0]==='night')return m.solves.filter(s=>{const h=new Date(s.timestamp).getHours();return h>=+p[1]&&h<+p[2];}).length>=+p[3];
-            if(p[0]==='equalPair')return m.solves.some((s,i)=>i&&Number.isFinite(s.effective)&&Math.round(s.effective*100)===Math.round(m.solves[i-1].effective*100));
-            if(p[0]==='focus'){const n=+p[1],d=+p[2];for(let i=n-1;i<m.valid.length;i++){const w=m.valid.slice(i-n+1,i+1),avg=w.reduce((a,b)=>a+b.effective,0)/n;if(w.every(x=>Math.abs(x.effective-avg)<=d))return true;}return false;}
-            return false;
-        }
-        evaluate(retro=false) {
-            this.ensureDaily(); const m=this._metrics(); let changed=false;
-            this.catalog.achievements.forEach(a=>{if(!this.state.unlocked[a.id]&&this._achievementDone(a,m)){this.state.unlocked[a.id]=Date.now();changed=this._claim(`achievement:${a.id}`,a.reward,this._text(a.name))||changed;}});
-            const day=this.state.daily, today=m.solves.filter(s=>this._dateKey(new Date(s.timestamp))===day.date);
-            if(today.length&&!day.firstSolveAt){day.firstSolveAt=today[0].timestamp;changed=true;}
-            day.ids.forEach(id=>{const task=this.catalog.daily.find(x=>x.id===id);if(!task||day.completed[id])return;const result=this._dailyResult(id,today,day.snapshot,m,day);if(result.done){day.completed[id]=Date.now();changed=this._claim(`daily:${day.date}:${id}`,100,this._text(task.name))||changed;day.rewarded[id]=true;}});
-            if(day.ids.length===3&&day.ids.every(id=>day.completed[id])&&!day.bonusClaimed){day.bonusClaimed=true;this._grantInventory(`dailyBonus:${day.date}`,'freezes',1);this._toast(this._lang()==='ru'?'Идеальный день: +1 заморозка':'Perfect day: +1 freeze','info','freezes');changed=true;}
-            if(changed){day.updatedAt=Date.now();this._save();}else{AppStorage.setJSON(STORAGE_KEY,this.state);this.render();}
-        }
-        _dailyResult(id,s,b,m,d) {
-            const clean=s.filter(x=>!x.dnf), finite=s.filter(x=>Number.isFinite(x.effective)), n=s.length, last=(k)=>s.slice(-k), countWhere=fn=>s.filter(fn).length;
-            const rolling=(k)=>this._rolling(s,k), anyAvg=(k,fn)=>rolling(k).some(x=>fn(x.value,x.solves)), consecutive=(k,fn)=>{for(let i=k-1;i<s.length;i++)if(s.slice(i-k+1,i+1).every(fn))return true;return false;};
-            const target=(current,total)=>({done:current>=total,current:Math.min(current,total),target:total}); let done=false,current=0,total=1;
-            switch(id){
-              case'd01':current=countWhere(x=>x.effective<b.pb+.5);total=3;break; case'd02':done=finite.some(x=>x.effective<b.pb-.009);break;
-              case'd03':done=anyAvg(5,v=>v<b.ao12);break;case'd04':done=anyAvg(5,v=>v<b.bestAo5);break;case'd05':done=anyAvg(12,v=>v<b.ao100);break;case'd06':done=anyAvg(5,v=>v<b.ao100-1.5);break;case'd07':done=anyAvg(5,v=>v<b.bestAo5);break;
-              case'd08':done=consecutive(5,x=>x.effective<b.ao100);break;case'd09':done=finite.some(x=>x.effective<b.pb+.2);break;case'd10':done=anyAvg(100,v=>v<b.bestAo100);break;
-              case'd11':total=Math.ceil(b.dailyAverage*1.2);current=n;break;case'd12':current=n;total=300;break;case'd13':current=n;total=500;break;
-              case'd14':done=s.some((x,i)=>i>=99&&x.timestamp-s[i-99].timestamp<=5400000);break;case'd15':current=d.firstSolveAt?countWhere(x=>x.timestamp<=d.firstSolveAt+1800000):0;total=50;break;
-              case'd16':current=countWhere(x=>x.timestamp>=this.sessionStartedAt);total=100;break;case'd17':current=n;total=Math.max(1,b.yesterdayCount*2);break;
-              case'd18':current=countWhere(x=>new Date(x.timestamp).getHours()>=18);total=150;break;case'd19':current=countWhere(x=>new Date(x.timestamp).getHours()<12);total=50;break;
-              case'd20':current=Math.floor(finite.reduce((a,x)=>a+x.effective,0)/60);total=40;break;case'd21':done=anyAvg(5,(v,w)=>Math.max(...w.map(x=>x.effective))-Math.min(...w.map(x=>x.effective))<1.5);break;
-              case'd22':done=consecutive(10,x=>Math.abs(x.effective-b.ao100)<=1);break;case'd23':done=anyAvg(12,(v,w)=>w.every(x=>!x.dnf&&!x.penalty));break;
-              case'd24':done=consecutive(3,(x,i,w)=>i===0||Math.abs(x.effective-w[i-1].effective)<.3);break;case'd25':current=n&&!s.some(x=>x.dnf)?n:0;total=50;break;
-              case'd26':done=rolling(5).some(x=>{const before=s[x.index-5],baseline=this._average(s.slice(0,x.index+1).slice(-12));return !!before&&x.solves[0].timestamp-before.timestamp>=10800000&&baseline!==null&&x.value<baseline;});break;
-              case'd27':done=consecutive(20,x=>x.effective<b.ao100+2);break;case'd28':done=anyAvg(12,(v,w)=>Math.max(...w.map(x=>x.effective))-Math.min(...w.map(x=>x.effective))<1);break;
-              case'd29':current=Math.max(0,n-(d.deletedCount||0));total=100;break;case'd30':{const recent=this._average(last(5)),first=this._average(s.slice(0,5));done=n>=10&&recent!==null&&first!==null&&recent<first;break;}
-              case'd31':current=countWhere(x=>x.discipline===b.mainDiscipline);total=150;break;case'd32':current=countWhere(x=>x.discipline===b.secondaryDiscipline);total=50;break;
-              case'd33':current=Object.values(this._byDiscipline(s)).filter(x=>x.length>=12).length;total=3;break;case'd34':done=s.some(x=>x.discipline!==b.mainDiscipline&&x.effective<(b.byDisc[x.discipline]?.pb??Infinity));break;
-              case'd35':current=countWhere(x=>x.discipline==='2x2');total=100;break;case'd36':current=countWhere(x=>['4x4','5x5','6x6','7x7'].includes(x.discipline));total=20;break;
-              case'd37':done=s.some((x,i)=>i>=74&&x.timestamp-s[i-74].timestamp<=3600000);break;case'd38':done=s.some((x,i)=>i>=9&&s.slice(i-9,i+1).every((y,j,w)=>j===0||y.timestamp-w[j-1].timestamp<=120000));break;
-              case'd39':done=countWhere(x=>x.discipline==='3x3')>=25&&countWhere(x=>x.discipline==='2x2')>=25&&(countWhere(x=>x.discipline==='pyraminx')>=25||countWhere(x=>x.discipline==='4x4')>=25);break;
-              case'd40':current=Math.floor(finite.filter(x=>['4x4','5x5'].includes(x.discipline)).reduce((a,x)=>a+x.effective,0)/60);total=30;break;
-              case'd41':done=!!s[0]&&s[0].effective<b.ao100;break;case'd42':done=s.some((x,i)=>i&&s[i-1].penalty===2&&x.effective<b.currentAo5);break;
-              case'd43':done=s.some((x,i)=>s[i-1]?.dnf&&s.slice(i,i+10).length===10&&s.slice(i,i+10).every(y=>!y.dnf&&!y.penalty&&y.effective<b.ao100));break;
-              case'd44':current=rolling(5).filter(x=>x.value<b.ao12).length;total=3;break;case'd45':current=countWhere(x=>new Date(x.timestamp).getHours()<4);total=30;break;
-              case'd46':current=countWhere(x=>{const h=new Date(x.timestamp).getHours();return h>=12&&h<15;});total=50;break;
-              case'd47':done=s.some((x,i)=>i>=4&&s.slice(i-4,i+1).every((y,j,w)=>j===0||y.effective<w[j-1].effective));break;
-              case'd48':done=rolling(100).some(x=>x.solves.filter(y=>y.dnf).length<=2);break;case'd49':done=finite.some(x=>Math.abs(x.effective-b.ao100)<=.05);break;
-              case'd50':done=rolling(12).some(x=>{const dt=new Date(x.solves[11].timestamp);return dt.getHours()===23&&dt.getMinutes()>=50;});break;
-            }
-            if(total>1)return target(current,total);return{done,current:done?1:0,target:1};
-        }
-
         _bindUI() {
             DOM('progressionClose')?.addEventListener('click',()=>DOM('progressionOverlay')?.classList.remove('visible'));
             DOM('progressionOverlay')?.addEventListener('click',e=>{if(e.target.id==='progressionOverlay')e.currentTarget.classList.remove('visible');});
@@ -373,6 +277,7 @@
             DOM('shopConfirmCancel')?.addEventListener('click',()=>this.cancelPurchaseConfirmation());
             DOM('shopConfirmBuy')?.addEventListener('click',()=>this.confirmPurchase());
             DOM('shopConfirmOverlay')?.addEventListener('click',e=>{if(e.target.id==='shopConfirmOverlay')this.cancelPurchaseConfirmation();});
+            DOM('progressionAchievements')?.addEventListener('click',e=>{const chip=e.target.closest('[data-achievement-group]');if(!chip)return;this.achievementGroup=chip.dataset.achievementGroup;this._renderAchievements();});
             document.querySelectorAll('[data-progression-tab]').forEach(b=>b.addEventListener('click',()=>this.open(b.dataset.progressionTab)));
         }
         requestPurchase(type){
@@ -443,13 +348,11 @@
             const lang=this._lang(),inv=this.inventory;
             const labels=lang==='ru'?{title:'Прогресс',ach:'Достижения',daily:'Задачи дня',coins:'Монеты',freeze:'Заморозки',boost:'Бустеры x2',dnf:'Страховки DNF',locked:'Не выполнено',done:'Получено',perfect:'Выполните все 3 задания и получите заморозку'}:{title:'Progress',ach:'Achievements',daily:'Daily Tasks',coins:'Coins',freeze:'Freezes',boost:'x2 Boosters',dnf:'DNF Insurance',locked:'Locked',done:'Claimed',perfect:'Complete all 3 tasks to earn a freeze'};
             DOM('progressionTitle').textContent=labels.title;DOM('progressionAchievementsTab').textContent=labels.ach;DOM('progressionDailyTab').textContent=labels.daily;
-            DOM('progressionCoins').textContent=this.coins;DOM('progressionFreezes').textContent=inv.freezes;DOM('progressionBoosters').textContent=inv.coinBoosters;DOM('progressionDnfInsurance').textContent=inv.dnfInsurance;
+            DOM('progressionCoins').textContent=this._formatCoins(this.coins);DOM('progressionFreezes').textContent=inv.freezes;DOM('progressionBoosters').textContent=inv.coinBoosters;DOM('progressionDnfInsurance').textContent=inv.dnfInsurance;
             root.querySelectorAll('.progression-wallet small').forEach((el,i)=>el.textContent=[labels.coins,labels.freeze,labels.boost,labels.dnf][i]);
             document.querySelectorAll('[data-progression-tab]').forEach(b=>b.classList.toggle('active',b.dataset.progressionTab===(this.activeTab||'achievements')));
             const achPanel=DOM('progressionAchievements'),dayPanel=DOM('progressionDaily');achPanel.classList.toggle('hidden',(this.activeTab||'achievements')!=='achievements');dayPanel.classList.toggle('hidden',this.activeTab!=='daily');
-            achPanel.innerHTML=this.catalog.achievements.map(a=>{const unlocked=!!this.state.unlocked[a.id];return`<article class="achievement-card ${unlocked?'unlocked':''}"><div class="achievement-icon">${uiIcon(unlocked?'trophy':'lock')}</div><div class="achievement-copy"><h3>${this._text(a.name)}</h3><p>${this._text(a.description)}</p><span>${unlocked?labels.done:labels.locked}</span></div><strong>+${a.reward} ${this._assetIcon('coins','inline-economy-icon')}</strong></article>`;}).join('');
-            const m=this._metrics(),today=m.solves.filter(s=>this._dateKey(new Date(s.timestamp))===this.state.daily.date);
-            dayPanel.innerHTML=`<p class="daily-perfect-hint">${this._assetIcon('freezes')}<span>${labels.perfect}</span></p>`+this.state.daily.ids.map(id=>{const a=this.catalog.daily.find(x=>x.id===id),r=this._dailyResult(id,today,this.state.daily.snapshot,m,this.state.daily),done=!!this.state.daily.completed[id],pct=Math.min(100,Math.round(r.current/r.target*100));return`<article class="daily-task-card ${done?'completed':''}"><div><span>${uiIcon(done?'check-circle':'circle-dashed')}</span><h3>${this._text(a.name)}</h3><p>${this._text(a.description)}</p></div><strong>+100 ${this._assetIcon('coins','inline-economy-icon')}</strong><div class="daily-task-progress"><i style="width:${pct}%"></i></div><small>${r.current} / ${r.target}</small></article>`;}).join('');
+            if(dayPanel.classList.contains('hidden'))this._renderAchievements();else this._renderDailyTasks();
         }
         _toast(text,kind='info',asset=null) {
             let el=DOM('progressionToast');

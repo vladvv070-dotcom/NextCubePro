@@ -264,6 +264,17 @@ body.light-theme .streak-legend i[data-level="4"] { background: #c2410c; border-
 .progression-toast-copy{position:relative;display:flex;min-width:0;flex-direction:column;gap:.18rem}.progression-toast-copy strong{font:800 .68rem Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.58)}.progression-toast-copy>span{font:700 .78rem/1.35 Manrope,sans-serif;color:#fff}
 body.light-theme .progression-toast{border-color:rgba(255,255,255,.85);background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(241,245,249,.7));color:#0f172a;box-shadow:0 20px 55px rgba(15,23,42,.18),inset 0 1px 0 #fff}body.light-theme .progression-toast-copy strong{color:#64748b}body.light-theme .progression-toast-copy>span{color:#0f172a}
 body.light-theme .progression-modal{background:#fff}body.light-theme .achievement-card,body.light-theme .daily-task-card{background:#f8fafc}
+.achievement-groups{grid-column:1/-1;min-width:0;margin-bottom:.35rem;overflow-x:auto;scrollbar-width:none}.achievement-groups .skin-chip{white-space:nowrap}
+@media(min-width:701px){.achievement-groups{flex-wrap:wrap}}
+.achievement-bar{height:4px;margin-top:.35rem;border-radius:99px;background:color-mix(in srgb,var(--text-muted) 16%,transparent);overflow:hidden}
+.achievement-bar i{display:block;height:100%;border-radius:inherit;background:var(--accent-primary)}
+.daily-task-card.level-easy{--level:#22c55e}.daily-task-card.level-medium{--level:#f59e0b}.daily-task-card.level-hard{--level:#ef4444}
+.daily-task-card[class*="level-"]{border-color:color-mix(in srgb,var(--level) 30%,transparent);background:color-mix(in srgb,var(--level) 5%,var(--bg-card))}
+.daily-task-card[class*="level-"] .daily-task-progress i{background:var(--level)}
+.daily-task-name{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;min-width:0}
+.daily-task-level{padding:.12rem .45rem;border-radius:99px;background:color-mix(in srgb,var(--level) 18%,transparent);color:color-mix(in srgb,var(--level) 72%,var(--text-primary));font:750 .62rem Manrope,sans-serif}
+.daily-task-card p b{color:var(--text-primary);font-weight:700;white-space:nowrap}
+.daily-task-card>strong{display:flex;align-items:center;align-self:start;gap:.2rem;white-space:nowrap}
 @media(max-width:700px){.progression-wallet{gap:.7rem;padding-inline:1rem}.progression-wallet>div>.economy-icon{width:22px;height:22px}.progression-achievements{grid-template-columns:1fr}.progression-modal{width:calc(100vw - 1rem)}.progression-scroll{max-height:68vh}}
 @media(prefers-reduced-motion:reduce){#progressionOverlay,#progressionOverlay .progression-modal,.progression-achievements:not(.hidden),.progression-daily:not(.hidden),.achievement-card,.daily-task-card{animation:none;transition:none}}
 
