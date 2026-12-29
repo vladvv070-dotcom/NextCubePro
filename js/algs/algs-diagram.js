@@ -179,10 +179,13 @@ const AlgsDiagram = (function() {
             paint(cells, cp[i], co[i], what);
         });
         EDGE_ALL.forEach((cells, i) => paint(cells, ep[i], eo[i], ep[i] < 4 && view !== 'full' ? 'up' : 'full'));
-        const at = f => color[f] || COLOR[str[f]];
+        return isoCube(f => color[f] || COLOR[str[f]]) + '</svg>';
+    }
 
+    // The cube itself; at(facelet) gives the colour. The caller closes the svg
+    function isoCube(at, viewBox = '50 10 160 160') {
         const cell = (points, f) => `<polygon points="${isoPoly(points)}" fill="${at(f)}" stroke="#111" stroke-width="1" stroke-linejoin="round"/>`;
-        let svg = '<svg viewBox="50 10 160 160" class="algs-diagram-svg" xmlns="http://www.w3.org/2000/svg">';
+        let svg = `<svg viewBox="${viewBox}" class="algs-diagram-svg" xmlns="http://www.w3.org/2000/svg">`;
         for (let a = 0; a < 3; a++) {
             svg += cell([isoPt(a, -0.62, 0), isoPt(a + 1, -0.62, 0), isoPt(a + 1, -0.16, 0), isoPt(a, -0.16, 0)], 47 - a); // back
             svg += cell([isoPt(-0.62, a, 0), isoPt(-0.16, a, 0), isoPt(-0.16, a + 1, 0), isoPt(-0.62, a + 1, 0)], 36 + a); // left
@@ -192,12 +195,81 @@ const AlgsDiagram = (function() {
                 svg += cell([isoPt(3, a, b), isoPt(3, a + 1, b), isoPt(3, a + 1, b + 1), isoPt(3, a, b + 1)], 9 + b * 3 + 2 - a); // right
             }
         }
+        return svg;
+    }
+
+    // ===== Roux: the blocks are home, the M slice may stand anywhere =====
+    const CORNERS_TOP = [0, 1, 2, 3], M_EDGES = [0, 1, 2, 3, 5, 7];
+    const homeBlocks = cube => cube.center[1] === 1 && cube.center[4] === 4;
+    function rouxState(entry, home) {
+        const inverse = invertAlg(`${entry.alg}${entry.view === 'eolr' ? " U' M2 U" : ''}`);
+        for (const turn of TURNS) {
+            const cube = new Cube();
+            cube.move(`${turn} ${inverse}`.trim());
+            if (homeBlocks(cube) && home(cube)) return cube;
+        }
+        return null;
+    }
+    const inPlace = (cube, corners, edges) => corners.every(i => cube.cp[i] === i && !cube.co[i]) && edges.every(i => cube.ep[i] === i && !cube.eo[i]);
+
+    // Bottom layer seen through the cube, same directions as the top view
+    const BOTTOM = [33, 34, 35, 30, 31, 32, 27, 28, 29];
+    function bottomPlan(at, x, y, s, columns = [0, 1, 2]) {
+        let svg = svgRect(x - 1, y - 1, s * columns.length + 2, s * 3 + 2, '#111'); // white stickers stay visible on a light card
+        BOTTOM.forEach((f, i) => {
+            const col = columns.indexOf(i % 3);
+            if (col >= 0) svg += svgRect(x + s * col, y + s * Math.floor(i / 3), s, s, at(f));
+        });
+        return svg;
+    }
+
+    // Last pair of the second block; the back slot is shown turned to the front
+    function renderRouxPair(entry) {
+        const back = entry.view === 'pair-back';
+        const cube = rouxState(entry, c => inPlace(c, back ? [4, 5, 6] : [5, 6, 7], back ? [4, 6, 8, 9, 10] : [4, 6, 9, 10, 11]));
+        if (!cube) return '<div class="algs-diagram-fallback">?</div>';
+        if (back) cube.move('y');
+        const { cp, ep, center } = cube.toJSON(), str = cube.asString(), free = new Set();
+        cp.forEach((piece, i) => { if (piece < 4) CORNER_ALL[i].forEach(f => free.add(f)); });
+        ep.forEach((piece, i) => { if (M_EDGES.includes(piece)) EDGE_ALL[i].forEach(f => free.add(f)); });
+        center.forEach((face, i) => { if (face !== 1 && face !== 4) free.add(i * 9 + 4); });
+        const at = f => free.has(f) ? DIM : COLOR[str[f]];
+        let svg = isoCube(at, '50 10 172 172') + bottomPlan(at, 182, 145, 10);
+        svg += back ? svgRect(174, 156, 5, 8, at(43)) + svgRect(215, 156, 5, 8, at(16)) : svgRect(193, 137, 8, 5, at(52));
+        return svg + '</svg>';
+    }
+
+    // CMLL: only the corners matter. Last six edges: top and, beside it, the M column of the bottom
+    function renderRouxTop(entry) {
+        const view = entry.view, last = view !== 'cmll';
+        const cube = rouxState(entry, c => inPlace(c, [4, 5, 6, 7], [4, 6, 8, 9, 10, 11]));
+        if (!cube) return '<div class="algs-diagram-fallback">?</div>';
+        const { cp, co, ep, eo, center } = cube.toJSON(), str = cube.asString(), color = {};
+        const full = cells => cells.forEach(f => { color[f] = COLOR[str[f]]; });
+        CORNERS_TOP.forEach(i => {
+            if (view === 'cmll' || view === 'lr' || view === 'ep') full(CORNER_ALL[i]);
+        });
+        if (last) {
+            M_EDGES.forEach(i => {
+                const isLR = ep[i] === 0 || ep[i] === 2;
+                if (view === 'ep' || (isLR && view !== 'eo')) return full(EDGE_ALL[i]);
+                color[EDGE_ALL[i][eo[i]]] = COLOR.U;
+            });
+            [0, 3].forEach(i => { color[i * 9 + 4] = view === 'ep' ? COLOR[str[i * 9 + 4]] : COLOR.U; });
+        }
+        const at = f => color[f] || DIM;
+        let svg = `<svg viewBox="${last ? '14 6 140 140' : '14 14 112 112'}" class="algs-diagram-svg" xmlns="http://www.w3.org/2000/svg">`;
+        for (let i = 0; i < 9; i++) svg += svgRect(40 + 20 * U_COL[i], 40 + 20 * U_ROW[i], 20, 20, at(i));
+        for (const [x, y, w, h, f] of BORDER) svg += svgRect(x, y, w, h, at(f));
+        if (last) svg += bottomPlan(at, 130, 40, 20, [1]) + svgRect(131, 22, 18, 10, at(52)) + svgRect(131, 108, 18, 10, at(25));
         return svg + '</svg>';
     }
 
     function render(entry) {
         if (entry.slot) return renderIsoF2L(entry);
         if (!window.Cube) return '<div class="algs-diagram-fallback">3D</div>';
+        if (/^pair/.test(entry.view)) return renderRouxPair(entry);
+        if (['cmll', 'eo', 'eolr', 'lr', 'ep'].includes(entry.view)) return renderRouxTop(entry);
         if (entry.view && entry.view !== 'top') return renderLastSlot(entry);
         let c, str, json;
         try {

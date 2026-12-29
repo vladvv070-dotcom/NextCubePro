@@ -4,6 +4,14 @@
 
 const ALGS_I18N = {
     en: {
+        noteSBF: 'Second block, last pair in front',
+        noteSBB: 'Second block, last pair at the back',
+        noteCMLL: 'All corners in one step',
+        noteCMLL2: 'Corners in two steps, for a start',
+        noteEO: 'LSE: edge orientation',
+        noteEOLR: 'LSE: orientation, UL and UR go to the bottom',
+        noteLR: 'LSE: UL and UR to their places',
+        noteEP: 'LSE: the last four edges',
         noteA: 'Finished pairs, then the last layer',
         noteB: 'Edges are phased with the last pair',
         noteC: 'Corners are oriented with the last pair',
@@ -35,6 +43,14 @@ const ALGS_I18N = {
         sessionComplete: (solves, avg) => `Session complete! Solves: ${solves}, avg: ${avg}s`,
     },
     ru: {
+        noteSBF: 'Второй блок, последняя пара спереди',
+        noteSBB: 'Второй блок, последняя пара сзади',
+        noteCMLL: 'Все углы за один шаг',
+        noteCMLL2: 'Углы за два шага, для начала',
+        noteEO: 'LSE: ориентация рёбер',
+        noteEOLR: 'LSE: ориентация, UL и UR сразу вниз',
+        noteLR: 'LSE: UL и UR на свои места',
+        noteEP: 'LSE: последние четыре ребра',
         noteA: 'Все пары, потом последний слой',
         noteB: 'Рёбра фазируются вместе с последней парой',
         noteC: 'Углы ориентируются вместе с последней парой',

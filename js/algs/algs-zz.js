@@ -772,7 +772,7 @@ const ZZ_SETS = {
         ] }
     ],
     CPLS: [
-        { id: "C1", title: "F2L 1: R U' R'", name: "F2L 1", names: "S D R B L F", algs: [
+        { id: "C1", title: "F2L 1: R U' R'", name: "F2L 1", names: "S|D|R|B|L|F", algs: [
             "R U' R'",
             "L' U2 R U R' U2 L",
             "U R U L' U R' U' L",
@@ -780,7 +780,7 @@ const ZZ_SETS = {
             "R U2 L' U R' U' L",
             "U' r' F R F' M'"
         ] },
-        { id: "C2", title: "F2L 2: R U R'", name: "F2L 2", names: "S D R B L F", algs: [
+        { id: "C2", title: "F2L 2: R U R'", name: "F2L 2", names: "S|D|R|B|L|F", algs: [
             "R U R'",
             "U' R U R D R' U R D' R2",
             "U2 L R U' R' U L'",
@@ -788,7 +788,7 @@ const ZZ_SETS = {
             "U' L' U R2 U' L U R' U R'",
             "L' R U R' U' L"
         ] },
-        { id: "C3", title: "F2L 3: L U' R U L' R'", name: "F2L 3", names: "S D R B L F", algs: [
+        { id: "C3", title: "F2L 3: L U' R U L' R'", name: "F2L 3", names: "S|D|R|B|L|F", algs: [
             "R U R' U R U' R'",
             "U2 R2 U' L' U R' U' L U' R'",
             "L U' R U L' R'",
@@ -796,7 +796,7 @@ const ZZ_SETS = {
             "U2 R U' R' U2 R L' U R' U' L",
             "U2 R U' L U' R' U L'"
         ] },
-        { id: "C4", title: "F2L 4: F2 U' L' U L F2", name: "F2L 4", names: "S D R B L F", algs: [
+        { id: "C4", title: "F2L 4: F2 U' L' U L F2", name: "F2L 4", names: "S|D|R|B|L|F", algs: [
             "U' R U R' U R U R'",
             "U R U R U' L' U R2 U' L",
             "U' L' R U R' U' R L U' R'",
@@ -804,7 +804,7 @@ const ZZ_SETS = {
             "U2 R U2 L' U R' U' R L U R'",
             "L U' R' U L' U' R2 U' R'"
         ] },
-        { id: "C5", title: "F2L 5: R U R' U' R U R'", name: "F2L 5", names: "S D R B L F", algs: [
+        { id: "C5", title: "F2L 5: R U R' U' R U R'", name: "F2L 5", names: "S|D|R|B|L|F", algs: [
             "R U R' U' R U R'",
             "U2 R U2 R U' L' U R2 U' L",
             "L' R U R' U' R L U R'",
@@ -812,7 +812,7 @@ const ZZ_SETS = {
             "U' R U' R' U2 L U' R U L' R'",
             "F R' F' R U' F' U F"
         ] },
-        { id: "C6", title: "F2L 6: R U' R' U R U' R'", name: "F2L 6", names: "S D R B L F", algs: [
+        { id: "C6", title: "F2L 6: R U' R' U R U' R'", name: "F2L 6", names: "S|D|R|B|L|F", algs: [
             "R U' R' U R U' R'",
             "U R U' R' U L U' R U L' U' R'",
             "R U' R2 F R U R U' R' F'",
@@ -820,7 +820,7 @@ const ZZ_SETS = {
             "R U' R' L' U R U' R' L",
             "R' D' R U R' D R2 U' R'"
         ] },
-        { id: "C7", title: "F2L 7: R U' R' U R U R'", name: "F2L 7", names: "S D R B L F", algs: [
+        { id: "C7", title: "F2L 7: R U' R' U R U R'", name: "F2L 7", names: "S|D|R|B|L|F", algs: [
             "R U' R' U R U R'",
             "R2 D R' U R D' R2",
             "U R U R2 F' R U R U' R' F",
@@ -828,7 +828,7 @@ const ZZ_SETS = {
             "U R' D' R U' R' D R2 U R'",
             "R L U' R' U R L' U R'"
         ] },
-        { id: "C8", title: "F2L 8: R U2 R' U R U' R'", name: "F2L 8", names: "S D R B L F", algs: [
+        { id: "C8", title: "F2L 8: R U2 R' U R U' R'", name: "F2L 8", names: "S|D|R|B|L|F", algs: [
             "R U2 R' U R U' R'",
             "U' R U' R' U R2 D R' U R D' R2",
             "R U2 R2 F R U R U' R' F'",
@@ -836,7 +836,7 @@ const ZZ_SETS = {
             "R U R' L U' R U R' L'",
             "R U' R2 D' R U R' D R2 U' R'"
         ] },
-        { id: "C9", title: "F2L 9: R U R' U' R U2 R'", name: "F2L 9", names: "S D R B L F", algs: [
+        { id: "C9", title: "F2L 9: R U R' U' R U2 R'", name: "F2L 9", names: "S|D|R|B|L|F", algs: [
             "R U R' U' R U2 R'",
             "U2 L R U' R' U L' R U' R'",
             "F R U R' U' R' F' R2 U2 R'",
@@ -844,7 +844,7 @@ const ZZ_SETS = {
             "R F U R' U' R F' U2 R'",
             "U2 R U' R2 F' R U R U' R' F"
         ] },
-        { id: "C10", title: "F2L 10: R U2 R' U' R U R'", name: "F2L 10", names: "S D R B L F", algs: [
+        { id: "C10", title: "F2L 10: R U2 R' U' R U R'", name: "F2L 10", names: "S|D|R|B|L|F", algs: [
             "R U2 R' U' R U R'",
             "U R' U' F U' R2 U R2 U F' R",
             "U2 D R2 U2 R U2 R U2 R D'",
@@ -852,7 +852,7 @@ const ZZ_SETS = {
             "U' R U2 R' L' U R U' L U' R'",
             "U' R U L' U R' U' L U' R U R'"
         ] },
-        { id: "C11", title: "F2L 11: R U2 R' U R U R'", name: "F2L 11", names: "S D R B L F", algs: [
+        { id: "C11", title: "F2L 11: R U2 R' U R U R'", name: "F2L 11", names: "S|D|R|B|L|F", algs: [
             "U2 R U R' U2 R U R'",
             "R' D' R U R' D R",
             "U D R' U R U R' U2 R D'",
@@ -860,7 +860,7 @@ const ZZ_SETS = {
             "U2 R U L U' R' U L'",
             "U' R' D' R U2 R' D R"
         ] },
-        { id: "C12", title: "F2L 12: R U' R' U2 R U' R'", name: "F2L 12", names: "S D R B L F", algs: [
+        { id: "C12", title: "F2L 12: R U' R' U2 R U' R'", name: "F2L 12", names: "S|D|R|B|L|F", algs: [
             "R U' R' U' R U2 R'",
             "U2 L U' R U L' U' R'",
             "U D R' U2 R U' R' U' R D'",
@@ -868,7 +868,7 @@ const ZZ_SETS = {
             "U2 D' R' D R U' R' D' R D",
             "U' F D F' U2 F D' F'"
         ] },
-        { id: "C13", title: "F2L 13: R U2 R' U' R U2 R'", name: "F2L 13", names: "S D R B L F", algs: [
+        { id: "C13", title: "F2L 13: R U2 R' U' R U2 R'", name: "F2L 13", names: "S|D|R|B|L|F", algs: [
             "R U2 R' U' R U2 R'",
             "U' R U2 F R' U R U' F' R'",
             "U' R L U2 R' U2 R U2 R' L'",
@@ -876,7 +876,7 @@ const ZZ_SETS = {
             "R U2 R' U' R U L' U R' U' L",
             "U' F' R U R' U' R' F R2 U R'"
         ] },
-        { id: "C14", title: "F2L 14: R2 U2 R' U' R U' R2", name: "F2L 14", names: "S D R B L F", algs: [
+        { id: "C14", title: "F2L 14: R2 U2 R' U' R U' R2", name: "F2L 14", names: "S|D|R|B|L|F", algs: [
             "R2 U2 R' U' R U' R2",
             "U2 R U' R U' L' U R2 U' L",
             "R L' U R U' L U R2",
@@ -884,7 +884,7 @@ const ZZ_SETS = {
             "U2 R F R' U R U' F' U' R'",
             "R2 U2 D R' U' R U' D' R2"
         ] },
-        { id: "C15", title: "F2L 15: R' U2 R2 U R2 U R", name: "F2L 15", names: "S D R B L F", algs: [
+        { id: "C15", title: "F2L 15: R' U2 R2 U R2 U R", name: "F2L 15", names: "S|D|R|B|L|F", algs: [
             "R' U2 R2 U R2 U R",
             "R' D' R U2 R' D R2 U R'",
             "D R2 U2 R' U R U R2 D'",
@@ -892,7 +892,7 @@ const ZZ_SETS = {
             "R F U' R' U2 R U F' U' R'",
             "F' U' L' U' L U L' U2 L U' F"
         ] },
-        { id: "C16", title: "F2L 16: L' U R2 U' L U R2", name: "F2L 16", names: "S D R B L F", algs: [
+        { id: "C16", title: "F2L 16: L' U R2 U' L U R2", name: "F2L 16", names: "S|D|R|B|L|F", algs: [
             "U2 R2 U R2 U R2 U2 R2",
             "D' r2 U R2 U' r2 D R2",
             "y' R2 U2 R2 U R2 U R2",
@@ -900,7 +900,7 @@ const ZZ_SETS = {
             "L' U R2 U' L U R2",
             "R2 U R D R' U' R D' R"
         ] },
-        { id: "C17", title: "F2L 17: r' F' r2 F U2 F' r'", name: "F2L 17", names: "S D R B L F", algs: [
+        { id: "C17", title: "F2L 17: r' F' r2 F U2 F' r'", name: "F2L 17", names: "S|D|R|B|L|F", algs: [
             "R' U' R' U' R U R U R",
             "U2 R F R' U R U' F' R'",
             "U2 r' U2 f' U' f U2 r",
@@ -908,7 +908,7 @@ const ZZ_SETS = {
             "U' F' R' F R U' R' F' R F",
             "U2 R' F' R U R U' R' F"
         ] },
-        { id: "C18", title: "F2L 18: R F U R' U' R F' U' R'", name: "F2L 18", names: "S D R B L F", algs: [
+        { id: "C18", title: "F2L 18: R F U R' U' R F' U' R'", name: "F2L 18", names: "S|D|R|B|L|F", algs: [
             "R U' R U2 R2 U' R2 U' R2",
             "U2 F' r U R U' r' F U R'",
             "U R' U L U' R U R L' U R'",
@@ -916,17 +916,17 @@ const ZZ_SETS = {
             "R F U R' U' R F' U' R'",
             "U2 R U R D R' U' R D' R' U R'"
         ] },
-        { id: "C19", title: "F2L 19: R U2 R U R' U R U2 R2", name: "F2L 19", names: "A S D", algs: [
+        { id: "C19", title: "F2L 19: R U2 R U R' U R U2 R2", name: "F2L 19", names: "A|S|D", algs: [
             "R U2 R U D R' U R U2 D' R2",
             "R U2 R U R' U R U2 R2",
             "R U2 R' U R2 D R' U R D' R2"
         ] },
-        { id: "C20", title: "F2L 20: R2 U2 R' U' R U' R' U2 R'", name: "F2L 20", names: "A S D", algs: [
+        { id: "C20", title: "F2L 20: R2 U2 R' U' R U' R' U2 R'", name: "F2L 20", names: "A|S|D", algs: [
             "L' R U R' U' L R U2 R' U' R U R'",
             "R2 U2 R' U' R U' R' U2 R'",
             "R2 D R' U' R D' R2 U' R U2 R'"
         ] },
-        { id: "LL", title: "Pair solved", name: "CP", names: "A D", algs: [
+        { id: "LL", title: "Pair solved", name: "CP", names: "A|D", algs: [
             "L' U R U' L U R'",
             "F R U R2 F R F' R U' R' F'"
         ] }
@@ -1234,14 +1234,15 @@ const ZZ_SETS = {
 };
 
 // view: which stickers the picture shows, see AlgsDiagram
-const zzEntries = (set, view) => ZZ_SETS[set].flatMap(group => {
-    const names = group.names?.split(' ');
+const setEntries = (prefix, groups, view) => groups.flatMap(group => {
+    const names = group.names?.split('|');
     return group.algs.map((alg, i) => ({
-        id: `ZZ${set}_${group.id}_${names ? names[i] : i + 1}`,
-        name: `${group.name}${names || !/\d$/.test(group.name) ? ' ' : '-'}${names ? names[i] : i + 1}`,
+        id: `${prefix}_${group.id}_${names ? names[i].replace(/\W+/g, '') : i + 1}`,
+        name: group.name === 'EO' ? names[i] : `${group.name}${names || !/\d$/.test(group.name) ? ' ' : '-'}${names ? names[i] : i + 1}`,
         group: group.name, groupName: group.title, alg, view
     }));
 });
+const zzEntries = (set, view) => setEntries(`ZZ${set}`, ZZ_SETS[set], view);
 const OLS = zzEntries('OLS', 'orient');
 const WVCP = zzEntries('WVCP', 'corners');
 const CPLS = zzEntries('CPLS', 'corners');
