@@ -49,6 +49,10 @@
         LSEEOLR: { label: 'EOLR', data: () => LSE_EOLR },
         LSELR: { label: 'UL + UR', data: () => LSE_LR },
         LSEEP: { label: 'EP', data: () => LSE_EP },
+        PEO: { label: 'EO', data: () => PETRUS_EO },
+        PFRONT: { label: 'F2L Front Pair', data: () => PETRUS_FRONT },
+        PBACK: { label: 'F2L Back Pair', data: () => PETRUS_BACK },
+        PLL3: { label: '3-Look LL', data: () => PETRUS_LL.concat(EPLL()) },
     };
 
     const overlay = document.getElementById('algsOverlay');
@@ -66,6 +70,7 @@
         '2f': document.getElementById('algsStep2f'),
         '2g': document.getElementById('algsStep2g'),
         '2h': document.getElementById('algsStep2h'),
+        '2i': document.getElementById('algsStep2i'),
         3: document.getElementById('algsStep3'),
         '3b': document.getElementById('algsStep3b'),
         4: document.getElementById('algsStep4'),
@@ -88,7 +93,7 @@
         modal.classList.toggle('algs-fullscreen', key !== '1');
         const T = algsT();
         const setLabel = currentSet === 'F2L' && currentSlot ? `F2L · ${currentSlot}` : (SETS[currentSet]?.label || T.algorithms);
-        const titles = {1: T.modalTitle, 2: T.chooseMethod, '2b': T.chooseMethod, '2c': T.chooseMethod, '2d': T.chooseMethod, '2e': T.chooseSet, '2f': T.chooseSet, '2g': T.chooseSet, '2h': T.chooseSet, 3: T.chooseSet, '3b': T.chooseSet, 4: setLabel, 5: T.practicePrefix + setLabel};
+        const titles = {1: T.modalTitle, 2: T.chooseMethod, '2b': T.chooseMethod, '2c': T.chooseMethod, '2d': T.chooseMethod, '2e': T.chooseSet, '2f': T.chooseSet, '2g': T.chooseSet, '2h': T.chooseSet, '2i': T.chooseSet, 3: T.chooseSet, '3b': T.chooseSet, 4: setLabel, 5: T.practicePrefix + setLabel};
         titleEl.textContent = titles[key];
         practiceActive = (key === '5');
         if (key !== '5') Practice.stop();
@@ -135,7 +140,7 @@
     });
     steps[2]?.querySelectorAll('.algs-card[data-method]').forEach(card => {
         card.addEventListener('click', () => {
-            showStep({ cfop: '3', zz: '2b', roux: '2h' }[card.dataset.method]);
+            showStep({ cfop: '3', zz: '2b', roux: '2h', petrus: '2i' }[card.dataset.method]);
         });
     });
     steps['2b']?.querySelectorAll('.algs-card[data-method]').forEach(card => {
@@ -171,7 +176,7 @@
             showStep('4');
         });
     });
-    ['2e', '2f', '2g', '2h'].forEach(key => steps[key]?.querySelectorAll('.algs-card[data-set]').forEach(card => {
+    ['2e', '2f', '2g', '2h', '2i'].forEach(key => steps[key]?.querySelectorAll('.algs-card[data-set]').forEach(card => {
         card.addEventListener('click', () => {
             currentSlot = null;
             currentSet = card.dataset.set;

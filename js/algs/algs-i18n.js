@@ -4,6 +4,13 @@
 
 const ALGS_I18N = {
     en: {
+        notePEO: 'Step 3: bad edges are pink',
+        notePFront: 'Step 4: last pair in front, R and U only',
+        notePBack: 'Step 4: last pair at the back, R and U only',
+        notePLL3: 'Steps 5, 6, 7: corners, twist, edges',
+        noteOCLL: 'Last layer in two steps',
+        noteCOLL: 'All corners, then edges',
+        noteZBLL: 'Last layer in one algorithm',
         noteSBF: 'Second block, last pair in front',
         noteSBB: 'Second block, last pair at the back',
         noteCMLL: 'All corners in one step',
@@ -43,6 +50,13 @@ const ALGS_I18N = {
         sessionComplete: (solves, avg) => `Session complete! Solves: ${solves}, avg: ${avg}s`,
     },
     ru: {
+        notePEO: 'Шаг 3: плохие рёбра отмечены розовым',
+        notePFront: 'Шаг 4: последняя пара спереди, только R и U',
+        notePBack: 'Шаг 4: последняя пара сзади, только R и U',
+        notePLL3: 'Шаги 5, 6, 7: углы, их поворот, рёбра',
+        noteOCLL: 'Последний слой за два шага',
+        noteCOLL: 'Все углы сразу, потом рёбра',
+        noteZBLL: 'Последний слой одним алгоритмом',
         noteSBF: 'Второй блок, последняя пара спереди',
         noteSBB: 'Второй блок, последняя пара сзади',
         noteCMLL: 'Все углы за один шаг',
