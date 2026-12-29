@@ -19,6 +19,30 @@
         AppStorage.setJSON(STATS_KEY, obj);
     }
 
+    // Every set of the trainer: the name in the title and its algorithms
+    const OCLL = () => OLL.filter(e => e.group === 'All Edges Oriented Correctly');
+    const EPLL = () => PLL.filter(e => e.group === 'Permutations of Edges Only');
+    const OLS_PART = name => OLS.filter(e => e.group === name);
+    const SETS = {
+        OLL: { label: 'OLL', data: () => OLL },
+        PLL: { label: 'PLL', data: () => PLL },
+        F2L: { label: 'F2L', data: () => F2L.filter(e => e.slot === currentSlot) },
+        ZZ: { label: 'ZBLL', data: () => ZZ },
+        ZZ28: { label: 'OCLL + PLL', data: () => OCLL().concat(PLL) },
+        ZZCOLL: { label: 'COLL + EPLL', data: () => COLL.concat(EPLL()) },
+        ZZOCELL: { label: 'OCELL + CPLL', data: () => OCELL.concat(CPLL) },
+        ZZLL: { label: 'ZZLL', data: () => ZZLL },
+        ZZR: { label: 'ZZ-R', data: () => OCLL().concat(PLL.filter(e => ['Aa', 'Ab', 'E', 'F', 'Na', 'Nb', 'T', 'Z', 'H'].includes(e.name))) },
+        ZZWV: { label: 'Winter Variation', data: () => OLS_PART('WV') },
+        ZZSV: { label: 'Summer Variation', data: () => OLS_PART('SV') },
+        ZZWVCP: { label: 'WVCP', data: () => WVCP },
+        ZZOLS: { label: 'OLS', data: () => OLS },
+        ZZCPLS: { label: 'CPLS', data: () => CPLS },
+        ZZ2GLL: { label: '2GLL', data: () => GLL.concat(EPLL()) },
+        ZZTSLE: { label: 'TSLE', data: () => TSLE },
+        ZZTTLL: { label: 'TTLL', data: () => TTLL },
+    };
+
     const overlay = document.getElementById('algsOverlay');
     const modal = overlay ? overlay.querySelector('.algs-modal') : null;
     const backBtn = document.getElementById('algsBackBtn');
@@ -30,6 +54,9 @@
         '2b': document.getElementById('algsStep2b'),
         '2c': document.getElementById('algsStep2c'),
         '2d': document.getElementById('algsStep2d'),
+        '2e': document.getElementById('algsStep2e'),
+        '2f': document.getElementById('algsStep2f'),
+        '2g': document.getElementById('algsStep2g'),
         3: document.getElementById('algsStep3'),
         '3b': document.getElementById('algsStep3b'),
         4: document.getElementById('algsStep4'),
@@ -51,8 +78,8 @@
         backBtn.style.visibility = stepHistory.length <= 1 ? 'hidden' : 'visible';
         modal.classList.toggle('algs-fullscreen', key !== '1');
         const T = algsT();
-        const setLabel = currentSet === 'F2L' && currentSlot ? `F2L · ${currentSlot}` : (currentSet || T.algorithms);
-        const titles = {1: T.modalTitle, 2: T.chooseMethod, '2b': T.chooseMethod, '2c': T.chooseMethod, 3: T.chooseSet, '3b': T.chooseSet, 4: setLabel, 5: T.practicePrefix + setLabel};
+        const setLabel = currentSet === 'F2L' && currentSlot ? `F2L · ${currentSlot}` : (SETS[currentSet]?.label || T.algorithms);
+        const titles = {1: T.modalTitle, 2: T.chooseMethod, '2b': T.chooseMethod, '2c': T.chooseMethod, '2d': T.chooseMethod, '2e': T.chooseSet, '2f': T.chooseSet, '2g': T.chooseSet, 3: T.chooseSet, '3b': T.chooseSet, 4: setLabel, 5: T.practicePrefix + setLabel};
         titleEl.textContent = titles[key];
         practiceActive = (key === '5');
         if (key !== '5') Practice.stop();
@@ -109,11 +136,7 @@
     });
     steps['2b']?.querySelectorAll('.algs-card[data-method]').forEach(card => {
         card.addEventListener('click', () => {
-            if (card.dataset.method === 'zz-a') {
-                showStep('2c');
-            } else if (card.dataset.method === 'zz-b') {
-                showStep('2d');
-            }
+            showStep({ 'zz-a': '2c', 'zz-b': '2d', 'zz-c': '2e', 'zz-d': '2f', 'zz-ct': '2g' }[card.dataset.method]);
         });
     });
     steps['2c']?.querySelectorAll('.algs-card[data-method]').forEach(card => {
@@ -144,6 +167,13 @@
             showStep('4');
         });
     });
+    ['2e', '2f', '2g'].forEach(key => steps[key]?.querySelectorAll('.algs-card[data-set]').forEach(card => {
+        card.addEventListener('click', () => {
+            currentSlot = null;
+            currentSet = card.dataset.set;
+            showStep('4');
+        });
+    }));
     steps[3]?.querySelectorAll('.algs-card[data-set]').forEach(card => {
         card.addEventListener('click', () => {
             currentSet = card.dataset.set;
@@ -168,31 +198,8 @@
         const T = algsT();
         const grid = document.getElementById('algsCardsGrid');
         const countEl = document.getElementById('algsListCount');
-        function pickData(name) {
-            if (name === 'OLL') return OLL;
-            if (name === 'PLL') return PLL;
-            if (name === 'ZZ') return ZZ;
-            if (name === 'ZZ28') {
-                return OLL.filter(e => e.group === 'All Edges Oriented Correctly').concat(PLL);
-            }
-            if (name === 'ZZCOLL') {
-                return COLL.concat(PLL.filter(e => e.group === 'Permutations of Edges Only'));
-            }
-            if (name === 'ZZOCELL') {
-                return OCELL.concat(CPLL);
-            }
-            if (name === 'ZZLL') {
-                return ZZLL;
-            }
-            if (name === 'ZZR') {
-                const olc = OLL.filter(e => e.group === 'All Edges Oriented Correctly');
-                const pllNames = ['Aa','Ab','E','F','Na','Nb','T','Z','H'];
-                const pllSubset = PLL.filter(e => pllNames.includes(e.name));
-                return olc.concat(pllSubset);
-            }
-            return F2L.filter(e => e.slot === currentSlot);
-        }
-        let data = pickData(setName);
+        const all = SETS[setName].data();
+        let data = all;
 
         const learned = getLearned();
         const totalCount = data.length;
@@ -200,7 +207,7 @@
         if (onlyUnlearned) data = data.filter(e => !learned[e.id]);
 
         grid.innerHTML = '';
-        const learnedCount = pickData(setName).filter(e => learned[e.id]).length;
+        const learnedCount = all.filter(e => learned[e.id]).length;
         let lastGroup = null;
         data.forEach(entry => {
             if (entry.groupName && entry.groupName !== lastGroup) {
@@ -497,13 +504,7 @@
         // Scenario B: mixed pool of checked/selected algorithms — straight to drill, no metronome, no scramble.
         function start(setName, unlearnedOnly) {
             mode = 'pool';
-            const data = setName === 'OLL' ? OLL : setName === 'PLL' ? PLL : setName === 'ZZ' ? ZZ
-                : setName === 'ZZ28' ? OLL.filter(e => e.group === 'All Edges Oriented Correctly').concat(PLL)
-                : setName === 'ZZCOLL' ? COLL.concat(PLL.filter(e => e.group === 'Permutations of Edges Only'))
-                : setName === 'ZZOCELL' ? OCELL.concat(CPLL)
-                : setName === 'ZZLL' ? ZZLL
-                : setName === 'ZZR' ? OLL.filter(e => e.group === 'All Edges Oriented Correctly').concat(PLL.filter(e => ['Aa','Ab','E','F','Na','Nb','T','Z','H'].includes(e.name)))
-                : F2L.filter(e => e.slot === currentSlot);
+            const data = SETS[setName].data();
             const learned = getLearned();
             pool = unlearnedOnly ? data.filter(e => !learned[e.id]) : data.slice();
             if (pool.length === 0) pool = data.slice();

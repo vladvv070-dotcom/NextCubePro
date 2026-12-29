@@ -147,13 +147,65 @@ const AlgsDiagram = (function() {
         return svg;
     }
 
+    // The state an algorithm solves, held as before its first move. Rotations and
+    // wide turns move the centres, so the cube is turned first to bring them back.
+    const TURNS = [];
+    for (const a of ['', 'x', 'x2', "x'", 'z', "z'"]) for (const b of ['', 'y', 'y2', "y'"]) TURNS.push(`${a} ${b}`.trim());
+    function solvedBy(alg) {
+        const inverse = invertAlg(alg);
+        for (const turn of TURNS) {
+            const cube = new Cube();
+            cube.move(`${turn} ${inverse}`.trim());
+            if (cube.center.every((face, i) => face === i)) return cube;
+        }
+        return null;
+    }
+
+    // ===== Last slot together with the last layer: top, front and right faces,
+    // and the upper stickers of the back and left faces laid out around the top =====
+    const DIM = '#5d6675';
+    const LAST_CORNERS = [0, 1, 2, 3, 4];
+    function renderLastSlot(entry) {
+        const cube = solvedBy(entry.alg);
+        if (!cube) return '<div class="algs-diagram-fallback">?</div>';
+        const { cp, co, ep, eo } = cube.toJSON(), str = cube.asString(), view = entry.view, color = {};
+        // what: 'full' = all stickers, 'up' = only where the yellow one looks
+        const paint = (cells, piece, turn, what) => cells.forEach((f, i) => {
+            color[f] = what === 'full' ? COLOR[str[f]] : i === turn ? COLOR.U : DIM;
+        });
+        CORNER_ALL.forEach((cells, i) => {
+            const last = cp[i] < 4;
+            const what = view === 'twist' && LAST_CORNERS.includes(i) ? 'up' : last && view === 'orient' ? 'up' : 'full';
+            paint(cells, cp[i], co[i], what);
+        });
+        EDGE_ALL.forEach((cells, i) => paint(cells, ep[i], eo[i], ep[i] < 4 && view !== 'full' ? 'up' : 'full'));
+        const at = f => color[f] || COLOR[str[f]];
+
+        const cell = (points, f) => `<polygon points="${isoPoly(points)}" fill="${at(f)}" stroke="#111" stroke-width="1" stroke-linejoin="round"/>`;
+        let svg = '<svg viewBox="50 10 160 160" class="algs-diagram-svg" xmlns="http://www.w3.org/2000/svg">';
+        for (let a = 0; a < 3; a++) {
+            svg += cell([isoPt(a, -0.62, 0), isoPt(a + 1, -0.62, 0), isoPt(a + 1, -0.16, 0), isoPt(a, -0.16, 0)], 47 - a); // back
+            svg += cell([isoPt(-0.62, a, 0), isoPt(-0.16, a, 0), isoPt(-0.16, a + 1, 0), isoPt(-0.62, a + 1, 0)], 36 + a); // left
+            for (let b = 0; b < 3; b++) {
+                svg += cell([isoPt(a, b, 0), isoPt(a + 1, b, 0), isoPt(a + 1, b + 1, 0), isoPt(a, b + 1, 0)], b * 3 + a); // top
+                svg += cell([isoPt(a, 3, b), isoPt(a + 1, 3, b), isoPt(a + 1, 3, b + 1), isoPt(a, 3, b + 1)], 18 + b * 3 + a); // front
+                svg += cell([isoPt(3, a, b), isoPt(3, a + 1, b), isoPt(3, a + 1, b + 1), isoPt(3, a, b + 1)], 9 + b * 3 + 2 - a); // right
+            }
+        }
+        return svg + '</svg>';
+    }
+
     function render(entry) {
         if (entry.slot) return renderIsoF2L(entry);
         if (!window.Cube) return '<div class="algs-diagram-fallback">3D</div>';
+        if (entry.view && entry.view !== 'top') return renderLastSlot(entry);
         let c, str, json;
         try {
-            c = Cube.fromString(SOLVED);
-            c.move(invertAlg(entry.alg));
+            if (entry.view) c = solvedBy(entry.alg);
+            else {
+                c = Cube.fromString(SOLVED);
+                c.move(invertAlg(entry.alg));
+            }
             str = c.asString();
             json = c.toJSON();
         } catch (e) {
