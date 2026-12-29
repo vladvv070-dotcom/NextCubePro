@@ -6,22 +6,26 @@
    FIRESTORE LAYOUT
    - users/{uid}: small metadata only (nickname, email, session names/
      disciplines, current session id, progression, custom phrases).
-   - users/{uid}/solves/{solveId}: one document per solve.
+   - users/{uid}/solves/{solveId}: one solve (sent alone, or edited later).
+   - users/{uid}/packs/{packId}: solves that were sent together, never changed
+     afterwards. The later written copy of a solve wins.
    - users/{uid}/tombstones/{solveId}: remembers deletions.
+   - solvesRev in users/{uid}: grows with every change of the three above.
 
    WHAT COSTS READS / WRITES (free quota: 50k reads / 20k writes per day)
    - Idle app = 0 operations. There is NO polling timer any more: a sync
      runs on page load / login, and afterwards only when the tab regains
      focus AND at least SYNC_MIN_INTERVAL_MS passed since the last one.
    - A sync = ~1 read for users/{uid} (served by the live listener, so
-     only the very first one is billed) + 1 query on solves + 1 query on
-     tombstones (an empty query is billed as 1 read). Only documents
-     changed since the stored cursor are returned.
+     only the very first one is billed). Solves are queried only when solvesRev
+     says that another device changed something, or SOLVES_CHECK_MS passed, or
+     the person pressed "Sync now": then 3 queries, at least 1 read each.
    - The FULL history is read once per account+device (no cursor yet), or
      when the local solve count dropped for a reason nobody explains.
-   - A solve = 1 write, sent up to 40 s later, so a +2 / DNF / edit made right
+   - Solves wait up to 40 s after the last one, so a +2 / DNF / edit made right
      after the solve is part of the same write, and a solve deleted right away
-     costs nothing. Deleting an already uploaded solve = 2 writes.
+     costs nothing. Everything waiting goes out as ONE request: 1 write for the
+     solves (up to 200) + 1 for users/{uid}. A deletion = 2 more writes.
    - Session metadata and progression share one document and go out together
      as ONE write, only when their content really changed (content hash).
    - Switching to another session is not worth a write and is not uploaded.
@@ -34,6 +38,9 @@
 // Minimum gap between two *automatic* syncs (focus / visibility / online).
 // Login, page load and the "Sync now" button always sync immediately.
 const SYNC_MIN_INTERVAL_MS = 90 * 1000;
+// Even if solvesRev says "nothing new", the solves are queried this often: an old
+// version of the site, still open somewhere, does not change solvesRev.
+const SOLVES_CHECK_MS = 6 * 60 * 60 * 1000;
 // An idle tab that simply stays visible re-checks the cloud this rarely.
 const SYNC_IDLE_INTERVAL_MS = 30 * 60 * 1000;
 // Everything below is debounced, and flushed at once when the tab hides,
@@ -330,8 +337,42 @@ const AccountStash = {
 };
 const ACCOUNT_STORAGE_KEYS = [
     'deletedSolveIds', 'deletedSessionIds', 'pendingSolveIds', 'pendingDeleteIds',
-    'lastSyncedAt', 'cloudSyncCursorV3', 'cloudSyncInitializedV3'
+    'lastSyncedAt', 'cloudSyncCursorV3', 'cloudSyncInitializedV3',
+    'cloudPacksCursor', 'cloudSolvesRev', 'cloudSolvesReadAt'
 ];
+
+// ---- Did another device change any solves? -----------------------------
+// "seen" = solvesRev up to which this browser has everything. Own uploads raise
+// both numbers by one, so a difference always means a change made elsewhere.
+const SolvesRev = {
+    KEY: 'cloudSolvesRev',
+    ownUploads: 0,
+    lastOwnAt: 0,
+    seen() { const raw = AppStorage.getRaw(this.KEY); return raw === null || raw === '' ? null : Number(raw) || 0; },
+    uploaded() {
+        this.ownUploads++;
+        this.lastOwnAt = Date.now();
+        if (this.seen() !== null) AppStorage.setRaw(this.KEY, String(this.seen() + 1));
+    },
+    // null = not known (no connection yet), 0 = nobody has written it yet.
+    inCloud() { return _liveMeta.ready && _liveMeta.uid === window.CubeAuth?.getCurrentUser?.()?.uid ? _liveMeta.rev : null; },
+    nothingNew() {
+        const readAt = Number(AppStorage.getRaw('cloudSolvesReadAt')) || 0, age = Date.now() - readAt;
+        return this.inCloud() > 0 && this.seen() !== null && this.inCloud() <= this.seen()
+            && AppStorage.getRaw('cloudPacksCursor', null) !== null && age >= 0 && age < SOLVES_CHECK_MS;
+    },
+    behind() { return this.seen() !== null && this.inCloud() > this.seen(); },
+    // Call before reading; the result is called after the answer was merged.
+    startReading() {
+        const cloud = this.inCloud(), own = this.ownUploads, seen = this.seen();
+        // The echo of an own upload may still be on its way.
+        const base = seen !== null && cloud < seen && Date.now() - this.lastOwnAt < 30000 ? seen : cloud;
+        return () => {
+            if (cloud !== null) AppStorage.setRaw(this.KEY, String(base + this.ownUploads - own));
+            AppStorage.setRaw('cloudSolvesReadAt', String(Date.now()));
+        };
+    }
+};
 
 // True when the local data really belongs to the signed-in account. Until
 // runSync() has dealt with an account switch, nothing may be uploaded.
@@ -369,7 +410,8 @@ const SyncMerge = {
             if (!existing) {
                 byId.set(solve.id, solve);
             } else if (pendingIds) {
-                if (!pendingIds.has(solve.id)) byId.set(solve.id, solve);
+                const older = (Number(existing.cloudUpdatedAt) || 0) > (Number(solve.cloudUpdatedAt) || 0);
+                if (!pendingIds.has(solve.id) && !older) byId.set(solve.id, solve);
             } else {
                 const existingStamp = existing.updatedAt || existing.timestamp || 0;
                 const incomingStamp = solve.updatedAt || solve.timestamp || 0;
@@ -502,89 +544,70 @@ const CloudSync = {
     // Only what changed (created/edited/deleted) since sinceTimestamp.
     // No "overlap" window any more: the exact-cursor query in firebase-init.js
     // does not re-read the newest document on every sync.
-    async pullSolvesDelta(sinceTimestamp) {
+    async pullSolvesDelta(sinceTimestamp, packsCursor) {
         if (!window.CubeAuth || !window.CubeAuth.getCurrentUser()) return { solves: [], tombstones: [] };
         try {
-            return await window.CubeSync.loadSolvesSince(Math.max(0, Number(sinceTimestamp || 0)));
+            return await window.CubeSync.loadSolvesSince(Math.max(0, Number(sinceTimestamp || 0)), packsCursor);
         } catch (e) {
             logCloudError('CloudSync.pullSolvesDelta failed:', e);
             throw e;
         }
     },
 
-    // Sends whole solves (create and edit are the same write). A solve leaves
-    // the queue only if it did not change again while it was being sent.
-    async pushSolves(entries) {
-        if (!entries.length) return true;
-        if (!localDataBelongsToCurrentUser() || !window.CubeSync?.saveSolvesBatch) return false;
+    // Sends whole solves (create and edit are the same write), deletions and the
+    // changed part of the profile in one request. Something leaves the queue only
+    // after it was confirmed, a solve only if it did not change again meanwhile.
+    async pushChanges(entries, deletes) {
+        if (!localDataBelongsToCurrentUser() || !window.CubeSync?.commitChanges) return false;
         PendingSync.markSent(entries.map(e => e.solve.id));
-        const confirm = (sentTexts) => {
-            const now = sentTexts.size > 1 ? indexLocalSolves() : null;
-            const find = id => now ? now.get(id)?.solve : indexLocalSolves().get(id)?.solve;
-            PendingSync.removePendingSolves([...sentTexts].filter(([id, text]) => {
-                const current = find(id);
+        const send = async (solves, ids, withProfile) => {
+            const texts = new Map(solves.map(e => [e.solve.id, stableStringify(e.solve)]));
+            await AppSync.withUserDoc(withProfile, profile => window.CubeSync.commitChanges({ solves, deletes: ids, profile }));
+            SolvesRev.uploaded();
+            const now = solves.length ? indexLocalSolves() : null;
+            PendingSync.removePendingSolves([...texts].filter(([id, text]) => {
+                const current = now.get(id)?.solve;
                 return !current || stableStringify(current) === text;
             }).map(([id]) => id));
+            for (const id of ids) PendingSync.removePendingDelete(id);
         };
-        const bySession = new Map();
-        for (const { sessionId, solve } of entries) {
-            if (!bySession.has(sessionId)) bySession.set(sessionId, []);
-            bySession.get(sessionId).push(solve);
-        }
+        const SOLVES = 2000, DELETES = 200;
         let allOk = true;
-        for (const [sessionId, solves] of bySession) {
-            const texts = new Map(solves.map(s => [s.id, stableStringify(s)]));
+        for (let i = 0; i * SOLVES < entries.length || i * DELETES < deletes.length; i++) {
+            const solves = entries.slice(i * SOLVES, (i + 1) * SOLVES), ids = deletes.slice(i * DELETES, (i + 1) * DELETES);
             try {
-                if (solves.length === 1) await window.CubeSync.saveSolve(sessionId, solves[0]);
-                else await window.CubeSync.saveSolvesBatch(sessionId, solves);
-                confirm(texts);
+                await send(solves, ids, true);
             } catch (e) {
-                logCloudError('CloudSync.pushSolves failed:', e);
-                // A batch is all-or-nothing, so ONE document the server rejects
-                // would block every other solve in it forever. For "this
-                // document is the problem" errors retry one by one, so only the
-                // bad solve stays queued. (Offline / quota errors are not
-                // retried per document: they would all fail the same way.)
-                const perDocument = ['invalid-argument', 'permission-denied', 'failed-precondition'].includes(e?.code);
+                logCloudError('CloudSync.pushChanges failed:', e);
+                // A request is all-or-nothing, so ONE document the server rejects
+                // would block everything else in it forever. For "this document
+                // is the problem" errors retry one by one, so only the bad one
+                // stays queued. (Offline / quota errors are not retried per
+                // document: they would all fail the same way.)
                 let groupOk = false;
-                if (perDocument && solves.length > 1 && solves.length <= 1000) {
+                if (['invalid-argument', 'permission-denied', 'failed-precondition'].includes(e?.code) && solves.length + ids.length <= 1000) {
                     groupOk = true;
-                    for (const solve of solves) {
-                        try {
-                            const text = stableStringify(solve);
-                            await window.CubeSync.saveSolve(sessionId, solve);
-                            confirm(new Map([[solve.id, text]]));
-                        } catch (inner) {
+                    for (const [one, id] of [...solves.map(s => [s]), ...ids.map(x => [null, x])]) {
+                        try { await send(one ? [one] : [], id ? [id] : [], false); }
+                        catch (inner) {
                             groupOk = false;
-                            console.error('Solve rejected by the server, kept in the queue:', solve.id, inner);
+                            console.error('Rejected by the server, kept in the queue:', one?.solve.id || id, inner);
                         }
                     }
                 }
                 if (!groupOk) {
                     allOk = false;
                     AppSync._lastErrorCode = e?.code || 'solve-write-failed';
+                    if (!e?.code || NO_ANSWER_CODES.includes(e.code)) break; // the rest would only wait as well
                 }
             }
         }
         return allOk;
-    },
-
-    async pushSolveDelete(solveId) {
-        if (!localDataBelongsToCurrentUser()) return false;
-        try {
-            await window.CubeSync.deleteSolveRemote(solveId);
-            PendingSync.removePendingDelete(solveId);
-            return true;
-        } catch (e) {
-            logCloudError('CloudSync.pushSolveDelete failed:', e);
-            AppSync._lastErrorCode = e?.code || 'solve-delete-failed';
-            return false;
-        }
     }
 };
 
-// Sends the outbox. Runs strictly one at a time. One failing item does not
-// stop the others; the number of failures is returned.
+// Sends the outbox. Runs strictly one at a time. Returns 0 when
+// everything was confirmed.
 let _flushChain = Promise.resolve();
 function flushPendingSync() {
     const run = _flushChain.then(sendOutbox);
@@ -593,7 +616,6 @@ function flushPendingSync() {
 }
 async function sendOutbox() {
     if (!window.timer || !localDataBelongsToCurrentUser() || !PendingSync.hasPending()) return 0;
-    let failures = 0;
     const local = indexLocalSolves();
     const toPush = [];
     const gone = [];
@@ -613,11 +635,9 @@ async function sendOutbox() {
         if (entry) toPush.push(entry); else gone.push(id);
     }
     if (gone.length) PendingSync.removePendingSolves(gone);
-    if (toPush.length && !(await CloudSync.pushSolves(toPush))) failures++;
-    for (const id of PendingSync.getPendingDeletes()) {
-        if (!(await CloudSync.pushSolveDelete(id))) failures++;
-    }
-    return failures;
+    const deletes = PendingSync.getPendingDeletes();
+    if (!toPush.length && !deletes.length) return 0;
+    return await CloudSync.pushChanges(toPush, deletes) ? 0 : 1;
 }
 
 // Sends the outbox a little later (see SOLVE_PUSH_DEBOUNCE_MS).
@@ -723,7 +743,7 @@ function writeSafetyBackup(timer, user) {
 // needs (so sync itself no longer pays for it), (2) live updates of custom
 // phrases and progression coming from another device, (3) nothing else.
 let _metaListener = null; // { uid, unsubscribe, firstSnapshot }
-let _liveMeta = { ready: false, data: null, uid: null };
+let _liveMeta = { ready: false, data: null, uid: null, rev: null };
 
 // ---- Orchestration ------------------------------------------------------
 const AppSync = {
@@ -750,7 +770,20 @@ const AppSync = {
         return !!uid && this._syncedUid === uid;
     },
 
-    requestSync() {
+    // Something here is not in the cloud, or the other way round:
+    // 'paused' | 'offline' | 'error' | 'behind' (another device has news) | null
+    problem() {
+        if (!window.CubeAuth?.getCurrentUser?.()) return null;
+        if (CloudPause.until()) return 'paused';
+        if (this._failed) return this._failedState || 'error';
+        return SolvesRev.behind() ? 'behind' : null;
+    },
+    pausedUntil() { return CloudPause.until(); },
+    isSyncing() { return !!this._requestedSync; },
+
+    // verify: the person pressed the button, so really ask for the solves.
+    requestSync({ verify = false } = {}) {
+        if (verify) this._verify = true;
         if (this._requestedSync) {
             // Remember that someone asked while a sync was running; a re-run
             // happens only if there is unsent work left (see finally below).
@@ -805,6 +838,7 @@ const AppSync = {
         }
         if (code === 'resource-exhausted') { CloudPause.start(); code = 'cloud-paused'; }
         const state = code === 'cloud-paused' ? 'paused' : NO_ANSWER_CODES.includes(code) ? 'offline' : 'error';
+        this._failedState = state;
         window.dispatchEvent(new CustomEvent('sync-status', { detail: { state, code, until: CloudPause.until() } }));
         this._scheduleRetry();
     },
@@ -883,9 +917,19 @@ const AppSync = {
         // and the answer would still hold the older version.
         const pendingIds = PendingSync.getPendingSolveIdSet();
 
+        const verify = this._verify;
+        this._verify = false;
+        const metaReady = this.ensureMetaListener();
+        // On a known device first look at solvesRev: usually there is nothing to read.
+        if (!isFullSync) await metaReady;
+        const packsCursor = AppStorage.getRaw('cloudPacksCursor', null);
+        const skipHistory = !isFullSync && !verify && SolvesRev.nothingNew();
+        let historyMerged = isFullSync ? null : SolvesRev.startReading();
         const [remoteMeta, remoteHistory] = await Promise.all([
-            this.ensureMetaListener().then(() => CloudSync.pullMeta()),
-            isFullSync ? CloudSync.pullAllSolvesOnce() : CloudSync.pullSolvesDelta(isFullSync ? 0 : cloudCursor)
+            metaReady.then(() => { historyMerged = historyMerged || SolvesRev.startReading(); return CloudSync.pullMeta(); }),
+            skipHistory ? { solves: [], tombstones: [], cursor: 0, packsCursor: 0 }
+                : isFullSync ? CloudSync.pullAllSolvesOnce()
+                    : CloudSync.pullSolvesDelta(cloudCursor, packsCursor === null || packsCursor === '' ? null : Number(packsCursor) || 0)
         ]);
 
         // Logged out or switched accounts while the answer was on its way.
@@ -1012,12 +1056,11 @@ const AppSync = {
         }
 
         // Everything above succeeded -- safe to advance the delta baseline.
-        // (A loop, not Math.max(...array): spreading a six-figure array
-        // overflows the call stack.)
-        let newestCursor = cloudCursor;
-        for (const s of remoteHistory.solves) newestCursor = Math.max(newestCursor, Number(s.cloudUpdatedAt) || 0);
-        for (const t of remoteHistory.tombstones) newestCursor = Math.max(newestCursor, Number(t.cloudDeletedAt) || 0);
-        AppStorage.setRaw('cloudSyncCursorV3', String(newestCursor));
+        if (!skipHistory) {
+            AppStorage.setRaw('cloudSyncCursorV3', String(Math.max(cloudCursor, remoteHistory.cursor)));
+            AppStorage.setRaw('cloudPacksCursor', String(Math.max(Number(packsCursor) || 0, remoteHistory.packsCursor)));
+            historyMerged();
+        }
         AppStorage.setRaw('cloudSyncInitializedV3', '1');
         AppStorage.setRaw('syncProtocolVersion', syncProtocolVersion);
         AppStorage.setRaw(localCountKey, String(countSolves(timer.sessions)));
@@ -1032,14 +1075,15 @@ const AppSync = {
         this._seedRemoteMetaHash(remoteMeta, deletedSessionIds);
         this._lastProgressionHash = remoteMeta?.progressionState ? stableStringify(remoteMeta.progressionState) : null;
         window.progression?.ensureDaily?.();
-        if (!(await this.pushUserDocNow())) fail('Account data write failed', 'metadata-write-failed');
 
         // Solves queued earlier (offline, failed) + solves that never reached
-        // the cloud. Full sync only for the second kind; both use batched writes.
+        // the cloud. Full sync only for the second kind. They take the changed
+        // profile along, so it is written on its own only without them.
         if (localSolvesNotYetRemote.length) {
             PendingSync.addPendingSolves(localSolvesNotYetRemote.map(e => ({ sessionId: e.sessionId, id: e.solve.id })));
         }
         if ((await flushPendingSync()) > 0) fail('Pending solve writes failed', 'solve-write-failed');
+        else if (!(await this.pushUserDocNow())) fail('Account data write failed', 'metadata-write-failed');
 
         if (shouldPushCustomPhrases && !(await this.pushCustomPhrasesNow())) fail('Custom phrases write failed', 'phrases-write-failed');
         writeSafetyBackup(timer, user);
@@ -1114,7 +1158,7 @@ const AppSync = {
     async flushEverything(timeoutMs = 5000) {
         if (!localDataBelongsToCurrentUser()) return;
         await Promise.race([
-            Promise.allSettled([sendSolvesNow(), this.pushUserDocNow()]),
+            sendSolvesNow().catch(() => {}).then(() => this.pushUserDocNow()).catch(() => {}),
             new Promise(resolve => setTimeout(resolve, timeoutMs))
         ]);
     },
@@ -1178,7 +1222,7 @@ const AppSync = {
         let first = true;
         let resolveFirst;
         const firstSnapshot = new Promise(resolve => { resolveFirst = resolve; });
-        _liveMeta = { ready: false, data: null, uid };
+        _liveMeta = { ready: false, data: null, uid, rev: null };
         try {
             const unsubscribe = window.CubeSync.subscribeUserData((remote, info) => {
                 if (_liveMeta.uid !== uid) return;
@@ -1190,6 +1234,7 @@ const AppSync = {
                     return;
                 }
                 _liveMeta.data = remote;
+                if (!info?.pending) _liveMeta.rev = Number(remote?.solvesRev) || 0;
                 _liveMeta.ready = true;
                 if (first) {
                     first = false;
@@ -1200,7 +1245,7 @@ const AppSync = {
                 this._applyLiveSnapshot(remote, info);
             }, (error) => {
                 logCloudError('Metadata live listener failed:', error);
-                if (_metaListener?.uid === uid) { _metaListener = null; _liveMeta = { ready: false, data: null, uid: null }; }
+                if (_metaListener?.uid === uid) { _metaListener = null; _liveMeta = { ready: false, data: null, uid: null, rev: null }; }
                 resolveFirst(false); // sync falls back to a one-off getDoc
             });
             _metaListener = { uid, unsubscribe, firstSnapshot };
@@ -1218,6 +1263,8 @@ const AppSync = {
             const hash = stableStringify(remote.progressionState);
             if (hash !== this._lastProgressionHash) {
                 window.progression?.mergeCloudState?.(JSON.parse(JSON.stringify(remote.progressionState)));
+                // The cloud has exactly this: do not write the same back.
+                this._lastProgressionHash = hash;
             }
         }
         const remoteUpdatedAt = Number(remote?.customPhrasesUpdatedAt) || 0;
@@ -1240,7 +1287,7 @@ const AppSync = {
     stopCustomPhrasesLiveSync() {
         if (_metaListener) { try { _metaListener.unsubscribe(); } catch (_) { /* ignore */ } }
         _metaListener = null;
-        _liveMeta = { ready: false, data: null, uid: null };
+        _liveMeta = { ready: false, data: null, uid: null, rev: null };
         this._lastMetaHash = null;
         this._remoteMetaHash = null;
         this._lastProgressionHash = null;
@@ -1289,26 +1336,46 @@ const AppSync = {
         return run;
     },
     async _sendUserDoc() {
-        const timer = window.timer;
-        if (!timer || !localDataBelongsToCurrentUser() || cloudBlockedCode()) return false;
+        if (!window.timer || !localDataBelongsToCurrentUser() || cloudBlockedCode()) return false;
         // Until the cloud copy was read, ours may be older: sending it would undo
         // changes made on another device. The next sync merges and sends it.
         if (this._mergedUid !== AppStorage.getRaw('lastSyncedUid')) return false;
+        const { payload, saved } = this._userDocChanges();
+        if (!payload) return true;
+        const ok = await CloudSync.pushMeta(payload);
+        if (ok) saved();
+        return ok;
+    },
+    // Lets a request with solves carry the changed profile fields.
+    withUserDoc(include, send) {
+        const run = this._userDocChain.then(async () => {
+            const allowed = include && this._mergedUid === AppStorage.getRaw('lastSyncedUid');
+            const { payload, saved } = allowed ? this._userDocChanges() : {};
+            await send(payload || null);
+            saved?.();
+        });
+        this._userDocChain = run.catch(() => {});
+        return run;
+    },
+    // What differs from the cloud; saved() is called once it was written.
+    _userDocChanges() {
         const payload = {};
         const meta = this._buildMetaPayload();
         const metaHash = stableStringify(meta);
         const metaChanged = metaHash !== this._lastMetaHash && metaHash !== this._remoteMetaHash;
         // The open session travels along only when something is written anyway.
-        if (metaChanged) Object.assign(payload, meta, { currentSessionId: timer.currentSessionId });
+        if (metaChanged) Object.assign(payload, meta, { currentSessionId: window.timer.currentSessionId });
         const progressionState = window.progression?.exportState?.() || null;
         const progressionHash = progressionState ? stableStringify(progressionState) : null;
         const progressionChanged = !!progressionState && progressionHash !== this._lastProgressionHash;
         if (progressionChanged) payload.progressionState = progressionState;
-        if (!metaChanged && !progressionChanged) return true;
-        const ok = await CloudSync.pushMeta(payload);
-        if (ok && metaChanged) { this._lastMetaHash = metaHash; this._remoteMetaHash = null; }
-        if (ok && progressionChanged) this._lastProgressionHash = progressionHash;
-        return ok;
+        return {
+            payload: metaChanged || progressionChanged ? payload : null,
+            saved: () => {
+                if (metaChanged) { this._lastMetaHash = metaHash; this._remoteMetaHash = null; }
+                if (progressionChanged) this._lastProgressionHash = progressionHash;
+            }
+        };
     }
 };
 
@@ -1324,8 +1391,10 @@ window.queueAutoPush = queueUserDocPush;
 
 // Send debounced writes right away when the tab is hidden / closed.
 function flushDebouncedPushes() {
-    if (AppSync._userDocTimer) AppSync.pushUserDocNow();
-    if (_solvePushTimer) sendSolvesNow();
+    const profile = () => { if (AppSync._userDocTimer) AppSync.pushUserDocNow(); };
+    // Waiting solves take the profile along in the same request.
+    if (_solvePushTimer) sendSolvesNow().catch(() => {}).then(profile);
+    else profile();
 }
 
 // The connection seems to be back after a failure. A short delay lets the SDK

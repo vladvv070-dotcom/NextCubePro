@@ -2,10 +2,15 @@ const PROFILE_KEY='ncp:profiles';
 const DATES_KEY='ncp:daily:dates'; // only for deleting accounts, see deleteAccount
 const PUZZLES=new Set(['2x2','3x3','4x4','5x5','6x6','7x7','pyraminx','megaminx','skewb']);
 const GLOBALS=new Set(['coins','streak','totalSolves','trainingTime']);
-// Ready answers of /leaderboard, kept in the memory of this copy of the Worker.
-// Only public data (no CORS headers, nothing about who asks); the key is made of
-// checked values, so extra parameters in the address do not get around it.
-const CACHE_MS=30000,CACHE_SIZE=300;
+// Times nobody can reach (well below the world records): not accepted, not shown.
+const MIN_TIME={'2x2':0.2,'3x3':2,'4x4':10,'5x5':20,'6x6':40,'7x7':60,pyraminx:0.3,megaminx:14,skewb:0.3};
+// Ready pieces of the boards, 100 rows each, kept in the memory of this copy of
+// the Worker. Only public data (no CORS headers, nothing about who asks). Pages
+// after the end of a board are answered without Redis. If this copy still has to
+// ask Redis unusually often, it keeps the pieces longer to save the quota.
+const CACHE_MS=30000,CACHE_BUSY_MS=600000,CACHE_SIZE=300,BLOCK=100;
+const BUSY_WINDOW_MS=3600000,BUSY_READS=150;
+let reads=[]; // when Redis was asked, for the last hour
 const cache=new Map(); // key -> { at, data }
 
 export default{
@@ -16,6 +21,7 @@ export default{
     try{
       const url=new URL(request.url);
       if(request.method==='GET'&&url.pathname==='/health')return json({ok:true},200,cors);
+      if(request.method==='GET'&&url.pathname==='/leaderboard'&&await tooMany(request,env))return json({error:'Too many requests'},429,cors);
       if(request.method==='GET'&&url.pathname==='/leaderboard')return await getLeaderboard(url,env,cors);
       if(request.method==='POST'&&url.pathname==='/publish')return await publish(request,env,cors);
       if(request.method==='POST'&&url.pathname==='/delete-account')return await deleteAccount(request,env,cors);
@@ -41,9 +47,9 @@ async function publish(request,env,cors){
   for(const puzzle of PUZZLES){
     if(!Object.hasOwn(body.puzzles,puzzle))continue;
     const stats=body.puzzles[puzzle]||{};
-    addOptional(commands,`ncp:board:pb:${puzzle}`,stats.pb,uid);
-    for(const avg of['ao5','ao12','ao50','ao100'])addOptional(commands,`ncp:board:best:${puzzle}:${avg}`,stats.best?.[avg],uid);
-    for(const avg of['ao5','ao12','ao100'])addOptional(commands,`ncp:board:current:${puzzle}:${avg}`,stats.current?.[avg],uid);
+    addOptional(commands,`ncp:board:pb:${puzzle}`,stats.pb,uid,MIN_TIME[puzzle]);
+    for(const avg of['ao5','ao12','ao50','ao100'])addOptional(commands,`ncp:board:best:${puzzle}:${avg}`,stats.best?.[avg],uid,MIN_TIME[puzzle]);
+    for(const avg of['ao5','ao12','ao100'])addOptional(commands,`ncp:board:current:${puzzle}:${avg}`,stats.current?.[avg],uid,MIN_TIME[puzzle]);
   }
   await pipeline(env,commands);
   // partial: tells the site that it may leave out unchanged puzzles.
@@ -94,26 +100,47 @@ async function getLeaderboard(url,env,cors){
   const board=url.searchParams.get('board')||'coins';if(!validBoard(board))return json({error:'Invalid board'},400,cors);
   const limit=Math.min(20,Math.max(1,Math.floor(Number(url.searchParams.get('limit')))||5));
   const offset=Math.max(0,Math.min(10000,Math.floor(Number(url.searchParams.get('offset')))||0));
-  const cacheKey=`${board}|${limit}|${offset}`,known=cache.get(cacheKey),age=known?Date.now()-known.at:Infinity;
+  const first=await getBlock(env,board,0),total=first.data.total;
+  const rows=[];let at=first.at;
+  for(let index=offset;index<Math.min(offset+limit,total);index++){
+    const block=index<BLOCK?first:await getBlock(env,board,Math.floor(index/BLOCK));
+    const row=block.data.rows[index%BLOCK];if(row)rows.push(row);
+    at=Math.min(at,block.at);
+  }
   // age: the site does not keep an answer longer than 30 seconds in total.
-  if(age<CACHE_MS)return json({...known.data,age},200,cors);
-  const key=`ncp:board:${board}`,descending=GLOBALS.has(board);
-  const args=['ZRANGE',key,offset,offset+limit-1];if(descending)args.push('REV');args.push('WITHSCORES');
-  const [total,raw]=await Promise.all([redis(env,['ZCARD',key]),redis(env,args)]);
+  return json({rows,total,age:Date.now()-at},200,cors);
+}
+
+// Per address, see [[ratelimits]] in wrangler.toml. A failure must not close the board.
+async function tooMany(request,env){
+  try{return !!env.READ_LIMIT&&!(await env.READ_LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'unknown'})).success;}
+  catch(_){return false;}
+}
+
+async function getBlock(env,board,number){
+  const cacheKey=`${board}|${number}`,now=Date.now();
+  reads=reads.filter(time=>now-time<BUSY_WINDOW_MS);
+  const known=cache.get(cacheKey);
+  if(known&&now-known.at<(reads.length>=BUSY_READS?CACHE_BUSY_MS:CACHE_MS))return known;
+  reads.push(now);
+  const key=`ncp:board:${board}`,start=number*BLOCK,min=GLOBALS.has(board)?null:MIN_TIME[board.split(':')[1]];
+  const [total,raw]=await Promise.all(min===null
+    ?[redis(env,['ZCARD',key]),redis(env,['ZRANGE',key,start,start+BLOCK-1,'REV','WITHSCORES'])]
+    :[redis(env,['ZCOUNT',key,min,'+inf']),redis(env,['ZRANGE',key,min,'+inf','BYSCORE','LIMIT',start,BLOCK,'WITHSCORES'])]);
   const pairs=[];for(let i=0;i<(raw||[]).length;i+=2)pairs.push({uid:String(raw[i]),score:Number(raw[i+1])});
   const profiles=pairs.length?await redis(env,['HMGET',PROFILE_KEY,...pairs.map(x=>x.uid)]):[];
-  const rows=pairs.map((entry,index)=>{let profile={};try{profile=JSON.parse(profiles?.[index]||'{}');}catch(_){}return{rank:offset+index+1,nickname:profile.nickname||'Cuber',titleId:profile.titleId||null,score:entry.score};});
-  const data={rows,total:Number(total)||0};
-  cache.delete(cacheKey);cache.set(cacheKey,{at:Date.now(),data});
+  const rows=pairs.map((entry,index)=>{let profile={};try{profile=JSON.parse(profiles?.[index]||'{}');}catch(_){}return{rank:start+index+1,nickname:profile.nickname||'Cuber',titleId:profile.titleId||null,score:entry.score};});
+  const block={at:now,data:{rows,total:Number(total)||0}};
+  cache.delete(cacheKey);cache.set(cacheKey,block);
   if(cache.size>CACHE_SIZE)cache.delete(cache.keys().next().value); // the oldest one
-  return json({...data,age:0},200,cors);
+  return block;
 }
 
 function validPayload(body){return !!body&&typeof body==='object'&&!!body.global&&!!body.puzzles;}
 function finiteScore(value){const n=Number(value);return Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER?n:0;}
 // Only a real number above zero is a time: Number(null) would be 0, a fake record.
 function validTime(value){return typeof value==='number'&&Number.isFinite(value)&&value>0&&value<=86400;}
-function addOptional(commands,key,value,uid){if(validTime(value))commands.push(['ZADD',key,Number(value),uid]);else commands.push(['ZREM',key,uid]);}
+function addOptional(commands,key,value,uid,min){if(validTime(value)&&value>=min)commands.push(['ZADD',key,Number(value),uid]);else commands.push(['ZREM',key,uid]);}
 function validBoard(board){if(GLOBALS.has(board))return true;if(/^pb:/.test(board))return PUZZLES.has(board.slice(3));const match=board.match(/^(best|current):([^:]+):(ao5|ao12|ao50|ao100)$/);return!!match&&PUZZLES.has(match[2])&&(match[1]!=='current'||match[3]!=='ao50');}
 function safeText(value,max){return String(value).replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,max)||'Cuber';}
 function bearer(request){const value=request.headers.get('Authorization')||'';return value.startsWith('Bearer ')?value.slice(7):null;}

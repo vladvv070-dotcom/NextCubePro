@@ -134,7 +134,9 @@
             return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
         }
         _identity() {
-            const signedIn=window.CubeAuth?.getCurrentUser?.()?.uid;
+            // authUser: Firebase restores the login a moment later. Without it every
+            // page load made tasks for a guest first, and that cost a cloud write.
+            const signedIn=window.CubeAuth?.getCurrentUser?.()?.uid||AppStorage.getJSON('authUser')?.uid;
             if(signedIn)return signedIn;
             let device=AppStorage.getRaw('progressionDeviceId');
             if(!device){device=`guest_${Math.random().toString(36).slice(2)}`;AppStorage.setRaw('progressionDeviceId',device);}

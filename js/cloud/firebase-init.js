@@ -32,6 +32,7 @@ import {
   enableNetwork,
   onSnapshot,
   serverTimestamp,
+  increment,
   Timestamp
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
@@ -183,6 +184,40 @@ async function removeEmailFromNicknames(uid) {
   }
 }
 
+// Сборки, отправленные вместе, лежат в одном документе-пачке
+// users/{uid}/packs/{id}: { data: JSON-строка, count, cloudUpdatedAt }.
+// Пачка никогда не меняется: правка пишется отдельным документом в solves,
+// удаление -- в tombstones. Одна и та же сборка может прийти из двух мест,
+// верна та, что записана позже.
+const PACK_SIZE = 200;
+function readSolves(solvesSnap, packsSnap) {
+  const newest = new Map();
+  const add = (solve) => {
+    const known = newest.get(solve.id);
+    if (!known || solve.cloudUpdatedAt >= known.cloudUpdatedAt) newest.set(solve.id, solve);
+  };
+  for (const d of packsSnap.docs) {
+    const at = d.data().cloudUpdatedAt?.toMillis?.() || 0;
+    try {
+      for (const solve of JSON.parse(d.data().data)) if (solve?.id) add({ ...solve, cloudUpdatedAt: at });
+    } catch (e) { console.error("Unreadable pack of solves:", d.id, e); }
+  }
+  for (const d of solvesSnap.docs) add({ id: d.id, ...d.data(), cloudUpdatedAt: d.data().cloudUpdatedAt?.toMillis?.() || 0 });
+  return [...newest.values()];
+}
+const readTombstones = (snap) => snap.docs.map(d => ({ id: d.id, deletedAt: d.data().deletedAt, cloudDeletedAt: d.data().cloudDeletedAt?.toMillis?.() || 0 }));
+const newestStamp = (snap, field) => snap.docs.reduce((max, d) => Math.max(max, d.data()[field]?.toMillis?.() || 0), 0);
+// cursor -- до какого момента прочитаны solves и tombstones, packsCursor -- packs.
+function historyFrom(solvesSnap, tombstonesSnap, packsSnap) {
+  usageBump("reads", readCost(solvesSnap) + readCost(tombstonesSnap) + readCost(packsSnap));
+  return {
+    solves: readSolves(solvesSnap, packsSnap),
+    tombstones: readTombstones(tombstonesSnap),
+    cursor: Math.max(newestStamp(solvesSnap, "cloudUpdatedAt"), newestStamp(tombstonesSnap, "cloudDeletedAt")),
+    packsCursor: newestStamp(packsSnap, "cloudUpdatedAt")
+  };
+}
+
 // --- Публичный интерфейс для обычных (не-module) скриптов ---
 window.CubeAuth = {
   // Регистрация: ник + email + пароль.
@@ -278,14 +313,16 @@ window.CubeAuth = {
     if (!user) throw Object.assign(new Error("Пользователь не авторизован"), { code: "auth-required" });
 
     const userRef = doc(db, "users", user.uid);
-    const [solvesSnap, tombstonesSnap, usernamesSnap] = await Promise.all([
+    const [solvesSnap, packsSnap, tombstonesSnap, usernamesSnap] = await Promise.all([
       getDocsFromServer(collection(db, "users", user.uid, "solves")),
+      getDocsFromServer(collection(db, "users", user.uid, "packs")),
       getDocsFromServer(collection(db, "users", user.uid, "tombstones")),
       getDocsFromServer(query(collection(db, "usernames"), where("uid", "==", user.uid)))
     ]);
 
     const refs = [
       ...solvesSnap.docs.map(snap => snap.ref),
+      ...packsSnap.docs.map(snap => snap.ref),
       ...tombstonesSnap.docs.map(snap => snap.ref),
       ...usernamesSnap.docs.map(snap => snap.ref)
     ];
@@ -379,10 +416,11 @@ window.CubeSync = {
       (snap) => {
         if (!snap.metadata.fromCache) {
           // Сменились только служебные отметки: содержимое уже передано.
-          const content = JSON.stringify(snap.data() ?? null);
+          // Подтверждение своей записи передаём: только в нём верный solvesRev.
+          const content = snap.metadata.hasPendingWrites + JSON.stringify(snap.data() ?? null);
           if (content === delivered) return;
           delivered = content;
-          usageBump("reads");
+          if (!snap.metadata.hasPendingWrites) usageBump("reads");
         }
         callback(snap.exists() ? snap.data() : null, {
           pending: snap.metadata.hasPendingWrites,
@@ -433,12 +471,12 @@ window.CubeSync = {
   },
 
   // ---------------------------------------------------------------
-  // Точечная работа со сборками: каждый solve — отдельный документ
-  // в users/{uid}/solves/{solveId}, а не поле в одном большом блобе.
-  // Это даёт ровно 1 read/write за операцию вместо перезаписи всей
-  // истории целиком. Полную историю (loadAllSolvesOnce) читаем всего
-  // один раз за всё время на устройство+аккаунт; после этого — только
-  // loadSolvesSince (дельта), см. комментарий над ней.
+  // Сборки: одна отправленная сборка -- документ users/{uid}/solves/{id},
+  // несколько сразу -- одна пачка users/{uid}/packs/{id} (см. PACK_SIZE).
+  // Каждая такая отправка увеличивает solvesRev в профиле. Профиль и так
+  // приходит по подписке, поэтому другие устройства видят, есть ли что читать,
+  // и без изменений историю не запрашивают вовсе (sync.js, SolvesRev).
+  // Полную историю читаем один раз на устройство+аккаунт, дальше -- дельту.
   // ---------------------------------------------------------------
 
   // ВСЯ история сборок + список "надгробий" удалений. Вызывается ровно
@@ -448,20 +486,8 @@ window.CubeSync = {
   loadAllSolvesOnce: async () => {
     const user = auth.currentUser;
     if (!user) throw new Error("Пользователь не авторизован");
-    const [solvesSnap, tombstonesSnap] = await boundedRead(Promise.all([
-      getDocsFromServer(collection(db, "users", user.uid, "solves")),
-      getDocsFromServer(collection(db, "users", user.uid, "tombstones"))
-    ]), FULL_READ_TIMEOUT_MS);
-    usageBump("reads", readCost(solvesSnap) + readCost(tombstonesSnap));
-    const solves = solvesSnap.docs.map(d => {
-      const data = d.data();
-      return { id: d.id, ...data, cloudUpdatedAt: data.cloudUpdatedAt?.toMillis?.() || 0 };
-    });
-    const tombstones = tombstonesSnap.docs.map(d => {
-      const data = d.data();
-      return { id: d.id, deletedAt: data.deletedAt, cloudDeletedAt: data.cloudDeletedAt?.toMillis?.() || 0 };
-    });
-    return { solves, tombstones };
+    const all = (name) => getDocsFromServer(collection(db, "users", user.uid, name));
+    return historyFrom(...await boundedRead(Promise.all([all("solves"), all("tombstones"), all("packs")]), FULL_READ_TIMEOUT_MS));
   },
 
   // Дельта-версия loadAllSolvesOnce: вместо ВСЕЙ истории читает только
@@ -470,70 +496,56 @@ window.CubeSync = {
   // Это то, что не даёт стоимости логина расти вместе с общим объёмом
   // истории пользователя: цена визита = кол-во НОВОГО/ИЗМЕНЁННОГО,
   // а не кол-во всего, что у него когда-либо было решено.
-  loadSolvesSince: async (sinceTimestamp) => {
+  // packsCursor === null: пачки на этом устройстве ещё не читались. Тогда и
+  // удаления читаем все, иначе удалённая сборка вернулась бы из старой пачки.
+  loadSolvesSince: async (sinceTimestamp, packsCursor = null) => {
     const user = auth.currentUser;
     if (!user) throw new Error("Пользователь не авторизован");
     // Курсор хранится в миллисекундах, а серверная метка Firestore точнее
     // (микросекунды): документ с меткой 12:00:00.123456 при курсоре
     // ...123 строго "больше" курсора и перечитывался бы при КАЖДОЙ
     // синхронизации. +1 мс исключает перечитывание уже виденного документа.
-    const cursor = Timestamp.fromMillis(Math.max(0, Math.floor(Number(sinceTimestamp) || 0)) + 1);
-    const [solvesSnap, tombstonesSnap] = await boundedRead(Promise.all([
-      getDocsFromServer(query(collection(db, "users", user.uid, "solves"), where("cloudUpdatedAt", ">", cursor))),
-      getDocsFromServer(query(collection(db, "users", user.uid, "tombstones"), where("cloudDeletedAt", ">", cursor)))
-    ]), DELTA_READ_TIMEOUT_MS);
-    usageBump("reads", readCost(solvesSnap) + readCost(tombstonesSnap));
-    const solves = solvesSnap.docs.map(d => {
-      const data = d.data();
-      return { id: d.id, ...data, cloudUpdatedAt: data.cloudUpdatedAt?.toMillis?.() || 0 };
-    });
-    const tombstones = tombstonesSnap.docs.map(d => {
-      const data = d.data();
-      return { id: d.id, deletedAt: data.deletedAt, cloudDeletedAt: data.cloudDeletedAt?.toMillis?.() || 0 };
-    });
-    return { solves, tombstones };
+    const after = (ms) => Timestamp.fromMillis(Math.max(0, Math.floor(Number(ms) || 0)) + 1);
+    const since = (name, field, ms) => getDocsFromServer(query(collection(db, "users", user.uid, name), where(field, ">", after(ms))));
+    return historyFrom(...await boundedRead(Promise.all([
+      since("solves", "cloudUpdatedAt", sinceTimestamp),
+      since("tombstones", "cloudDeletedAt", packsCursor === null ? 0 : sinceTimestamp),
+      since("packs", "cloudUpdatedAt", packsCursor)
+    ]), DELTA_READ_TIMEOUT_MS));
   },
 
-  // Ровно 1 write: новый solve целиком (создание).
-  saveSolve: async (sessionId, solve) => {
+  // Всё накопленное одним атомарным запросом: либо записано всё, либо ничего.
+  // solves: [{ sessionId, solve }] (не больше 2000), deletes: [id] (не больше 200),
+  // profile: изменившиеся поля профиля или null.
+  // Цена: 1 запись за каждые 200 сборок + 1 за профиль + 1 за каждое удаление.
+  commitChanges: async ({ solves = [], deletes = [], profile = null }) => {
     const user = auth.currentUser;
-    if (!user) throw Object.assign(new Error("Пользователь не авторизован"), { code: "auth-required" });
-    const { cloudUpdatedAt, ...cleanSolve } = solve;
-    await boundedWrite(() => setDoc(doc(db, "users", user.uid, "solves", solve.id), { ...cleanSolve, sessionId, cloudUpdatedAt: serverTimestamp() }));
-    usageBump("writes");
-  },
-
-  // Массовая запись (импорт / восстановление). Лимит Firestore — 500 операций
-  // на batch. batch.commit() атомарен: если он не бросил ошибку, все документы
-  // записаны. Раньше после этого делался ещё и запрос "проверить, что всё
-  // сохранилось" — он читал ВСЕ сборки сессии и удваивал стоимость импорта.
-  saveSolvesBatch: async (sessionId, solves) => {
-    const user = auth.currentUser;
-    if (!user) throw new Error("Пользователь не авторизован");
-    const valid = (solves || []).filter(s => s?.id);
-    for (let offset = 0; offset < valid.length; offset += 450) {
-      const batch = writeBatch(db);
-      for (const solve of valid.slice(offset, offset + 450)) {
-        const { cloudUpdatedAt, ...cleanSolve } = solve;
-        batch.set(doc(db, "users", user.uid, "solves", solve.id), { ...cleanSolve, sessionId, cloudUpdatedAt: serverTimestamp() });
-      }
-      await boundedWrite(() => batch.commit());
-      usageBump("writes", Math.min(450, valid.length - offset));
-    }
-    return valid.length;
-  },
-
-  // Ровно 1 delete + 1 write (надгробие), атомарно через batch —
-  // чтобы другие устройства при следующем логине узнали об удалении
-  // и не "воскресили" solve при слиянии.
-  deleteSolveRemote: async (solveId) => {
-    const user = auth.currentUser;
-    if (!user) throw Object.assign(new Error("Пользователь не авторизован"), { code: "auth-required" });
+    if (!user) throw codedError("auth-required", "Пользователь не авторизован");
+    const at = (name, id) => doc(db, "users", user.uid, name, id);
+    const clean = ({ sessionId, solve }) => {
+      const { cloudUpdatedAt, ...rest } = solve;
+      return { ...rest, sessionId };
+    };
     const batch = writeBatch(db);
-    batch.delete(doc(db, "users", user.uid, "solves", solveId));
-    batch.set(doc(db, "users", user.uid, "tombstones", solveId), { deletedAt: Date.now(), cloudDeletedAt: serverTimestamp() });
+    let writes = 1;
+    if (solves.length === 1) {
+      batch.set(at("solves", solves[0].solve.id), { ...clean(solves[0]), cloudUpdatedAt: serverTimestamp() });
+      writes++;
+    } else {
+      for (let i = 0; i < solves.length; i += PACK_SIZE) {
+        const part = solves.slice(i, i + PACK_SIZE).map(clean);
+        batch.set(doc(collection(db, "users", user.uid, "packs")), { data: JSON.stringify(part), count: part.length, cloudUpdatedAt: serverTimestamp() });
+        writes++;
+      }
+    }
+    for (const id of deletes) {
+      batch.delete(at("solves", id));
+      batch.set(at("tombstones", id), { deletedAt: Date.now(), cloudDeletedAt: serverTimestamp() });
+      writes += 2;
+    }
+    batch.set(doc(db, "users", user.uid), { ...(profile || {}), solvesRev: increment(1) }, { merge: true });
     await boundedWrite(() => batch.commit());
-    usageBump("writes", 2);
+    usageBump("writes", writes);
   },
 
   // Метаданные сессий (имя, дисциплина и т.п.) БЕЗ массивов solves —

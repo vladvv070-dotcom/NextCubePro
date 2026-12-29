@@ -11,3 +11,9 @@ ALLOWED_ORIGINS = "https://nextcubepro.com,https://www.nextcubepro.com,https://v
 # Add these as encrypted secrets, never here:
 #   npx wrangler secret put UPSTASH_REDIS_REST_URL
 #   npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
+
+# Reading the leaderboard: at most 60 requests a minute from one address
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }

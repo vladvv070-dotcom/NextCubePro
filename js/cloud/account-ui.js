@@ -71,7 +71,7 @@ extendClass(CubeTimer, class {
             button.disabled = true;
             // Whatever happens to the sync, the button never stays locked.
             const unlock = setTimeout(() => { button.disabled = false; }, 25000);
-            try { await window.AppSync?.requestSync?.(); }
+            try { await window.AppSync?.requestSync?.({ verify: true }); }
             finally { clearTimeout(unlock); button.disabled = false; }
         });
 
@@ -245,6 +245,7 @@ extendClass(CubeTimer, class {
                 'pendingDeleteIds', 'cubeTimerSessionsSafetyBackup',
                 'cubeTimerSessionsSafetyBackupInfo', 'cubeTimerSessionsDamaged', 'lastSyncedUid',
                 'lastSyncedAt', 'cloudSyncCursorV3', 'cloudSyncInitializedV3',
+                'cloudPacksCursor', 'cloudSolvesRev', 'cloudSolvesReadAt',
                 'syncProtocolVersion', 'syncLocalSolveCount', 'leaderboardLastSig'
             ];
             try {
