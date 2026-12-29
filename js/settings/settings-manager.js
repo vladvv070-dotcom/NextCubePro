@@ -27,6 +27,7 @@ class SettingsManager {
             accentColor: null,      // null = use theme default
             customFont: 'default',
             customBg: 'none',
+            layout: 'classic',      // see settings-layout.js
             timeFormat: 'seconds',   // 'seconds' | 'minutes'
             clockFormat: '24',        // '24' | '12'
             timeOffset: 0,            // hours offset (-12..+14)
@@ -115,6 +116,9 @@ class SettingsManager {
         // Apply customization layer
         this.applyCustomization();
 
+        // Where everything stands on the main screen
+        this.applyLayout();
+
         // Apply display options
         this.updateDisplayOptions();
 
@@ -122,6 +126,7 @@ class SettingsManager {
         const holdDelaySlider = DOM('holdDelaySlider');
         if (holdDelaySlider) {
             holdDelaySlider.value = this.settings.holdDelay;
+            this._fillSlider(holdDelaySlider);
             DOM('holdDelayValue').textContent = `${translations[getLang()].holdDelay}: ${this.settings.holdDelay} ms`;
         }
 
@@ -222,6 +227,11 @@ class SettingsManager {
         this._syncTimeFormatUI();
     }
 
+    // The part of the line left of the knob has the accent colour
+    _fillSlider(slider) {
+        slider.style.setProperty('--fill', `${(slider.value - slider.min) / (slider.max - slider.min) * 100}%`);
+    }
+
     _syncTimeFormatUI() {
         const fmt = this.settings.timeFormat || 'seconds';
         document.querySelectorAll('[data-fmt]').forEach(btn => {
@@ -290,6 +300,7 @@ class SettingsManager {
 
     initEventListeners() {
         this.initCustomPhrasesUI();
+        this.initLayoutUI();
         // Open/Close Settings
         document.getElementById('settingsBtn').addEventListener('click', () => {
             DOM('settingsOverlay').classList.add('visible');
@@ -388,6 +399,7 @@ class SettingsManager {
             holdDelaySlider.addEventListener('input', (e) => {
                 const value = parseInt(e.target.value);
                 this.settings.holdDelay = value;
+                this._fillSlider(holdDelaySlider);
                 DOM('holdDelayValue').textContent = `${translations[getLang()].holdDelay}: ${value} ms`;
                 this.saveSettings();
             });

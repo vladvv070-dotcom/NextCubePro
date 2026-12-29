@@ -217,10 +217,14 @@ body.light-theme .record-title {
     text-align: center;
 }
 
-/* Icons and menu lines that only the phone layout shows */
-.tab-icon,
-.phone-only {
+/* Line icons of the menu: on phones and in the other layouts */
+.tab-icon {
     display: none;
+}
+
+.more-btn .ui-icon {
+    width: 28px;
+    height: 28px;
 }
 
 .scramble-text {

@@ -14,10 +14,6 @@
         padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) calc(var(--menu-height) + var(--safe-bottom)) env(safe-area-inset-left, 0px);
     }
 
-    .phone-only {
-        display: flex;
-    }
-
     /* ── Top line ── */
     .header {
         align-items: center;
@@ -81,7 +77,6 @@
         padding: 0;
     }
 
-    .export-buttons,
     .version-display {
         display: none;
     }
@@ -366,13 +361,15 @@
         display: none;
     }
 
-    .tab-icon {
+    .tab-icon,
+    .more-btn .ui-icon {
         display: block;
         width: 24px;
         height: 24px;
     }
 
-    .icon-btn::after {
+    .icon-btn::after,
+    .more-btn::after {
         content: attr(title);
     }
 
@@ -632,6 +629,10 @@
         grid-column: 2;
     }
 
+    .timer-display {
+        font-size: min(6rem, 11vw);
+    }
+
     .commentary-text {
         display: none;
     }
@@ -675,5 +676,14 @@
 
     [data-length="huge"] .scramble-text {
         font-size: 0.55rem;
+    }
+
+    /* Three averages in one line */
+    .right-column .card-title {
+        display: none;
+    }
+
+    .right-column .card:nth-child(2) {
+        justify-content: center;
     }
 }

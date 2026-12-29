@@ -110,6 +110,10 @@
         grid-column: 1 / -1;
     }
 
+    .right-column .card:nth-child(3) {
+        min-height: 0;
+    }
+
     .scramble-net {
         height: 170px;
     }

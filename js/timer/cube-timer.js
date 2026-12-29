@@ -41,6 +41,8 @@ class CubeTimer {
         this.generateScramble();
         this.updateUI();
         this.drawChart();
+        // Another window size or another version of the interface
+        new ResizeObserver(() => this.drawChart()).observe(document.getElementById('progressChart'));
         this._applyMouseStartMode(); // Apply mouse/keyboard mode on load
         this._updateTargetTimeBtn();
         this._updateHonestModeBtn();
@@ -219,11 +221,7 @@ class CubeTimer {
             this.editSolve();
         });
 
-        document.getElementById('importExportBtn').addEventListener('click', () => {
-            this.openImportExportModal();
-        });
-
-        DOM('fireMenuImportExport')?.addEventListener('click', () => this.openImportExportModal());
+        document.getElementById('fireMenuImportExport').addEventListener('click', () => this.openImportExportModal());
 
         const importResultCloseBtn = document.getElementById('importResultCloseBtn');
         if (importResultCloseBtn) {

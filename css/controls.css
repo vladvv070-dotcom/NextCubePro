@@ -115,7 +115,8 @@
     width: 100%;
     height: 6px;
     border-radius: 3px;
-    background: #e5e7eb;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)) 0 / var(--fill, 0%) 100% no-repeat,
+        color-mix(in srgb, var(--text-muted) 32%, transparent);
     outline: none;
     -webkit-appearance: none;
     appearance: none;

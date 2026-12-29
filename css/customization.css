@@ -652,3 +652,88 @@ body.light-theme .session-discipline-badge {
     background: rgba(74, 158, 255, 0.09);
     border-color: rgba(74, 158, 255, 0.2);
 }
+
+/* ── Interface tab: five versions with small pictures ── */
+.layout-hint {
+    margin: -0.9rem 0 1.4rem;
+}
+
+.layout-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.layout-card {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    padding: 0.8rem;
+    border: 2px solid color-mix(in srgb, var(--text-muted) 24%, transparent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--text-muted) 7%, transparent);
+    color: var(--text-primary);
+    font-family: 'Manrope', sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.layout-card:hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
+    transform: translateY(-2px);
+}
+
+.layout-card.active {
+    border-color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 11%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-primary) 12%, transparent);
+}
+
+.layout-preview {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+}
+
+.layout-preview svg {
+    display: block;
+    flex: 120 1 0;
+    min-width: 0;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+    border-radius: 7px;
+    background: var(--bg-primary);
+}
+
+.layout-preview svg:last-child {
+    flex-grow: 38;
+}
+
+.layout-name {
+    font-size: 0.98rem;
+    font-weight: 700;
+}
+
+.layout-card.active .layout-name {
+    color: var(--accent-primary);
+}
+
+.layout-desc {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.lp-b { fill: color-mix(in srgb, var(--text-muted) 34%, transparent); }
+.lp-a { fill: color-mix(in srgb, var(--accent-primary) 62%, transparent); }
+.lp-t { fill: color-mix(in srgb, var(--text-secondary) 60%, transparent); }
+.lp-d { fill: var(--text-primary); }
+.lp-g { fill: color-mix(in srgb, var(--accent-success) 48%, transparent); }
+.lp-o { fill: color-mix(in srgb, var(--accent-warning) 48%, transparent); }
+.lp-p { fill: color-mix(in srgb, var(--accent-secondary) 55%, transparent); }
+.lp-face-w { fill: #fff; stroke: #64748b; stroke-width: 0.3; }
+.lp-face-o { fill: #ff8a1f; }
+.lp-face-g { fill: #16a34a; }
+.lp-face-r { fill: #dc2626; }
+.lp-face-b { fill: #2563eb; }
+.lp-face-y { fill: #facc15; }

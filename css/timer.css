@@ -460,16 +460,13 @@ body.light-theme .timer-display.running {
     color: white;
 }
 
-/* Import/Export + Log in, the last row of the page: in the normal flow,
+/* Log in, the last row of the page: in the normal flow,
    so it never covers the buttons of a solve on a low screen */
 .bottom-left-buttons {
     display: flex;
     align-items: flex-end;
     gap: 1rem;
     padding: 0 1rem 1.25rem;
-}
-
-.export-buttons {display:flex;flex-direction:column;align-items:flex-start;gap:.28rem;
 }
 
 .export-btn {

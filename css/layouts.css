@@ -1,0 +1,1468 @@
+/* ============================================================
+   Next Cube Pro -- versions of the interface
+   body[data-layout]: classic (the other files), minimal, studio,
+   tiles, arena. Here is only the place and the shape of things;
+   colours come from the theme, so every theme fits every version.
+
+   Big screens: one grid that fills the window, the picture of the
+   scramble always in the lower right corner. Phones: phone.css
+   first, then the differences of a version.
+   ============================================================ */
+
+body.layout-switching * {
+    transition: none;
+}
+
+/* "Hide UI during solve": the columns are only names here, so their parts fade themselves */
+body:not([data-layout="classic"]) .card,
+body:not([data-layout="classic"]) .control-buttons,
+body:not([data-layout="classic"]) .app-container::before {
+    transition: opacity 0.2s ease;
+}
+
+body.solve-focus-mode:not([data-layout="classic"]) .card,
+body.solve-focus-mode:not([data-layout="classic"]) .control-buttons,
+body.solve-focus-mode:not([data-layout="classic"]) .app-container::before {
+    opacity: 0;
+}
+
+body[data-layout="studio"] {
+    --border-radius: 24px;
+    --border-radius-sm: 17px;
+    --border-radius-lg: 32px;
+}
+
+body[data-layout="tiles"] {
+    --border-radius: 20px;
+    --border-radius-sm: 14px;
+    --border-radius-lg: 22px;
+}
+
+body[data-layout="arena"] {
+    --border-radius: 4px;
+    --border-radius-sm: 3px;
+    --border-radius-lg: 4px;
+}
+
+/* ────────────── Common for the four, big screens ────────────── */
+@media (min-width: 1001px), (min-width: 701px) and (min-height: 501px) {
+    body:not([data-layout="classic"]) .app-container {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+        gap: 14px;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 600px;
+        padding: 14px 20px 20px;
+    }
+
+    body:not([data-layout="classic"]) .header {
+        grid-area: 1 / 1;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 0;
+    }
+
+    body:not([data-layout="classic"]) .logo-section {
+        display: contents;
+    }
+
+    body:not([data-layout="classic"]) .title-badge {
+        flex: none;
+        width: 190px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    body:not([data-layout="classic"]) .site-title {
+        justify-content: flex-start;
+        font-size: 1.5rem;
+        white-space: nowrap;
+    }
+
+    body:not([data-layout="classic"]) .streak-button {
+        position: static;
+        height: 44px;
+    }
+
+    body:not([data-layout="classic"]) .control-window {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    body:not([data-layout="classic"]) .header-icon-row {
+        gap: 8px;
+        margin: 0;
+    }
+
+    body:not([data-layout="classic"]) .icon-btn,
+    body:not([data-layout="classic"]) .more-btn {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: var(--border-radius-sm);
+        opacity: 1;
+    }
+
+    body:not([data-layout="classic"]) .icon-img {
+        display: none;
+    }
+
+    body:not([data-layout="classic"]) .tab-icon,
+    body:not([data-layout="classic"]) .more-btn .ui-icon {
+        display: block;
+        width: 24px;
+        height: 24px;
+    }
+
+    body:not([data-layout="classic"]) .fire-menu-dropdown {
+        right: 0;
+        left: auto;
+        min-width: 230px;
+    }
+
+    body:not([data-layout="classic"]) .tg-promo-btn {
+        position: static;
+        order: 1;
+        flex: none;
+        justify-content: center;
+        height: 44px;
+        box-shadow: none;
+    }
+
+    body:not([data-layout="classic"]) .bottom-left-buttons {
+        grid-area: 1 / 2;
+        align-items: center;
+        padding: 0;
+    }
+
+    body:not([data-layout="classic"]) .bottom-left-buttons .export-btn {
+        height: 44px;
+        min-height: 44px;
+        padding: 0 1rem;
+        box-shadow: none;
+    }
+
+    body:not([data-layout="classic"]) .version-display {
+        position: fixed;
+        bottom: 3px;
+        left: 10px;
+        font-size: 0.65rem;
+    }
+
+    /* The parts stand directly in the grid of a version */
+    body:not([data-layout="classic"]) .main-content {
+        grid-area: 2 / 1 / 3 / 3;
+        display: grid;
+        align-items: stretch;
+        justify-items: stretch;
+        gap: 14px;
+        min-height: 0;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    body:not([data-layout="classic"]) .left-column,
+    body:not([data-layout="classic"]) .center-column,
+    body:not([data-layout="classic"]) .right-column {
+        display: contents;
+    }
+
+    body:not([data-layout="classic"]) .left-column .card { grid-area: last; }
+    body:not([data-layout="classic"]) .control-buttons { grid-area: btns; }
+    body:not([data-layout="classic"]) .scramble-section { grid-area: scr; }
+    body:not([data-layout="classic"]) .timer-container { grid-area: time; }
+    body:not([data-layout="classic"]) .commentary-text { grid-area: say; }
+    body:not([data-layout="classic"]) .right-column .card:nth-child(1) { grid-area: best; }
+    body:not([data-layout="classic"]) .right-column .card:nth-child(2) { grid-area: avg; }
+    body:not([data-layout="classic"]) .right-column .card:nth-child(3) { grid-area: prog; }
+    body:not([data-layout="classic"]) .right-column .card:nth-child(4) { grid-area: net; }
+
+    body:not([data-layout="classic"]) .card,
+    body:not([data-layout="classic"]) .left-column .card,
+    body:not([data-layout="classic"]) .right-column .card:nth-child(n) {
+        min-width: 0;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+        padding: 0.9rem 1.1rem;
+        overflow: hidden;
+    }
+
+    body:not([data-layout="classic"]) .card-title {
+        margin-bottom: 0.6rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+    }
+
+    body:not([data-layout="classic"]) .best-times,
+    body:not([data-layout="classic"]) .averages {
+        gap: 0.35rem;
+    }
+
+    body:not([data-layout="classic"]) .best-label,
+    body:not([data-layout="classic"]) .average-label {
+        font-size: 0.82rem;
+    }
+
+    body:not([data-layout="classic"]) .best-value,
+    body:not([data-layout="classic"]) .average-value {
+        font-size: 1.1rem;
+    }
+
+    body:not([data-layout="classic"]) .right-column .card:nth-child(3) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    body:not([data-layout="classic"]) .right-column .progress-chart {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+    }
+
+    body:not([data-layout="classic"]) .right-column .scramble-net-card {
+        position: static;
+        width: auto;
+        min-height: 150px;
+        padding: 0.8rem;
+        contain: size; /* the picture takes the place it is given, never asks for more */
+    }
+
+    body:not([data-layout="classic"]) .right-column .scramble-net {
+        height: 100%;
+    }
+
+    body:not([data-layout="classic"]) .scramble-section {
+        gap: 0.9rem;
+        min-width: 0;
+    }
+
+    body:not([data-layout="classic"]) .scramble-text {
+        font-size: clamp(1.15rem, 1.7vw, 1.7rem);
+        line-height: 1.4;
+    }
+
+    body:not([data-layout="classic"]) [data-length="long"] .scramble-text {
+        font-size: clamp(0.95rem, 1.25vw, 1.35rem);
+    }
+
+    body:not([data-layout="classic"]) [data-length="huge"] .scramble-text {
+        font-size: clamp(0.78rem, 0.95vw, 1.05rem);
+        letter-spacing: 0.02em;
+    }
+
+    /* The digits take as much as the box allows */
+    body:not([data-layout="classic"]) .timer-container {
+        container-type: size;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        padding: 1rem 1.4rem;
+    }
+
+    body:not([data-layout="classic"]) .timer-display {
+        font-size: min(17cqw, 56cqh);
+    }
+
+    body:not([data-layout="classic"]) .timer-display.inspection-countdown {
+        font-size: min(24cqw, 70cqh);
+    }
+
+    body:not([data-layout="classic"]) .commentary-text {
+        align-self: center;
+        justify-self: center;
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.35;
+    }
+
+    body:not([data-layout="classic"]) .control-buttons {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body:not([data-layout="classic"]) .control-btn {
+        min-width: 0;
+        height: 44px;
+        padding: 0 0.5rem;
+        overflow: hidden;
+        font-size: 0.88rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Last solves in one line */
+    body[data-layout="studio"] .solves-list {
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    body[data-layout="studio"] .left-column .card-title {
+        display: none;
+    }
+
+    body[data-layout="studio"] .solve-item {
+        flex: 1 1 0;
+        gap: 0.4rem;
+        min-width: 0;
+    }
+}
+
+/* The label of the channel only where there is room for it */
+@media (min-width: 701px) and (max-width: 1500px) and (min-height: 501px), (min-width: 1001px) and (max-width: 1500px) {
+    body:not([data-layout="classic"]) .tg-promo-btn {
+        width: 44px;
+        padding: 0;
+    }
+
+    body:not([data-layout="classic"]) #tgPromoBtnLabel {
+        display: none;
+    }
+}
+
+/* Tablets: the picture stands under the text of the scramble */
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+    body:not([data-layout="classic"]) .app-container {
+        min-height: 760px;
+    }
+
+    body:not([data-layout="classic"]) .right-column .scramble-net-card {
+        display: none;
+    }
+
+    body:not([data-layout="classic"]) .scramble-section .scramble-net {
+        width: 100%;
+        height: 150px;
+    }
+
+    body:not([data-layout="classic"]) .site-title {
+        font-size: 1.3rem;
+    }
+
+    body:not([data-layout="classic"]) .title-badge {
+        width: 165px;
+    }
+}
+
+/* ───────────────────────── Minimal ───────────────────────── */
+body[data-layout="minimal"] .card,
+body[data-layout="minimal"] .right-column .card:nth-child(n),
+body[data-layout="minimal"] .scramble-section,
+body[data-layout="minimal"] .control-btn,
+body[data-layout="minimal"] .new-scramble-btn,
+body[data-layout="minimal"] .icon-btn,
+body[data-layout="minimal"] .more-btn,
+body[data-layout="minimal"] #timerBox {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+body[data-layout="minimal"] .timer-container::before,
+body[data-layout="minimal"] .timer-container::after {
+    display: none;
+}
+
+body[data-layout="minimal"] .timer-hold-progress {
+    right: 30%;
+    left: 30%;
+}
+
+body[data-layout="minimal"] .icon-btn,
+body[data-layout="minimal"] .more-btn {
+    color: var(--text-secondary);
+}
+
+body[data-layout="minimal"] .tab-icon {
+    color: inherit;
+}
+
+body[data-layout="minimal"] .control-btn {
+    color: var(--text-muted);
+}
+
+@media (hover: hover) {
+    body[data-layout="minimal"] .icon-btn:hover,
+    body[data-layout="minimal"] .more-btn:hover,
+    body[data-layout="minimal"] .new-scramble-btn:hover,
+    body[data-layout="minimal"] .control-btn:hover {
+        border-color: transparent;
+        background: color-mix(in srgb, var(--text-muted) 16%, transparent);
+        color: var(--text-primary);
+    }
+}
+
+@media (min-width: 1001px), (min-width: 701px) and (min-height: 501px) {
+    body[data-layout="minimal"] .control-window {
+        margin-left: auto;
+    }
+
+    body[data-layout="minimal"] .bottom-left-buttons .export-btn {
+        background: color-mix(in srgb, var(--text-muted) 16%, transparent);
+        color: var(--text-primary);
+    }
+
+    body[data-layout="minimal"] .tg-promo-btn {
+        width: 44px;
+        padding: 0;
+        background: none;
+        color: #2aabee;
+        font-size: 1.05rem;
+    }
+
+    body[data-layout="minimal"] #tgPromoBtnLabel {
+        display: none;
+    }
+
+    body[data-layout="minimal"] .main-content {
+        grid-template:
+            "scr scr scr" auto
+            "time time time" minmax(0, 1fr)
+            "btns say net" auto
+            "btns best net" auto
+            "btns avg net" auto / minmax(210px, 270px) minmax(0, 1fr) minmax(210px, 270px);
+        gap: 6px 14px;
+    }
+
+    body[data-layout="minimal"] .scramble-section {
+        padding-top: 0.6rem;
+        gap: 0.4rem;
+    }
+
+    body[data-layout="minimal"] .timer-display {
+        font-size: min(19cqw, 74cqh);
+    }
+
+    body[data-layout="minimal"] .left-column .card,
+    body[data-layout="minimal"] .right-column .card:nth-child(3) {
+        display: none;
+    }
+
+    body[data-layout="minimal"] .right-column .card:nth-child(1),
+    body[data-layout="minimal"] .right-column .card:nth-child(2) {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 1.4rem;
+        padding: 0.15rem 0;
+    }
+
+    body[data-layout="minimal"] .right-column .card-title {
+        margin: 0;
+    }
+
+    body[data-layout="minimal"] .best-times,
+    body[data-layout="minimal"] .averages {
+        flex-direction: row;
+        gap: 1.2rem;
+    }
+
+    body[data-layout="minimal"] .best-item,
+    body[data-layout="minimal"] .average-item {
+        gap: 0.4rem;
+    }
+
+    /* Three lines close together, however high the picture beside them is */
+    body[data-layout="minimal"] .commentary-text {
+        align-self: end;
+        margin-bottom: 0.7rem;
+    }
+
+    body[data-layout="minimal"] .right-column .card:nth-child(1) {
+        align-self: center;
+    }
+
+    body[data-layout="minimal"] .right-column .card:nth-child(2) {
+        align-self: start;
+    }
+
+    body[data-layout="minimal"] .right-column .scramble-net-card {
+        height: 170px;
+        padding: 0;
+    }
+
+    body[data-layout="minimal"] .control-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-self: end;
+        gap: 4px;
+    }
+}
+
+@media (min-width: 1001px) and (max-width: 1300px) {
+    body[data-layout="minimal"] .main-content {
+        grid-template-columns: 220px minmax(0, 1fr) 220px;
+    }
+
+    body[data-layout="minimal"] .right-column .card:nth-child(-n + 2),
+    body[data-layout="minimal"] .best-times,
+    body[data-layout="minimal"] .averages {
+        gap: 0.75rem;
+    }
+
+    body[data-layout="minimal"] .card-title {
+        font-size: 0.64rem;
+        letter-spacing: 0.04em;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+    body[data-layout="minimal"] .main-content {
+        grid-template:
+            "scr" auto
+            "time" minmax(0, 1fr)
+            "say" auto
+            "best" auto
+            "avg" auto
+            "btns" auto / minmax(0, 1fr);
+    }
+
+    body[data-layout="minimal"] .control-buttons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-top: 10px;
+    }
+}
+
+/* ───────────────────────── Studio ───────────────────────── */
+body[data-layout="studio"] #timerBox:not(.holding, .ready) {
+    border-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    background:
+        radial-gradient(90% 75% at 50% 108%, color-mix(in srgb, var(--accent-primary) 34%, transparent), transparent 72%),
+        radial-gradient(60% 55% at 12% -8%, color-mix(in srgb, var(--accent-secondary) 26%, transparent), transparent 75%),
+        var(--bg-card);
+    box-shadow: var(--shadow-md);
+}
+
+body[data-layout="studio"] .timer-container::before,
+body[data-layout="studio"] .timer-container::after {
+    display: none;
+}
+
+body[data-layout="studio"] .timer-hold-progress {
+    right: 32px;
+    bottom: 14px;
+    left: 32px;
+}
+
+@media (min-width: 1001px), (min-width: 701px) and (min-height: 501px) {
+    body[data-layout="studio"] .app-container {
+        padding-left: 110px;
+    }
+
+    /* The menu: a strip along the left side */
+    body[data-layout="studio"] .control-window {
+        position: fixed;
+        top: 14px;
+        bottom: 20px;
+        left: 16px;
+        flex-direction: column;
+        width: 78px;
+        padding: 14px 0;
+        border: 1px solid color-mix(in srgb, var(--accent-primary) 16%, transparent);
+        border-radius: 30px;
+        background:
+            linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 20%, transparent), color-mix(in srgb, var(--accent-secondary) 14%, transparent)),
+            var(--bg-card);
+        box-shadow: var(--shadow-md);
+    }
+
+    body[data-layout="studio"] .header-icon-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    body[data-layout="studio"] .icon-btn,
+    body[data-layout="studio"] .more-btn {
+        width: 52px;
+        height: 52px;
+        border-color: transparent;
+        background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+        color: var(--text-primary);
+    }
+
+    body[data-layout="studio"] .icon-btn:hover,
+    body[data-layout="studio"] .more-btn:hover,
+    body[data-layout="studio"] .more-btn[aria-expanded="true"] {
+        background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+    }
+
+    body[data-layout="studio"] .tab-icon,
+    body[data-layout="studio"] .more-btn .ui-icon {
+        width: 27px;
+        height: 27px;
+    }
+
+    body[data-layout="studio"] .fire-menu {
+        margin-top: auto;
+    }
+
+    body[data-layout="studio"] .fire-menu-dropdown {
+        top: auto;
+        right: auto;
+        bottom: 0;
+        left: calc(100% + 24px);
+        padding: 10px;
+        border-radius: 22px;
+    }
+
+    body[data-layout="studio"] .fire-menu-item {
+        border-radius: 12px;
+    }
+
+    body[data-layout="studio"] .tg-promo-btn {
+        margin-left: auto;
+    }
+
+    body[data-layout="studio"] .bottom-left-buttons .export-btn {
+        border-radius: 999px;
+    }
+
+    body[data-layout="studio"] .main-content {
+        grid-template:
+            "scr best avg" auto
+            "time prog prog" minmax(0, 1fr)
+            "say net net" auto
+            "last net net" auto
+            "btns net net" auto / minmax(0, 1fr) minmax(150px, 185px) minmax(150px, 185px);
+    }
+
+    body[data-layout="studio"] .scramble-section {
+        padding: 1rem 1.4rem;
+        border: 1px solid color-mix(in srgb, var(--accent-primary) 12%, transparent);
+        border-radius: var(--border-radius);
+        background: var(--bg-card);
+    }
+
+    body[data-layout="studio"] .left-column .card {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    body[data-layout="studio"] .solve-item {
+        background: var(--bg-card);
+    }
+
+    body[data-layout="studio"] .solve-item:hover {
+        transform: none;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+    body[data-layout="studio"] .main-content {
+        grid-template:
+            "scr scr" auto
+            "time time" minmax(0, 1fr)
+            "say say" auto
+            "last last" auto
+            "best avg" auto
+            "prog prog" 130px
+            "btns btns" auto / minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+/* ───────────────────────── Tiles ───────────────────────── */
+body[data-layout="tiles"] {
+    --tile: color-mix(in srgb, var(--text-muted) 15%, var(--bg-secondary));
+    --tile-accent: color-mix(in srgb, var(--accent-primary) 24%, var(--bg-secondary));
+    --tile-violet: color-mix(in srgb, var(--accent-secondary) 24%, var(--bg-secondary));
+    --tile-green: color-mix(in srgb, #22c55e 21%, var(--bg-secondary));
+    --tile-amber: color-mix(in srgb, #f59e0b 22%, var(--bg-secondary));
+    --tile-red: color-mix(in srgb, #ef4444 20%, var(--bg-secondary));
+}
+
+body[data-layout="tiles"] .card,
+body[data-layout="tiles"] .right-column .card:nth-child(n) {
+    border: 0;
+    background: var(--tile);
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+body[data-layout="tiles"] .right-column .card:nth-child(1) { background: var(--tile-green); }
+body[data-layout="tiles"] .right-column .card:nth-child(2) { background: var(--tile-violet); }
+
+body[data-layout="tiles"] .card-title,
+body[data-layout="tiles"] .best-label,
+body[data-layout="tiles"] .average-label {
+    color: var(--text-secondary);
+}
+
+body[data-layout="tiles"] .best-value,
+body[data-layout="tiles"] .average-value {
+    color: var(--text-primary);
+}
+
+/* The box itself takes the colour: orange while held, green when ready */
+body[data-layout="tiles"] #timerBox {
+    --timer-tile: var(--accent-primary);
+    --timer-tile-end: var(--accent-secondary);
+    border: 0;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--timer-tile) 46%, var(--bg-secondary)),
+        color-mix(in srgb, var(--timer-tile-end) 34%, var(--bg-secondary)));
+    box-shadow: none;
+}
+
+body[data-layout="tiles"] #timerBox.holding {
+    --timer-tile: #f97316;
+    --timer-tile-end: #f59e0b;
+}
+
+body[data-layout="tiles"] #timerBox.ready {
+    --timer-tile: #16a34a;
+    --timer-tile-end: #22c55e;
+}
+
+body[data-layout="tiles"] #timerBox:is(.holding, .ready) .timer-display {
+    color: var(--text-primary);
+    text-shadow: none;
+}
+
+body[data-layout="tiles"] .timer-container::before,
+body[data-layout="tiles"] .timer-container::after {
+    display: none;
+}
+
+body[data-layout="tiles"] .timer-hint {
+    color: var(--text-secondary);
+}
+
+body[data-layout="tiles"] .scramble-section {
+    border: 0;
+    border-radius: var(--border-radius);
+    background: var(--tile);
+    backdrop-filter: none;
+}
+
+body[data-layout="tiles"] .control-btn {
+    border: 0;
+    background: var(--tile);
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+body[data-layout="tiles"] #dnfBtn { background: var(--tile-violet); }
+body[data-layout="tiles"] #plusTwoBtn { background: var(--tile-amber); }
+body[data-layout="tiles"] #deleteBtn { background: var(--tile-red); }
+
+body[data-layout="tiles"] .new-scramble-btn {
+    border: 0;
+    background: var(--tile-accent);
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+@media (hover: hover) {
+    body[data-layout="tiles"] .control-btn:hover,
+    body[data-layout="tiles"] .new-scramble-btn:hover {
+        color: var(--text-primary);
+        filter: brightness(1.12);
+    }
+}
+
+body[data-layout="tiles"] .solve-item {
+    border: 0;
+    background: color-mix(in srgb, var(--text-muted) 13%, transparent);
+}
+
+@media (min-width: 1001px), (min-width: 701px) and (min-height: 501px) {
+    body[data-layout="tiles"] .control-window {
+        margin-left: auto;
+    }
+
+    body[data-layout="tiles"] .icon-btn,
+    body[data-layout="tiles"] .more-btn {
+        width: 50px;
+        height: 46px;
+        border: 0;
+        background: var(--tile);
+        color: var(--text-primary);
+    }
+
+    body[data-layout="tiles"] .icon-btn:hover,
+    body[data-layout="tiles"] .more-btn:hover {
+        filter: brightness(1.15);
+    }
+
+    body[data-layout="tiles"] .tg-promo-btn {
+        height: 46px;
+        border-radius: var(--border-radius-sm);
+    }
+
+    body[data-layout="tiles"] .bottom-left-buttons .export-btn {
+        height: 46px;
+    }
+
+    body[data-layout="tiles"] .streak-button {
+        height: 46px;
+        border: 0;
+        border-radius: var(--border-radius-sm);
+    }
+
+    body[data-layout="tiles"] .main-content {
+        grid-template:
+            "last scr best" auto
+            "last time best" minmax(0, 1fr)
+            "last time avg" minmax(0, 1fr)
+            "btns time avg" auto
+            "say prog net" minmax(150px, 24%) / minmax(220px, 1fr) minmax(0, 2.6fr) minmax(220px, 1fr);
+        gap: 12px;
+    }
+
+    body[data-layout="tiles"] .scramble-section {
+        padding: 0.9rem 1.2rem;
+        gap: 0.7rem;
+    }
+
+    body[data-layout="tiles"] .left-column .card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    body[data-layout="tiles"] .solves-list {
+        flex: 1;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    body[data-layout="tiles"] .solve-item {
+        flex: 1;
+        max-height: 60px;
+        padding: 0.2rem 0.9rem;
+    }
+
+    body[data-layout="tiles"] .right-column .card:nth-child(-n + 2) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    body[data-layout="tiles"] .best-times,
+    body[data-layout="tiles"] .averages {
+        flex: 1;
+        justify-content: space-evenly;
+    }
+
+    body[data-layout="tiles"] .best-value,
+    body[data-layout="tiles"] .average-value {
+        font-size: 1.35rem;
+    }
+
+    body[data-layout="tiles"] .control-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    body[data-layout="tiles"] .control-btn {
+        height: auto;
+        min-height: 44px;
+    }
+
+    /* The bot speaks in a tile of its own */
+    body[data-layout="tiles"] .commentary-text {
+        display: grid;
+        align-self: stretch;
+        justify-self: stretch;
+        place-content: center;
+        max-width: none;
+        padding: 0.8rem 1.1rem;
+        border-radius: var(--border-radius) var(--border-radius) var(--border-radius) 4px;
+        background: var(--tile-accent);
+        color: var(--text-primary);
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+    body[data-layout="tiles"] .main-content {
+        grid-template:
+            "scr scr" auto
+            "time time" minmax(0, 1fr)
+            "say say" auto
+            "best avg" auto
+            "last prog" 236px
+            "btns btns" auto / minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body[data-layout="tiles"] .control-buttons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    body[data-layout="tiles"] .control-window {
+        margin-left: 0;
+    }
+
+    body[data-layout="tiles"] .tg-promo-btn {
+        margin-left: auto;
+    }
+}
+
+/* ───────────────────────── Arena ───────────────────────── */
+/* The base font of the digits; a font chosen in the settings is stronger */
+:where(body[data-layout="arena"]) .timer-display {
+    font-family: 'Rajdhani', 'Manrope', sans-serif;
+    letter-spacing: 0;
+}
+
+body[data-layout="arena"] #timerBox {
+    border-width: 4px 0 0;
+    background:
+        repeating-linear-gradient(115deg, transparent 0 26px, color-mix(in srgb, var(--accent-primary) 4%, transparent) 26px 52px),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 13%, var(--bg-secondary)), var(--bg-secondary) 55%);
+}
+
+body[data-layout="arena"] #timerBox:not(.holding, .ready) {
+    border-color: var(--accent-primary);
+    box-shadow: var(--shadow-md);
+}
+
+body[data-layout="arena"] .timer-container::before,
+body[data-layout="arena"] .timer-container::after {
+    display: none;
+}
+
+body[data-layout="arena"] .timer-hold-progress {
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    height: 6px;
+    border-radius: 0;
+}
+
+body[data-layout="arena"] .card,
+body[data-layout="arena"] .scramble-section {
+    border: 0;
+    border-left: 3px solid color-mix(in srgb, var(--accent-primary) 65%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+    box-shadow: none;
+}
+
+body[data-layout="arena"] .solve-item {
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 22%, transparent);
+    border-radius: 0;
+    background: none;
+}
+
+body[data-layout="arena"] .control-btn,
+body[data-layout="arena"] .new-scramble-btn {
+    border: 0;
+    background: color-mix(in srgb, var(--text-muted) 20%, var(--bg-secondary));
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+body[data-layout="arena"] .control-btn {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+@media (hover: hover) {
+    body[data-layout="arena"] .control-btn:hover,
+    body[data-layout="arena"] .new-scramble-btn:hover {
+        background: var(--accent-primary);
+        color: #fff;
+        transform: none;
+    }
+}
+
+@media (min-width: 1001px), (min-width: 701px) and (min-height: 501px) {
+    body[data-layout="arena"] .app-container {
+        gap: 12px;
+        padding: 0 0 18px;
+    }
+
+    /* A bar across the whole window */
+    body[data-layout="arena"] .app-container::before {
+        content: '';
+        grid-area: 1 / 1 / 2 / 3;
+        border-bottom: 3px solid var(--accent-primary);
+        background: var(--bg-secondary);
+    }
+
+    body[data-layout="arena"] .header {
+        padding: 8px 0 11px 20px;
+    }
+
+    body[data-layout="arena"] .bottom-left-buttons {
+        z-index: 1;
+        padding: 8px 20px 11px 0;
+    }
+
+    body[data-layout="arena"] .streak-button,
+    body[data-layout="arena"] .tg-promo-btn {
+        border-radius: var(--border-radius-sm);
+    }
+
+    body[data-layout="arena"] .control-window,
+    body[data-layout="arena"] .header-icon-row {
+        gap: 2px;
+    }
+
+    body[data-layout="arena"] .control-window {
+        margin-left: auto;
+    }
+
+    body[data-layout="arena"] .icon-btn,
+    body[data-layout="arena"] .more-btn {
+        border: 0;
+        background: none;
+        color: var(--text-secondary);
+    }
+
+    body[data-layout="arena"] .icon-btn:hover,
+    body[data-layout="arena"] .more-btn:hover {
+        background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+        color: var(--text-primary);
+        transform: none;
+    }
+
+    body[data-layout="arena"] .main-content {
+        grid-template:
+            "scr scr scr scr scr" auto
+            "time time time time time" minmax(0, 1fr)
+            "btns btns say say net" auto
+            "last best avg prog net" auto / minmax(170px, 1.1fr) minmax(150px, 1fr) minmax(150px, 1fr) minmax(0, 1.4fr) minmax(220px, 280px);
+        gap: 12px;
+        padding: 0 20px;
+    }
+
+    body[data-layout="arena"] .scramble-section {
+        flex-direction: row;
+        gap: 1.4rem;
+        padding: 0.8rem 1.2rem;
+        text-align: left;
+    }
+
+    body[data-layout="arena"] .scramble-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    body[data-layout="arena"] .new-scramble-btn {
+        flex: none;
+        height: 44px;
+        margin: 0;
+    }
+
+    body[data-layout="arena"] .timer-display {
+        font-size: min(22cqw, 88cqh);
+        line-height: 0.86;
+    }
+
+    body[data-layout="arena"] .solves-list {
+        gap: 0;
+    }
+
+    body[data-layout="arena"] .solve-item {
+        padding: 0.22rem 0.1rem;
+    }
+
+    body[data-layout="arena"] .solve-item:last-child {
+        border-bottom: 0;
+    }
+
+    body[data-layout="arena"] .solve-item:hover {
+        transform: none;
+    }
+
+    body[data-layout="arena"] .solve-time {
+        font-size: 1rem;
+    }
+}
+
+/* Wide enough for the names beside the icons of the menu */
+@media (min-width: 1280px) {
+    body[data-layout="arena"] .icon-btn {
+        gap: 8px;
+        width: auto;
+        padding: 0 0.8rem;
+        font: 600 0.88rem 'Manrope', sans-serif;
+    }
+
+    body[data-layout="arena"] .icon-btn::after {
+        content: attr(title);
+    }
+}
+
+@media (min-width: 1001px) and (max-width: 1200px) {
+    body[data-layout="arena"] .main-content {
+        grid-template:
+            "scr scr scr scr" auto
+            "time time time time" minmax(0, 1fr)
+            "btns btns say net" auto
+            "last best avg net" auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) 230px;
+    }
+
+    body[data-layout="arena"] .right-column .card:nth-child(3) {
+        display: none;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+    body[data-layout="arena"] .main-content {
+        grid-template:
+            "scr scr scr" auto
+            "time time time" minmax(0, 1fr)
+            "say say say" auto
+            "last best avg" auto
+            "prog prog prog" 120px
+            "btns btns btns" auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body[data-layout="arena"] .scramble-section {
+        flex-wrap: wrap;
+    }
+
+    body[data-layout="arena"] .scramble-text {
+        flex-basis: 100%;
+        order: -1;
+    }
+
+    body[data-layout="arena"] .scramble-section .scramble-net {
+        flex: 1;
+        width: auto;
+    }
+}
+
+/* ═════════════════════════ Phones ═════════════════════════ */
+
+/* ── Minimal ── */
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
+    body[data-layout="minimal"] .control-window {
+        border-top-color: transparent;
+        background: none;
+        backdrop-filter: none;
+    }
+
+    body[data-layout="minimal"] .icon-btn::after,
+    body[data-layout="minimal"] .more-btn::after {
+        display: none;
+    }
+
+    body[data-layout="minimal"] .tab-icon,
+    body[data-layout="minimal"] .more-btn .ui-icon {
+        width: 27px;
+        height: 27px;
+    }
+
+    body[data-layout="minimal"] .bottom-left-buttons .auth-profile-btn {
+        border-color: transparent;
+        background: none;
+    }
+
+    body[data-layout="minimal"] .streak-button,
+    body[data-layout="minimal"] .tg-promo-btn {
+        border-color: transparent;
+        background: none;
+    }
+
+    body[data-layout="minimal"] .tg-promo-btn {
+        color: #2aabee;
+        font-size: 1.05rem;
+    }
+
+    body[data-layout="minimal"] .timer-container {
+        padding-inline: 0;
+    }
+
+    body[data-layout="minimal"] .timer-display {
+        font-size: clamp(4rem, 22vw, 8rem);
+    }
+
+    body[data-layout="minimal"] .right-column .card:nth-child(2) {
+        justify-content: center;
+        padding: 0;
+    }
+
+    body[data-layout="minimal"] .right-column .card-title {
+        display: none;
+    }
+
+    body[data-layout="minimal"] .averages {
+        gap: 0.2rem 1.4rem;
+    }
+
+    body[data-layout="minimal"] .average-value {
+        font-size: 1.05rem;
+    }
+}
+
+/* ── Studio: the menu floats over the page ── */
+@media (max-width: 700px) and (min-height: 501px) {
+    body[data-layout="studio"] .app-container {
+        --menu-height: 62px;
+        padding-bottom: calc(var(--menu-height) + var(--safe-bottom) + 12px);
+    }
+
+    body[data-layout="studio"] .control-window {
+        right: 12px;
+        bottom: calc(10px + var(--safe-bottom));
+        left: 12px;
+        height: var(--menu-height);
+        max-width: 536px;
+        margin: 0 auto;
+        padding: 0 8px;
+        border: 1px solid color-mix(in srgb, var(--accent-primary) 24%, transparent);
+        border-radius: 31px;
+        background:
+            linear-gradient(100deg, color-mix(in srgb, var(--accent-primary) 24%, transparent), color-mix(in srgb, var(--accent-secondary) 20%, transparent)),
+            color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+        box-shadow: var(--shadow-lg);
+    }
+
+    body[data-layout="studio"] .icon-btn,
+    body[data-layout="studio"] .more-btn {
+        height: 50px;
+        margin: auto 0;
+        border-radius: 25px;
+        color: var(--text-primary);
+    }
+
+    body[data-layout="studio"] .fire-menu-dropdown {
+        right: 0;
+        left: 0;
+        border-radius: 26px;
+    }
+
+    body[data-layout="studio"] .fire-menu-item {
+        border-radius: 17px;
+    }
+}
+
+/* The last five solves where the screen is high enough */
+@media (max-width: 700px) and (min-height: 760px) {
+    body[data-layout="studio"] .left-column {
+        gap: 10px;
+    }
+
+    body[data-layout="studio"] .left-column .card {
+        display: block;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    body[data-layout="studio"] .left-column .card-title,
+    body[data-layout="studio"] .solve-number {
+        display: none;
+    }
+
+    body[data-layout="studio"] .solves-list {
+        flex-direction: row;
+        gap: 6px;
+    }
+
+    body[data-layout="studio"] .solve-item {
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
+        padding: 0.5rem 0.1rem;
+        overflow: hidden;
+        border-radius: 13px;
+        background: var(--bg-card);
+    }
+
+    body[data-layout="studio"] .solve-time {
+        overflow: hidden;
+        font-size: 0.8rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+/* ── Tiles ── */
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
+    body[data-layout="tiles"] .control-window {
+        border-top: 0;
+        background: var(--bg-secondary);
+        backdrop-filter: none;
+    }
+
+    body[data-layout="tiles"] .icon-btn,
+    body[data-layout="tiles"] .more-btn {
+        margin: 6px 3px;
+        border-radius: 14px;
+        background: var(--tile);
+        color: var(--text-primary);
+    }
+
+    body[data-layout="tiles"] .streak-button {
+        border: 0;
+    }
+
+    body[data-layout="tiles"] .streak-button,
+    body[data-layout="tiles"] .tg-promo-btn,
+    body[data-layout="tiles"] .bottom-left-buttons .auth-profile-btn {
+        border-radius: 12px;
+    }
+}
+
+@media (max-width: 700px) and (min-height: 501px) {
+    body[data-layout="tiles"] .app-container {
+        --menu-height: 66px;
+    }
+
+    body[data-layout="tiles"] .control-window {
+        padding-inline: 9px;
+    }
+}
+
+/* Best results and averages: two tiles side by side */
+@media (max-width: 700px) and (min-height: 721px) {
+    body[data-layout="tiles"] .right-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body[data-layout="tiles"] .right-column .card:nth-child(-n + 2) {
+        display: block;
+        padding: 0.7rem 0.9rem;
+        border-radius: var(--border-radius);
+    }
+
+    body[data-layout="tiles"] .right-column .card-title {
+        margin-bottom: 0.35rem;
+        overflow: hidden;
+        font-size: 0.7rem;
+        letter-spacing: 0.04em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body[data-layout="tiles"] .best-times,
+    body[data-layout="tiles"] .averages {
+        flex-flow: column;
+        gap: 0.1rem;
+    }
+
+    body[data-layout="tiles"] .best-label,
+    body[data-layout="tiles"] .average-label {
+        font-size: 0.76rem;
+    }
+
+    body[data-layout="tiles"] .best-value,
+    body[data-layout="tiles"] .average-value {
+        font-size: 1rem;
+    }
+}
+
+/* ── Arena: the time on top, the scramble below, near the thumb ── */
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
+    body[data-layout="arena"] .header {
+        border-bottom: 3px solid var(--accent-primary);
+        background: var(--bg-secondary);
+    }
+
+    body[data-layout="arena"] .control-window {
+        border-top: 3px solid var(--accent-primary);
+        background: var(--bg-secondary);
+        backdrop-filter: none;
+    }
+
+    body[data-layout="arena"] .streak-button,
+    body[data-layout="arena"] .tg-promo-btn,
+    body[data-layout="arena"] .bottom-left-buttons .auth-profile-btn {
+        border-radius: 4px;
+    }
+
+    body[data-layout="arena"] .control-btn {
+        font-size: 0.72rem;
+        letter-spacing: 0.02em;
+    }
+
+    body[data-layout="arena"] .timer-display {
+        font-size: clamp(4.6rem, 25vw, 9rem);
+        line-height: 0.86;
+    }
+}
+
+@media (max-width: 700px) and (min-height: 501px) {
+    body[data-layout="arena"] .main-content {
+        padding-top: 10px;
+    }
+
+    body[data-layout="arena"] .center-column {
+        display: contents;
+    }
+
+    body[data-layout="arena"] .timer-container { order: 0; }
+    body[data-layout="arena"] .commentary-text { order: 1; }
+    body[data-layout="arena"] .right-column { order: 2; }
+    body[data-layout="arena"] .left-column { order: 3; }
+    body[data-layout="arena"] .scramble-section { order: 4; }
+}
+
+/* On its side: the timer on the left */
+@media (min-width: 501px) and (max-width: 1000px) and (max-height: 500px) {
+    body[data-layout="arena"] .main-content {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        padding-top: 8px;
+    }
+
+    body[data-layout="arena"] .timer-container {
+        grid-column: 1;
+    }
+
+    body[data-layout="arena"] .scramble-section {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    body[data-layout="arena"] .right-column,
+    body[data-layout="arena"] .left-column {
+        grid-column: 2;
+    }
+}
+
+/* Digits of a long time stay inside the box when the phone lies on its side */
+@media (min-width: 501px) and (max-width: 1000px) and (max-height: 500px) {
+    body[data-layout="minimal"] .timer-display {
+        font-size: min(8rem, 11.5vw);
+    }
+
+    body[data-layout="arena"] .timer-display {
+        font-size: min(8.5rem, 12vw);
+    }
+}
+
+/* Small phones: the longest scrambles are written a little smaller */
+@media (max-width: 375px) and (min-height: 601px) and (max-height: 660px) {
+    body:not([data-layout="classic"]) [data-length="huge"] .scramble-text {
+        font-size: 0.7rem;
+        line-height: 1.35;
+    }
+}
+
+/* The smallest phones with the longest scrambles */
+@media (max-width: 350px) and (max-height: 600px) {
+    body:not([data-layout="classic"]) [data-length="huge"] .scramble-text {
+        font-size: 0.6rem;
+    }
+
+    body:not([data-layout="classic"]) .timer-container {
+        min-height: 104px;
+    }
+}
