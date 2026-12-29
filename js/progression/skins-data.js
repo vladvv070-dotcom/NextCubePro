@@ -1,4 +1,4 @@
-/* Timer skin catalog. Prices and tiers are provisional until the shop launches. */
+/* Timer skin catalog. `paint` says how a skin is drawn, see timer-skin-effects.js. */
 (function () {
     // Full address: a relative one would be looked for next to the stylesheet
     const skinImage = file => new URL(`images/skins/${file}`, document.baseURI).href;
@@ -14,151 +14,134 @@
     const skins = [
         {
             id: 'custom-gradient',
+            paint: 'clip',
             tier: 'basic',
             price: 1000,
             name: { ru: 'Мой градиент', en: 'My Gradient' },
-            description: {
-                ru: 'Купите один раз, выберите три цвета и направление. После покупки настройки можно менять бесплатно.',
-                en: 'Buy once, choose three colors and a direction. Change the settings for free after purchase.'
-            },
-            source: 'configurable-css-gradient',
-            status: 'available'
+            description: { ru: 'Выбери три цвета и направление. После покупки менять их можно сколько угодно и бесплатно.', en: 'Choose three colors and a direction. Once bought, change them as often as you like for free.' }
         },
         {
             id: 'soft-cyan-pulse',
+            paint: 'glow',
             tier: 'basic',
             price: 800,
             name: { ru: 'Голубой импульс', en: 'Soft Cyan Pulse' },
             description: {
                 ru: 'Мягкое голубое свечение медленно усиливается и затихает на цифрах таймера.',
                 en: 'A soft cyan glow slowly brightens and fades on the timer digits.'
-            },
-            source: 'css-glow-pulse',
-            status: 'concept'
+            }
         },
         {
             id: 'neon-sign',
+            paint: 'chars',
             tier: 'animated',
             price: 3000,
             name: { ru: 'Неоновая вывеска', en: 'Neon Sign' },
             description: {
                 ru: 'Розовое неоновое свечение и мерцание цифр в стиле вывески.',
                 en: 'Pink neon glow and sign-like flicker on the timer digits.'
-            },
-            source: 'css-animation',
-            status: 'concept'
+            }
         },
         {
             id: 'blazing-glow',
+            paint: 'glow',
             tier: 'animated',
             price: 3200,
             name: { ru: 'Пылающее свечение', en: 'Blazing Glow' },
             description: {
                 ru: 'Цифры мерцают тёплым красно-оранжевым и жёлтым свечением, как раскалённый огонь.',
                 en: 'The digits flicker with a warm red, orange, and yellow glow like blazing fire.'
-            },
-            source: 'css-text-shadow-animation',
-            status: 'concept'
+            }
         },
         {
             id: 'linear-shine',
+            paint: 'clip',
             tier: 'animated',
             price: 2600,
             name: { ru: 'Сияющий блик', en: 'Linear Shine' },
             description: {
                 ru: 'Светлый градиентный блик непрерывно проходит по цифрам таймера.',
                 en: 'A bright gradient highlight continuously sweeps across the timer digits.'
-            },
-            source: 'css-animation',
-            status: 'concept'
+            }
         },
         {
             id: 'spectrum-glow',
+            paint: 'clip',
             tier: 'advanced',
             price: 6500,
             name: { ru: 'Спектральное свечение', en: 'Spectrum Glow' },
             description: {
                 ru: 'Переливающийся цветовой градиент с SVG-размытием и насыщенным свечением вокруг цифр.',
                 en: 'A shifting color gradient with SVG blur and saturated glow around the digits.'
-            },
-            source: 'svg-filter-css-animation',
-            status: 'concept'
+            }
         },
         {
             id: 'flowing-gradient',
+            paint: 'clip',
             tier: 'animated',
             price: 3500,
             name: { ru: 'Живой градиент', en: 'Flowing Gradient' },
             description: {
                 ru: 'Бесшовный градиент медленно проходит сквозь цифры таймера.',
                 en: 'A seamless gradient slowly flows through the timer digits.'
-            },
-            source: 'svg-pattern-animation',
-            status: 'concept'
+            }
         },
         {
             id: 'shimmering-neon',
+            paint: 'clip',
             tier: 'animated',
             price: 4400,
             name: { ru: 'Мерцающий неон', en: 'Shimmering Neon' },
             description: {
                 ru: 'Неоновый градиент с движущимся бликом и мягким световым ореолом внутри цифр.',
                 en: 'A neon gradient with a moving shimmer and soft glow inside the digits.'
-            },
-            source: 'css-shimmering-neon',
-            status: 'available'
+            }
         },
         {
             id: 'corgo-bounce',
+            paint: 'chars',
             tier: 'advanced',
             price: 7500,
             name: { ru: 'Хроматический отскок', en: 'Chromatic Bounce' },
             description: {
                 ru: 'Цифры подпрыгивают по очереди; градиент и контрастные цветные тени создают многослойный эффект.',
                 en: 'Digits bounce in sequence, with a gradient and offset color shadows creating a layered effect.'
-            },
-            source: 'css-per-character-animation',
-            status: 'concept'
+            }
         },
         {
             id: 'holographic-foil',
+            paint: 'clip',
             tier: 'advanced',
             price: 7800,
             name: { ru: 'Голографическая фольга', en: 'Holographic Foil' },
             description: {
                 ru: 'Радужные голографические полосы и мягкий блик, следующий за курсором.',
                 en: 'Rainbow holographic bands with a soft highlight that follows the pointer.'
-            },
-            source: 'css-pointer-reactive-gradient',
-            status: 'concept'
+            }
         },
         {
             id: 'fluid-gradient',
+            paint: 'gl',
             tier: 'advanced',
             price: 8000,
             name: { ru: 'Жидкий градиент', en: 'Fluid Gradient' },
             description: {
                 ru: 'Переливающаяся цветная поверхность внутри цифр смещается вслед за указателем.',
                 en: 'A flowing multicolor surface inside the digits shifts with the pointer.'
-            },
-            source: 'pointer-reactive-fluid-gradient',
-            status: 'available'
+            }
         },
         {
             id: 'legendary-metal-fx',
+            paint: 'gl',
             tier: 'legendary',
             price: 10000,
             name: { ru: 'Жидкий металл: мастерская', en: 'Liquid Metal FX Workshop' },
-            description: {
-                ru: '40 металлических пресетов, WebGL-шейдер и отдельные настраиваемые ячейки. Каждый слот покупается отдельно.',
-                en: '40 metal presets, a WebGL shader, and separately purchased configurable slots.'
-            },
-            source: 'webgl-liquid-metal-shader',
-            multiPurchase: true,
-            status: 'concept'
+            description: { ru: '40 живых металлов с тонкой настройкой. Каждая ячейка хранит один твой металл и покупается отдельно.', en: '40 living metals with fine tuning. Each slot keeps one metal of yours and is bought separately.' },
+            multiPurchase: true
         },
         {
             id: 'fire-fill',
+            paint: 'clip',
             tier: 'advanced',
             price: 7900,
             name: { ru: 'Живое пламя', en: 'Living Flame' },
@@ -166,13 +149,11 @@
                 ru: 'Анимированное пламя заполняет цифры таймера; огонь остаётся внутри их контура.',
                 en: 'Animated flames fill the timer digits and stay clipped to their shape.'
             },
-            source: 'animated-svg-texture',
-            assetType: 'animated-svg',
-            asset: skinImage('fire-fill.svg'),
-            status: 'concept'
+            asset: skinImage('fire-fill.svg')
         },
         {
             id: 'minecraft-dirt',
+            paint: 'texture',
             tier: 'textures',
             price: 1200,
             name: { ru: 'Земля Minecraft', en: 'Minecraft Dirt' },
@@ -180,12 +161,11 @@
                 ru: 'Пиксельная коричневая текстура земли Minecraft внутри цифр таймера.',
                 en: 'The pixelated brown Minecraft dirt texture fills the timer digits.'
             },
-            source: 'image-texture',
-            asset: skinImage('minecraft-dirt.jpg'),
-            status: 'concept'
+            asset: skinImage('minecraft-dirt.jpg')
         },
         {
             id: 'walnut-veneer',
+            paint: 'texture',
             tier: 'textures',
             price: 1700,
             name: { ru: 'Ореховый шпон', en: 'Walnut Veneer' },
@@ -193,12 +173,11 @@
                 ru: 'Тёплая натуральная древесная фактура на цифрах таймера.',
                 en: 'A warm, natural walnut grain across the timer digits.'
             },
-            source: 'image-texture',
-            asset: skinImage('walnut-veneer.webp'),
-            status: 'concept'
+            asset: skinImage('walnut-veneer.webp')
         },
         {
             id: 'rock-wall',
+            paint: 'texture',
             tier: 'textures',
             price: 2000,
             name: { ru: 'Каменная кладка', en: 'Stone Wall' },
@@ -206,12 +185,11 @@
                 ru: 'Шероховатая фактура тёмной каменной стены внутри цифр.',
                 en: 'A rough, dark stone-wall texture inside the digits.'
             },
-            source: 'image-texture',
-            asset: skinImage('rock-wall.webp'),
-            status: 'concept'
+            asset: skinImage('rock-wall.webp')
         },
         {
             id: 'rusty-metal',
+            paint: 'texture',
             tier: 'textures',
             price: 2200,
             name: { ru: 'Ржавая сталь', en: 'Rusty Steel' },
@@ -219,12 +197,11 @@
                 ru: 'Фактура потёртого ржавого металла заполняет цифры таймера.',
                 en: 'A worn, rusty metal texture fills the timer digits.'
             },
-            source: 'image-texture',
-            asset: skinImage('rusty-metal.webp'),
-            status: 'concept'
+            asset: skinImage('rusty-metal.webp')
         },
         {
             id: 'golden-lava',
+            paint: 'texture',
             tier: 'textures',
             price: 2500,
             name: { ru: 'Золотая лава', en: 'Golden Lava' },
@@ -232,11 +209,9 @@
                 ru: 'Золотистые светящиеся трещины и расплавленная фактура внутри цифр таймера.',
                 en: 'Glowing golden cracks and a molten surface fill the timer digits.'
             },
-            source: 'image-texture',
-            asset: skinImage('golden-lava.jpg'),
-            status: 'concept'
+            asset: skinImage('golden-lava.jpg')
         }
     ];
 
-    window.TIMER_SKIN_CATALOG = { tiers, skins, maxPrice: 10000 };
+    window.TIMER_SKIN_CATALOG = { tiers, skins };
 })();

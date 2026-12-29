@@ -1,0 +1,967 @@
+/* ============================================================
+   Next Cube Pro -- timer skins, the "Skins" tab of the shop, the metal workshop
+
+   #timerDisplay and .skin-digits (previews) get data-skin and data-paint
+   from js/progression/timer-skin-effects.js. All sizes are in em, so a
+   small preview and the big timer look the same.
+   ============================================================ */
+
+/* ───────────── Digits ───────────── */
+.skin-digits {
+    font-family: var(--timer-skin-font-family, 'Manrope', sans-serif);
+    font-size: 3.2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+
+.skin-demo {
+    position: relative;
+    display: block;
+}
+
+.skin-demo > .skin-digits {
+    display: block;
+}
+
+/* Drawn over the digits of the timer, see "chars" and "gl" */
+.skin-overlay {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.timer-display-wrap > .timer-display:not([data-skin]) ~ .skin-overlay {
+    display: none;
+}
+
+:is(#timerDisplay, .skin-digits):is([data-paint="clip"], [data-paint="texture"], [data-paint="gl"]) {
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+}
+
+/* Otherwise the glow of the ordinary digits shines through for a moment */
+#timerDisplay[data-skin] {
+    transition: none;
+}
+
+#timerDisplay[data-paint="chars"],
+.skin-live > .skin-digits[data-paint="gl"],
+.skin-live > #timerDisplay[data-paint="gl"] {
+    background: none;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+}
+
+/* My gradient; the same for liquid metal until its canvas is ready */
+:is(#timerDisplay, .skin-digits):is([data-skin="custom-gradient"], [data-skin="legendary-metal-fx"]) {
+    background-image: var(--skin-gradient);
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="fluid-gradient"] {
+    background-image: linear-gradient(105deg, #5b8bd9, #f4f4f4, #ff6a3d, #d98fa8);
+}
+
+/* A thin light edge keeps dark metals readable on a dark timer */
+.skin-canvas {
+    filter: drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.35));
+}
+
+body.light-theme .skin-canvas {
+    filter: drop-shadow(0 0 0.7px rgba(15, 23, 42, 0.7));
+}
+
+:is(#timerDisplay, .skin-digits)[data-paint="texture"] {
+    background-image: var(--skin-image);
+    background-size: 3em auto;
+    filter: brightness(var(--texture-light, 1.4)) drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.6));
+    animation: skin-texture-drift 30s linear infinite alternate;
+}
+
+body.light-theme :is(#timerDisplay, .skin-digits)[data-paint="texture"] {
+    filter: none;
+}
+
+:is(#timerDisplay, .skin-digits):is([data-skin="walnut-veneer"], [data-skin="minecraft-dirt"]) {
+    --texture-light: 1;
+}
+
+@keyframes skin-texture-drift {
+    from { background-position: 0 0; }
+    to { background-position: 3em 6em; }
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="fire-fill"] {
+    background-image: var(--skin-image), linear-gradient(0deg, #8c2400 0%, #ffb52e 48%, #fff0a1 58%, #ff7a00 76%, #c83200 100%);
+    background-size: 100% 100%;
+    filter: drop-shadow(0 0 0.1em rgba(255, 106, 0, 0.75));
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="linear-shine"] {
+    --shine-base: #fff;
+    --shine-light: #ffd400;
+    background-image: linear-gradient(100deg, var(--shine-base) 20%, var(--shine-light) 40%, var(--shine-light) 60%, var(--shine-base) 80%);
+    background-size: 200% auto;
+    animation: skin-slide 2.4s linear infinite;
+}
+
+body.light-theme :is(#timerDisplay, .skin-digits)[data-skin="linear-shine"] {
+    --shine-base: #1d2740;
+    --shine-light: #f59e0b;
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="flowing-gradient"] {
+    background-image: linear-gradient(90deg, #7c4dff, #e0303c 25%, #ff8a3d 50%, #d23a7a 75%, #7c4dff);
+    background-size: 200% auto;
+    animation: skin-slide 7s linear infinite;
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="shimmering-neon"] {
+    background-image: linear-gradient(110deg, #ff416c, #ff416c 18%, #fff 28%, #4b7bec 42%, #8b5cf6 62%, #ff416c 82%, #ff416c);
+    background-size: 200% auto;
+    filter: drop-shadow(0 0 0.09em rgba(192, 74, 255, 0.75));
+    animation: skin-slide 4s linear infinite;
+}
+
+body.light-theme :is(#timerDisplay, .skin-digits)[data-skin="shimmering-neon"] {
+    background-image: linear-gradient(110deg, #ff416c, #ff416c 18%, #ffb3c4 28%, #4b7bec 42%, #8b5cf6 62%, #ff416c 82%, #ff416c);
+}
+
+@keyframes skin-slide {
+    from { background-position: 0 0; }
+    to { background-position: -200% 0; }
+}
+
+@property --skin-hue {
+    syntax: '<number>';
+    initial-value: 0;
+    inherits: false;
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="spectrum-glow"] {
+    background-image: linear-gradient(90deg, hsl(calc(var(--skin-hue) * 1turn) 95% 65%), hsl(calc(var(--skin-hue) * 1turn + 90deg) 95% 65%));
+    filter: url(#skin-spectrum-glow);
+    animation: skin-hue 5s linear infinite;
+}
+
+body.light-theme :is(#timerDisplay, .skin-digits)[data-skin="spectrum-glow"] {
+    background-image: linear-gradient(90deg, hsl(calc(var(--skin-hue) * 1turn) 85% 48%), hsl(calc(var(--skin-hue) * 1turn + 90deg) 85% 48%));
+}
+
+@keyframes skin-hue {
+    to { --skin-hue: 1; }
+}
+
+@property --holo-drift {
+    syntax: '<percentage>';
+    initial-value: 0%;
+    inherits: false;
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="holographic-foil"] {
+    background-image:
+        radial-gradient(circle at var(--holo-x, 50%) var(--holo-y, 50%), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 42%),
+        repeating-linear-gradient(-22deg, hsl(283 65% 66%) 6%, hsl(2 85% 68%) 12%, hsl(48 85% 60%) 18%, hsl(120 55% 58%) 24%, hsl(176 60% 55%) 30%, hsl(228 100% 78%) 36%, hsl(283 65% 66%) 42%);
+    background-size: 100% 100%, 300% 400%;
+    background-position: 0 0, calc(var(--holo-x, 50%) + var(--holo-drift)) var(--holo-y, 50%);
+    animation: skin-holo 9s ease-in-out infinite alternate;
+}
+
+body.light-theme :is(#timerDisplay, .skin-digits)[data-skin="holographic-foil"] {
+    filter: saturate(1.35) brightness(0.86);
+}
+
+@keyframes skin-holo {
+    to { --holo-drift: 60%; }
+}
+
+:is(#timerDisplay, .skin-digits)[data-paint="glow"] {
+    color: var(--glow-color);
+    -webkit-text-fill-color: var(--glow-color);
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="soft-cyan-pulse"] {
+    --glow-color: #83edff;
+    text-shadow: 0 0 0.05em rgba(75, 220, 255, 0.5), 0 0 0.16em rgba(27, 177, 255, 0.35);
+    animation: skin-cyan 3s ease-in-out infinite;
+}
+
+body.light-theme :is(#timerDisplay, .skin-digits)[data-skin="soft-cyan-pulse"] {
+    --glow-color: #0aa5cf;
+}
+
+@keyframes skin-cyan {
+    50% { text-shadow: 0 0 0.08em rgba(158, 248, 255, 0.95), 0 0 0.24em rgba(27, 177, 255, 0.8), 0 0 0.42em rgba(0, 170, 255, 0.45); }
+}
+
+:is(#timerDisplay, .skin-digits)[data-skin="blazing-glow"] {
+    --glow-color: #ff7300;
+    text-shadow: 0 0.03em 0.18em red, 0 0 0.1em orange, 0 -0.05em 0.08em yellow, 0 -0.1em 0.25em rgba(255, 220, 0, 0.7);
+    animation: skin-blaze 1.6s linear infinite alternate;
+}
+
+@keyframes skin-blaze {
+    25% { text-shadow: 0 0.03em 0.25em red, 0 0 0.18em orange, -0.02em -0.05em 0.06em yellow, 0.03em -0.13em 0.2em rgba(255, 220, 0, 0.75); }
+    50% { text-shadow: 0 0.03em 0.16em red, 0 -0.04em 0.1em orange, 0.03em -0.09em 0.09em yellow, -0.03em -0.16em 0.24em rgba(255, 220, 0, 0.6); }
+    75% { text-shadow: 0 0.03em 0.22em red, 0 -0.03em 0.12em orange, -0.03em -0.08em 0.09em yellow, 0.02em -0.18em 0.28em rgba(255, 220, 0, 0.55); }
+    100% { text-shadow: 0 0.03em 0.18em red, 0 0 0.12em orange, 0.02em -0.05em 0.06em yellow, -0.02em -0.12em 0.22em rgba(255, 220, 0, 0.7); }
+}
+
+/* One element per character */
+.skin-char {
+    position: relative;
+    display: inline-block;
+}
+
+.skin-digits[data-skin="neon-sign"] {
+    --neon-tube: #ffe6ff;
+    --neon-light: 0 0 0.05em #ffe6ff, 0 0 0.14em #ff65bd, 0 0 0.3em #ff2483;
+    color: var(--neon-tube);
+    -webkit-text-fill-color: currentcolor;
+    text-shadow: var(--neon-light);
+}
+
+body.light-theme .skin-digits[data-skin="neon-sign"] {
+    --neon-tube: #ff2f94;
+    --neon-light: 0 0 0.06em rgba(255, 101, 189, 0.9), 0 0 0.2em rgba(255, 36, 131, 0.5);
+}
+
+.skin-char.slow-flicker { animation: skin-neon-flicker 9s 1s linear infinite; }
+.skin-char.fast-flicker { animation: skin-neon-flicker 4s 2s linear infinite; }
+
+@keyframes skin-neon-flicker {
+    0%, 27%, 34%, 36%, 80%, 86%, 88%, 100% { color: var(--neon-tube); text-shadow: var(--neon-light); }
+    28%, 33%, 81%, 85% { color: #b0246a; text-shadow: none; }
+}
+
+.skin-digits[data-skin="corgo-bounce"] .skin-char {
+    -webkit-text-fill-color: #f8f4ff;
+    text-shadow:
+        -0.012em -0.012em 0 #ff0073, 0.012em -0.012em 0 #ff0073, -0.012em 0.012em 0 #ff0073,
+        0.015em 0.015em 0 #ff0073, 0.03em 0.03em 0 #4cffd1, 0.045em 0.045em 0 #4cffd1, 0.06em 0.06em 0 #2fd6ad;
+    animation: skin-bounce 2s cubic-bezier(0.64, 0.57, 0.67, 1.53) calc(var(--char-index) * 0.1s) infinite;
+}
+
+.skin-digits[data-skin="corgo-bounce"] .skin-char::after {
+    content: attr(data-char);
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, #7303c0, #ec38bc, #ffb3f0) calc(var(--char-index) * 22%) 0 / 400% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    clip-path: polygon(0 55%, 100% 35%, 100% 100%, 0 100%);
+}
+
+@keyframes skin-bounce {
+    0%, 64%, 100% { transform: none; }
+    10% { transform: scale(1.1, 0.9); }
+    30% { transform: scale(0.92, 1.08) translateY(-0.15em); }
+    50% { transform: scale(1.05, 0.95); }
+    57% { transform: translateY(-0.04em); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#timerDisplay, .skin-digits)[data-skin],
+    .skin-digits .skin-char {
+        animation: none;
+    }
+}
+
+/* ───────────── Pieces shared by the tab and the workshop ───────────── */
+/* The stage has the colour of the timer itself */
+.skin-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 124px;
+    overflow: hidden;
+    border-radius: var(--border-radius-sm);
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent-primary) 13%, var(--bg-secondary)), var(--bg-secondary) 72%);
+}
+
+/* The last card of an incomplete row takes the whole row */
+.skin-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.skin-card {
+    flex: 1 1 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+    padding: 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 18%, transparent);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.light-theme .skin-card {
+    background: #fff;
+}
+
+.skin-card.is-active {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+
+@media (hover: hover) {
+    .skin-card:not(.is-active):hover {
+        border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+}
+
+.skin-card.is-wide,
+.skin-card.is-metal {
+    flex-basis: 100%;
+}
+
+.skin-copy {
+    flex: 1;
+    padding: 0 0.25rem;
+}
+
+.skin-copy h5,
+.metal-new-slot h5 {
+    color: var(--text-primary);
+    font: 800 0.95rem/1.3 'Manrope', sans-serif;
+}
+
+.skin-copy p {
+    margin-top: 0.25rem;
+    color: var(--text-secondary);
+    font: 500 0.78rem/1.45 'Manrope', sans-serif;
+}
+
+.skin-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    min-height: 40px;
+    padding: 0 0 0 0.25rem;
+}
+
+.skin-foot-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.skin-price,
+.skin-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-primary);
+    font: 800 0.88rem 'Manrope', sans-serif;
+}
+
+.skin-status {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.skin-status.active {
+    color: var(--accent-primary);
+}
+
+.skin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 45%, transparent);
+    border-radius: var(--border-radius-sm);
+    background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+    color: var(--text-primary);
+    font: 750 0.8rem 'Manrope', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+.skin-btn:hover:not(:disabled) {
+    border-color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 26%, transparent);
+}
+
+.skin-btn.buy {
+    border-color: transparent;
+    background: var(--accent-primary);
+    color: #fff;
+}
+
+.skin-btn.buy:hover:not(:disabled) {
+    background: var(--accent-primary);
+    filter: brightness(1.1);
+}
+
+.skin-btn.quiet,
+.skin-btn:disabled {
+    border-color: color-mix(in srgb, var(--text-muted) 32%, transparent);
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.skin-btn:disabled {
+    cursor: not-allowed;
+}
+
+.skin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 26%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: 700 0.78rem 'Manrope', sans-serif;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.skin-chip:hover:not(:disabled),
+.skin-chip.active {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.skin-chip.active {
+    background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+}
+
+.skin-chip:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.skin-chip small {
+    color: var(--text-muted);
+    font: inherit;
+}
+
+:is(.skin-btn, .skin-chip, .metal-preset):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+/* ───────────── The tab ───────────── */
+.skin-now {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.3rem;
+    margin-bottom: 1.1rem;
+    padding: 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+}
+
+.skin-now .skin-stage {
+    height: 150px;
+}
+
+.skin-now .skin-digits {
+    font-size: 4.2rem;
+}
+
+.skin-now-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    min-width: 0;
+    font-family: 'Manrope', sans-serif;
+}
+
+.skin-now-copy > span,
+.skin-now-copy > small {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.skin-now-copy > strong {
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.skin-now-copy > .skin-btn {
+    margin-top: 0.5rem;
+}
+
+.skin-chips {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+}
+
+.skin-tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+}
+
+.skin-tier-title {
+    margin-bottom: 0.7rem;
+    color: var(--text-secondary);
+    font: 800 0.9rem 'Manrope', sans-serif;
+}
+
+.skin-metal-samples {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.skin-metal-samples .skin-stage {
+    height: 104px;
+}
+
+.skin-metal-samples .skin-digits {
+    font-size: 2.5rem;
+}
+
+.skin-gradient-editor {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr);
+    align-items: end;
+    gap: 0.9rem;
+    padding: 0 0.25rem;
+}
+
+.skin-gradient-editor label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    color: var(--text-secondary);
+    font: 700 0.76rem 'Manrope', sans-serif;
+}
+
+.skin-gradient-editor input[type="color"] {
+    width: 100%;
+    height: 38px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+    border-radius: 10px;
+    background: none;
+    cursor: pointer;
+}
+
+.skin-gradient-editor input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.skin-gradient-editor input[type="color"]::-webkit-color-swatch { border: 0; }
+
+.skin-gradient-direction > span {
+    display: flex;
+    justify-content: space-between;
+}
+
+.skin-gradient-direction .slider {
+    margin: 15px 0;
+}
+
+.skin-gradient-direction output,
+.metal-settings output {
+    color: var(--text-primary);
+}
+
+/* Preview in the "Confirm purchase" window */
+.shop-confirm-icon.skin-preview-mode {
+    width: 100%;
+    height: 132px;
+    border: 0;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent-primary) 13%, var(--bg-secondary)), var(--bg-secondary) 72%);
+    box-shadow: none;
+}
+
+.shop-confirm-icon.skin-preview-mode .skin-digits {
+    font-size: 3.6rem;
+}
+
+/* ───────────── The workshop ───────────── */
+.metal-fx-overlay {
+    z-index: 1040;
+}
+
+.metal-modal .settings-header-new {
+    gap: 0.9rem;
+}
+
+.metal-modal .settings-title-new {
+    flex: 1;
+    min-width: 0;
+}
+
+.metal-library {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 1.4rem 2rem 2rem;
+}
+
+.metal-library .skin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+
+.metal-copy {
+    margin-bottom: 1.2rem;
+    color: var(--text-secondary);
+    font: 500 0.88rem/1.5 'Manrope', sans-serif;
+}
+
+.metal-new-slot {
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 222px;
+    border-style: dashed;
+}
+
+.metal-new-slot-plus {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    color: var(--accent-primary);
+    font: 500 1.7rem/1 'Manrope', sans-serif;
+}
+
+.metal-editor {
+    flex: 1;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1.15fr) minmax(0, 1fr);
+    min-height: 0;
+}
+
+.metal-editor.hidden,
+.metal-library.hidden {
+    display: none;
+}
+
+.metal-editor h3 {
+    color: var(--text-primary);
+    font: 800 0.95rem 'Manrope', sans-serif;
+}
+
+.metal-editor-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    min-width: 0;
+    overflow: auto;
+    padding: 1.4rem 1.4rem 1.4rem 2rem;
+}
+
+.metal-preview {
+    flex: 1 0 170px;
+    max-height: 270px;
+}
+
+.metal-preview .skin-digits {
+    font-size: clamp(4rem, 9vw, 6.2rem);
+}
+
+.metal-tune {
+    display: grid;
+    gap: 0.8rem;
+}
+
+.metal-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 1rem 1.4rem;
+}
+
+.metal-settings label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    color: var(--text-secondary);
+    font: 700 0.78rem 'Manrope', sans-serif;
+}
+
+.metal-settings label > span {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.metal-settings b {
+    font-weight: inherit;
+}
+
+.metal-settings .skin-chip {
+    justify-self: start;
+}
+
+.metal-presets-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid color-mix(in srgb, var(--text-muted) 18%, transparent);
+}
+
+.metal-presets-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.4rem 1.4rem 0.9rem;
+}
+
+.metal-presets-head h3 {
+    flex: 1;
+}
+
+.metal-presets {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    grid-auto-rows: max-content;
+    gap: 10px;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 1.4rem 1.4rem;
+}
+
+.metal-preset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+    padding: 6px 6px 9px;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 20%, transparent);
+    border-radius: 15px;
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metal-preset:hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 60%, transparent);
+}
+
+.metal-preset.active {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 28%, transparent);
+}
+
+.metal-preset .skin-stage {
+    width: 100%;
+    height: 66px;
+    border-radius: 10px;
+}
+
+.metal-preset .skin-digits {
+    font-size: 2.15rem;
+}
+
+.metal-preset-name {
+    color: var(--text-secondary);
+    font: 700 0.74rem/1.25 'Manrope', sans-serif;
+    text-align: center;
+}
+
+.metal-preset.active .metal-preset-name {
+    color: var(--text-primary);
+}
+
+.metal-save-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.2rem;
+    padding: 0.9rem 2rem;
+    border-top: 1px solid color-mix(in srgb, var(--text-muted) 18%, transparent);
+}
+
+.metal-save-bar p {
+    color: var(--text-secondary);
+    font: 500 0.8rem/1.4 'Manrope', sans-serif;
+}
+
+.metal-save-bar .skin-btn {
+    flex: none;
+    min-height: 44px;
+    padding: 0.6rem 1.5rem;
+}
+
+/* ───────────── Phones ───────────── */
+@media (max-width: 760px) {
+    .skin-now {
+        gap: 0.9rem;
+    }
+
+    .skin-now .skin-stage {
+        height: 118px;
+    }
+
+    .skin-now .skin-digits {
+        font-size: 2.9rem;
+    }
+
+    .skin-now-copy > strong {
+        font-size: 1.02rem;
+    }
+
+    .skin-metal-samples {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .skin-metal-samples .skin-stage {
+        height: 82px;
+    }
+
+    .skin-gradient-editor {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .skin-gradient-direction {
+        grid-column: 1 / -1;
+    }
+
+    .skin-foot .skin-btn {
+        min-height: 44px;
+    }
+
+    .metal-modal {
+        width: calc(100vw - 1rem);
+        height: calc(100dvh - 1rem);
+        max-height: none;
+    }
+
+    .metal-library {
+        padding: 1rem;
+    }
+
+    /* The preview stays in sight, the metals are a strip under it */
+    .metal-editor {
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+    }
+
+    .metal-editor-main,
+    .metal-presets-side {
+        display: contents;
+    }
+
+    .metal-preview {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        flex: 0 0 auto;
+        order: 1;
+        height: clamp(96px, 21dvh, 150px);
+        border-radius: 0;
+    }
+
+    .metal-presets-head {
+        order: 2;
+        padding: 1rem 1rem 0.7rem;
+    }
+
+    .metal-presets {
+        order: 3;
+        flex: none;
+        grid-template: repeat(2, max-content) / none;
+        grid-auto-flow: column;
+        grid-auto-columns: 112px;
+        overflow: auto hidden;
+        scrollbar-width: none;
+        padding: 4px 1rem 0.8rem;
+    }
+
+    .metal-tune {
+        order: 4;
+        padding: 0.8rem 1rem 1.2rem;
+    }
+
+    .metal-save-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        order: 5;
+        gap: 0.8rem;
+        margin-top: auto;
+        padding: 0.7rem 1rem;
+        background: var(--bg-primary);
+    }
+}
+
+@media (max-width: 420px) {
+    .metal-save-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .metal-save-bar p {
+        text-align: center;
+    }
+
+    .metal-settings {
+        gap: 0.9rem 1rem;
+    }
+}
+
+/* A phone on its side */
+@media (max-width: 1000px) and (max-height: 500px) {
+    .metal-modal {
+        width: calc(100vw - 1rem);
+        height: calc(100dvh - 1rem);
+        max-height: none;
+    }
+
+    .metal-modal .settings-header-new {
+        padding: 0.5rem 1rem;
+    }
+
+    .metal-editor-main,
+    .metal-presets-head {
+        padding: 0.8rem 1rem;
+    }
+
+    .metal-library {
+        padding: 1rem;
+    }
+
+    .metal-preview {
+        flex-basis: 112px;
+    }
+
+    .metal-save-bar {
+        padding: 0.4rem 1rem;
+    }
+}

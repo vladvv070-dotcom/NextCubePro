@@ -1,4 +1,6 @@
-/* Liquid metal shader renderer adapted from Cintzel Ultimate Metal FX (MIT); see third-party-licenses/. */
+/* Liquid metal shader adapted from Cintzel Ultimate Metal FX (MIT); see third-party-licenses/. */
+/* One WebGL context draws every metal on the page (the timer, the slots, all presets of the
+   workshop) and copies the result to small ordinary canvases: a browser allows few contexts. */
 (() => {
     const vertexShader = `
         attribute vec2 position;
@@ -6,7 +8,11 @@
         void main(){ v_uv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }
     `;
     const fragmentShader = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
         precision mediump float;
+        #endif
         uniform float u_time; uniform vec2 u_mouse; uniform vec2 u_resolution;
         uniform float u_scale; uniform float u_complexity; uniform float u_contrast;
         uniform float u_flow_type; uniform float u_hue_shift; uniform float u_light_mode;
@@ -26,41 +32,231 @@
           float spec=pow(max(dot(normal,halfDir),0.),50.*max(.01,u_contrast));float angle=dot(normal.xy,vec2(1.))*.5+.5;float coord=angle+h*.05;
           vec3 col=texture2D(u_gradient,vec2(coord,.5)).rgb;if(u_hue_shift>0.)col=hueShift(col,u_hue_shift);col+=vec3(spec);col*=smoothstep(-.3,.7,h*.5+.5);
           if(u_light_mode>.5)col=mix(col,vec3(1.)-col,.15);
-          gl_FragColor=vec4(col,alpha);
+          col=clamp(col,0.,1.);gl_FragColor=vec4(col*alpha,alpha);
         }
     `;
-    const presets = () => window.LEGENDARY_METAL_PRESETS || [];
+    const DEFAULT_COLORS = ['#fff', '#ccc', '#999', '#555', '#000', '#555', '#fff'];
+    const stillMedia = matchMedia('(prefers-reduced-motion: reduce)');
+
     class LegendaryMetalRenderer {
-        constructor(){this.gl=null;this.program=null;this.host=null;this.maskElement=null;this.canvas=null;this.maskCanvas=document.createElement('canvas');this.maskContext=this.maskCanvas.getContext('2d');this.maskTexture=null;this.gradientTexture=null;this.frame=0;this.config=null;this.currentPhysics=null;this.targetMouse={x:.5,y:.5};this.currentMouse={x:.5,y:.5};this.maskStamp='';this.previewText=null;this.failure=null;this._move=e=>this._pointerMove(e);this._resize=()=>this._resizeCanvas();}
-        _shader(type,source){const gl=this.gl,s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'Shader compilation failed');return s;}
-        _init(){
-            if(this.gl)return true;
-            this.canvas=document.createElement('canvas');this.canvas.className='legendary-metal-canvas';this.canvas.setAttribute('aria-hidden','true');
-            this.gl=this.canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false})||this.canvas.getContext('experimental-webgl',{alpha:true,antialias:true});
-            if(!this.gl)throw new Error('WebGL is not available');
-            const gl=this.gl;this.program=gl.createProgram();gl.attachShader(this.program,this._shader(gl.VERTEX_SHADER,vertexShader));gl.attachShader(this.program,this._shader(gl.FRAGMENT_SHADER,fragmentShader));gl.linkProgram(this.program);
-            if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(this.program)||'Shader link failed');
-            gl.useProgram(this.program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-            const pos=gl.getAttribLocation(this.program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-            this.maskTexture=this._texture();this.gradientTexture=this._texture();
-            gl.uniform1i(gl.getUniformLocation(this.program,'u_mask'),0);gl.uniform1i(gl.getUniformLocation(this.program,'u_gradient'),1);
-            gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
-            this._makeGradientTexture();return true;
+        constructor() {
+            this.views = new Map();
+            this.gl = null;
+            this.broken = false;
+            this.lost = false; // the browser took the graphics away for a while
+            this.frame = 0;
+            this.tick = 0;
+            this.onscreen = new IntersectionObserver(entries => entries.forEach(entry => {
+                const view = this.views.get(entry.target);
+                if (view) view.onscreen = entry.isIntersecting;
+            }));
         }
-        _texture(){const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;}
-        _makeGradientTexture(){const gl=this.gl,c=document.createElement('canvas');c.width=512;c.height=1;const ctx=c.getContext('2d'),colors=this.config?.colors?.length?this.config.colors:['#111','#222','#333','#000','#101'];const gradient=ctx.createLinearGradient(0,0,c.width,0);colors.forEach((color,i)=>gradient.addColorStop(i/Math.max(1,colors.length-1),color));ctx.fillStyle=gradient;ctx.fillRect(0,0,c.width,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.gradientTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);}
-        setConfig(config){const next=JSON.stringify(config);if(next===this.configStamp)return;this.configStamp=next;this.config=JSON.parse(next);const p=this._preset();this.targetPhysics={scale:Number(this.config.scale??p.physics.scale),complexity:Number(this.config.complexity??p.physics.complexity),contrast:Number(this.config.contrast??p.physics.contrast),flow:Number(this.config.flow??p.physics.flow)};if(!this.currentPhysics)this.currentPhysics={...this.targetPhysics};if(this.gl)this._makeGradientTexture();}
-        _preset(){return presets().find(p=>p.name===this.config?.presetName)||presets().find(p=>p.name==='Obsidian')||presets()[0];}
-        mount(host,maskElement,config,previewText=null){try{this._init();if(this.host&&this.host!==host){this.host.removeEventListener('pointermove',this._move);this.host.classList.remove('legendary-metal-host');}this.host=host;this.maskElement=maskElement;this.previewText=previewText;this.setConfig(config);if(this.canvas.parentElement!==host)host.appendChild(this.canvas);host.classList.add('legendary-metal-host');window.addEventListener('resize',this._resize);host.removeEventListener('pointermove',this._move);host.addEventListener('pointermove',this._move);this._resizeCanvas();this._refreshMask(true);if(!this.frame)this.frame=requestAnimationFrame(t=>this._draw(t));return true;}catch(error){console.error('Metal FX could not start:',error);this.failure=error;this.unmount();return false;}}
-        unmount(){if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;window.removeEventListener('resize',this._resize);this.host?.removeEventListener('pointermove',this._move);this.host?.classList.remove('legendary-metal-host');this.canvas?.remove();this.host=null;this.maskElement=null;this.previewText=null;this.maskStamp='';this.configStamp='';}
-        _uniform1f(name,value){const gl=this.gl;gl.uniform1f(gl.getUniformLocation(this.program,name),value);}
-        _uniform2f(name,x,y){const gl=this.gl;gl.uniform2f(gl.getUniformLocation(this.program,name),x,y);}
-        _resizeCanvas(){if(!this.host||!this.gl)return;const r=this.host.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.canvas.style.width=`${r.width}px`;this.canvas.style.height=`${r.height}px`;this.gl.viewport(0,0,w,h);this.maskStamp='';this._refreshMask(true);}}
-        _refreshMask(force=false){if(!this.host||!this.maskElement||!this.gl)return;const r=this.host.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr)),cs=getComputedStyle(this.maskElement),isCountdown=this.maskElement.classList.contains('inspection-countdown'),text=this.previewText??this.maskElement.textContent.trim(),stamp=[text,w,h,cs.font,cs.letterSpacing,cs.textAlign,cs.lineHeight,isCountdown].join('|');if(!force&&stamp===this.maskStamp)return;this.maskStamp=stamp;this.maskCanvas.width=w;this.maskCanvas.height=h;const ctx=this.maskContext;ctx.clearRect(0,0,w,h);if(!isCountdown){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font=cs.font||`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;ctx.textAlign=cs.textAlign==='left'?'left':cs.textAlign==='right'?'right':'center';ctx.textBaseline='middle';if('letterSpacing' in ctx)ctx.letterSpacing=cs.letterSpacing;ctx.fillStyle='#fff';ctx.fillText(text,ctx.textAlign==='left'?0:ctx.textAlign==='right'?r.width:r.width/2,r.height/2);}const gl=this.gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.maskTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.maskCanvas);}
-        _pointerMove(e){const r=this.host?.getBoundingClientRect();if(!r)return;this.targetMouse.x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));this.targetMouse.y=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));}
-        _draw(now){if(!this.gl||!this.host)return;this.frame=requestAnimationFrame(t=>this._draw(t));this._resizeCanvas();this._refreshMask();const gl=this.gl,c=this.config||{},p=this._preset(),speed=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.max(0,Number(c.speed??.5));this.currentPhysics=this.currentPhysics||{...p.physics};for(const key of ['scale','complexity','contrast'])this.currentPhysics[key]+=(Number(c[key]??p.physics[key])-this.currentPhysics[key])*.05;
-            gl.useProgram(this.program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.maskTexture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.gradientTexture);
-            this._uniform1f('u_time',now*.001*speed);this._uniform1f('u_scale',this.currentPhysics.scale);this._uniform1f('u_complexity',this.currentPhysics.complexity);this._uniform1f('u_contrast',this.currentPhysics.contrast);this._uniform1f('u_flow_type',Number(c.flow??p.physics.flow));this._uniform1f('u_hue_shift',Number(c.hue??0));this._uniform1f('u_light_mode',c.lightMode?1:0);this.currentMouse.x+=(this.targetMouse.x-this.currentMouse.x)*.05;this.currentMouse.y+=(this.targetMouse.y-this.currentMouse.y)*.05;this._uniform2f('u_mouse',this.currentMouse.x,this.currentMouse.y);this._uniform2f('u_resolution',this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+
+        // For browsers without WebGL and for the first moment
+        gradient(config) {
+            const colors = config?.colors?.length ? config.colors : DEFAULT_COLORS;
+            return `linear-gradient(110deg, ${colors.join(', ')})`;
+        }
+
+        _shader(type, source) {
+            const gl = this.gl, shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || 'Shader compilation failed');
+            return shader;
+        }
+
+        _init() {
+            if (this.gl) return true;
+            if (this.broken || this.lost) return false;
+            try {
+                if (!this.canvas) {
+                    this.canvas = document.createElement('canvas');
+                    this.canvas.addEventListener('webglcontextlost', event => {
+                        event.preventDefault();
+                        this.gl = null;
+                        this.lost = true;
+                        this.views.forEach(view => {
+                            view.mask.texture = view.gradientTexture = null;
+                            view.dirty = view.recolor = true;
+                            view.host.classList.remove('skin-live');
+                        });
+                    });
+                    this.canvas.addEventListener('webglcontextrestored', () => {
+                        this.lost = false;
+                        if (this._init()) this._run();
+                    });
+                }
+                const gl = this.gl = this.canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true });
+                if (!gl) throw new Error('WebGL is not available');
+                const program = gl.createProgram();
+                gl.attachShader(program, this._shader(gl.VERTEX_SHADER, vertexShader));
+                gl.attachShader(program, this._shader(gl.FRAGMENT_SHADER, fragmentShader));
+                gl.linkProgram(program);
+                if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'Shader link failed');
+                gl.useProgram(program);
+                gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+                const position = gl.getAttribLocation(program, 'position');
+                gl.enableVertexAttribArray(position);
+                gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+                this.uniforms = {};
+                for (const name of ['time', 'mouse', 'resolution', 'scale', 'complexity', 'contrast', 'flow_type', 'hue_shift', 'light_mode', 'gradient', 'mask']) {
+                    this.uniforms[name] = gl.getUniformLocation(program, `u_${name}`);
+                }
+                gl.uniform1i(this.uniforms.mask, 0);
+                gl.uniform1i(this.uniforms.gradient, 1);
+                gl.clearColor(0, 0, 0, 0);
+                return true;
+            } catch (error) {
+                console.warn('Metal FX could not start:', error.message);
+                this.gl = null;
+                this.broken = true;
+                return false;
+            }
+        }
+
+        _upload(unit, texture, image, flip) {
+            const gl = this.gl, target = texture || gl.createTexture();
+            gl.activeTexture(unit);
+            gl.bindTexture(gl.TEXTURE_2D, target);
+            if (!texture) {
+                for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
+            }
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+            return target;
+        }
+
+        // source: the element with the digits. options: { timer, smooth }
+        attach(source, config, options = {}) {
+            if (!source || !config) return false;
+            if (this.views.has(source)) { this.update(source, config); return true; }
+            if (!this._init() && !this.lost) return false;
+            const host = source.parentElement, canvas = document.createElement('canvas');
+            canvas.className = 'skin-canvas skin-overlay';
+            canvas.setAttribute('aria-hidden', 'true');
+            host.appendChild(canvas);
+            const view = {
+                source, host, canvas, config, ...options,
+                context: canvas.getContext('2d'), mask: document.createElement('canvas'),
+                gradientTexture: null, physics: null, onscreen: !!options.timer, dirty: true, recolor: true,
+                order: this.views.size, mouse: { x: 0.5, y: 0.5 }, target: { x: 0.5, y: 0.5 }
+            };
+            view.unwatch = SkinCanvas.watchDigits(source, () => { view.dirty = true; });
+            view.area = source.closest('.timer-container, .skin-stage') || host;
+            view.move = event => {
+                const box = canvas.getBoundingClientRect();
+                if (!box.width || !box.height) return;
+                view.target.x = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));
+                view.target.y = 1 - Math.max(0, Math.min(1, (event.clientY - box.top) / box.height));
+            };
+            view.area.addEventListener('pointermove', view.move, { passive: true });
+            this.views.set(source, view);
+            this.onscreen.observe(source);
+            this._run();
+            return true;
+        }
+
+        update(source, config) {
+            const view = this.views.get(source);
+            if (!view) return;
+            view.config = config;
+            view.recolor = true;
+        }
+
+        detach(source) {
+            const view = this.views.get(source);
+            if (!view) return;
+            this.views.delete(source);
+            this.onscreen.unobserve(source);
+            view.unwatch();
+            view.area.removeEventListener('pointermove', view.move);
+            view.host.classList.remove('skin-live');
+            view.canvas.remove();
+            if (this.gl) [view.mask.texture, view.gradientTexture].forEach(texture => texture && this.gl.deleteTexture(texture));
+        }
+
+        _run() {
+            if (!this.frame && this.views.size) this.frame = requestAnimationFrame(now => this._drawAll(now));
+        }
+
+        _drawAll(now) {
+            this.frame = 0;
+            this.tick++;
+            let fresh = 4; // so many new previews per frame, or opening the workshop would stutter
+            for (const view of [...this.views.values()]) {
+                if (!view.source.isConnected) { this.detach(view.source); continue; }
+                if (!view.onscreen) continue;
+                // Small previews: every third frame is enough, and not all at once
+                if (!view.timer && !view.smooth && !view.dirty && (this.tick + view.order) % 3) continue;
+                if (!SkinCanvas.isShown(view.canvas)) continue;
+                if (!this.gl) break;
+                if (view.dirty && !view.timer && fresh-- <= 0) continue;
+                this._draw(view, now);
+            }
+            if (this.gl) this._run();
+        }
+
+        _measure(view) {
+            const box = SkinCanvas.placeCanvas(view.canvas, view.source);
+            SkinCanvas.drawMask(view.mask, view.source, box);
+            view.mask.texture = this._upload(this.gl.TEXTURE0, view.mask.texture, view.mask, true);
+            if (view.canvas.width !== view.mask.width || view.canvas.height !== view.mask.height) {
+                view.canvas.width = view.mask.width;
+                view.canvas.height = view.mask.height;
+            }
+            view.dirty = false;
+        }
+
+        _recolor(view) {
+            const strip = document.createElement('canvas');
+            strip.width = 512;
+            strip.height = 1;
+            const context = strip.getContext('2d'), fill = context.createLinearGradient(0, 0, 512, 0);
+            const colors = view.config.colors?.length ? view.config.colors : DEFAULT_COLORS;
+            colors.forEach((color, index) => fill.addColorStop(index / Math.max(1, colors.length - 1), color));
+            context.fillStyle = fill;
+            context.fillRect(0, 0, 512, 1);
+            view.gradientTexture = this._upload(this.gl.TEXTURE1, view.gradientTexture, strip, false);
+            view.recolor = false;
+        }
+
+        _draw(view, now) {
+            const { gl, uniforms } = this, { config } = view;
+            if (view.dirty) this._measure(view);
+            if (view.recolor) this._recolor(view);
+            const wanted = { scale: Number(config.scale ?? 10), complexity: Number(config.complexity ?? 0.5), contrast: Number(config.contrast ?? 1) };
+            if (!view.physics || !view.smooth) view.physics = wanted;
+            else for (const key in wanted) view.physics[key] += (wanted[key] - view.physics[key]) * 0.12;
+            for (const axis of ['x', 'y']) view.mouse[axis] += (view.target[axis] - view.mouse[axis]) * 0.08;
+
+            const { width, height } = view.canvas;
+            if (this.canvas.width < width) this.canvas.width = width;
+            if (this.canvas.height < height) this.canvas.height = height;
+            gl.viewport(0, 0, width, height);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, view.mask.texture);
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, view.gradientTexture);
+            // Wrapped, or after hours the numbers get too big for a phone's precision
+            const speed = stillMedia.matches ? 0 : Math.max(0, Number(config.speed ?? 0.5));
+            gl.uniform1f(uniforms.time, (now * 0.001 * speed) % 1000);
+            gl.uniform1f(uniforms.scale, view.physics.scale);
+            gl.uniform1f(uniforms.complexity, view.physics.complexity);
+            gl.uniform1f(uniforms.contrast, view.physics.contrast);
+            gl.uniform1f(uniforms.flow_type, Number(config.flow ?? 0));
+            gl.uniform1f(uniforms.hue_shift, Number(config.hue ?? 0));
+            gl.uniform1f(uniforms.light_mode, config.lightMode ? 1 : 0);
+            gl.uniform2f(uniforms.mouse, view.mouse.x, view.mouse.y);
+            gl.uniform2f(uniforms.resolution, width, height);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            view.context.clearRect(0, 0, width, height);
+            view.context.drawImage(this.canvas, 0, this.canvas.height - height, width, height, 0, 0, width, height);
+            view.host.classList.add('skin-live');
+        }
     }
+
     window.LegendaryMetalFx = new LegendaryMetalRenderer();
 })();

@@ -359,6 +359,13 @@ class SettingsManager {
                     window.progression?.cancelPurchaseConfirmation?.();
                     return;
                 }
+                if (DOM('metalFxOverlay').classList.contains('visible')) { // it lies over the shop
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    if (window.progression?.metalFxDraft) window.progression.backToMetalLibrary();
+                    else window.progression?.closeLegendaryMetal();
+                    return;
+                }
                 if (DOM('customPhrasesLayer')?.classList.contains('visible')) {
                     e.preventDefault();
                     e.stopImmediatePropagation();

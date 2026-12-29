@@ -2,7 +2,6 @@
 window.LEGENDARY_METAL_PRESETS = [
 	{
 		name: "Liquid Chrome",
-		font: "'Anton', sans-serif",
 		colors: ["#fff", "#ccc", "#999", "#555", "#000", "#555", "#fff"],
 		physics: {
 			scale: 10.0,
@@ -13,7 +12,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Gothic Blood",
-		font: "'Eater', cursive",
 		colors: ["#2a0000", "#500000", "#800000", "#f00", "#300"],
 		physics: {
 			scale: 0.5,
@@ -24,7 +22,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Cyber Punk",
-		font: "'Orbitron', sans-serif",
 		colors: ["#f0c", "#339", "#0cf", "#fff", "#f0c"],
 		physics: {
 			scale: 3.5,
@@ -35,7 +32,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Pure Gold",
-		font: "'Abril Fatface', cursive",
 		colors: ["#fff7cc", "#ffeb3b", "#ffc107", "#ff9800", "#4a2c00"],
 		physics: {
 			scale: 20.0,
@@ -46,7 +42,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Rose Gold",
-		font: "'Playfair Display', serif",
 		colors: ["#ffebee", "#ffcdd2", "#e57373", "#d32f2f", "#880e4f"],
 		physics: {
 			scale: 11.0,
@@ -57,7 +52,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Obsidian",
-		font: "'Cinzel', serif",
 		colors: ["#111", "#222", "#333", "#000", "#101"],
 		physics: {
 			scale: 6.0,
@@ -68,7 +62,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Antique Bronze",
-		font: "'Rye', serif",
 		colors: ["#d7ccc8", "#a1887f", "#795548", "#3e2723"],
 		physics: {
 			scale: 30.5,
@@ -79,7 +72,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Brushed Steel",
-		font: "'Anton', sans-serif",
 		colors: ["#eceff1", "#b0bec5", "#607d8b", "#455a64"],
 		physics: {
 			scale: 11.0,
@@ -90,7 +82,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Gunmetal",
-		font: "'Black Ops One', cursive",
 		colors: ["#cfd8dc", "#78909c", "#37474f", "#263238"],
 		physics: {
 			scale: 5.0,
@@ -101,7 +92,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Titanium",
-		font: "'Anton', cursive",
 		colors: ["#e8eaf6", "#9fa8da", "#5c6bc0", "#303f9f"],
 		physics: {
 			scale: 8.0,
@@ -112,7 +102,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Mercury",
-		font: "'Comfortaa', cursive",
 		colors: ["#fff", "#e0e0e0", "#bdbdbd", "#757575"],
 		physics: {
 			scale: 3.0,
@@ -123,7 +112,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Rusted Metal",
-		font: "'Creepster', cursive",
 		colors: ["#ffcc80", "#e65100", "#3e2723", "#212121"],
 		physics: {
 			scale: 100.0,
@@ -134,7 +122,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Brass",
-		font: "'Carter One', cursive",
 		colors: ["#fff9c4", "#fbc02d", "#f57f17"],
 		physics: {
 			scale: 8.0,
@@ -145,7 +132,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Platinum",
-		font: "'DM Serif Display', serif",
 		colors: ["#fff", "#f5f5f5", "#e0e0e0", "#bdbdbd"],
 		physics: {
 			scale: 5.0,
@@ -156,7 +142,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "White Gold",
-		font: "'Lora', serif",
 		colors: ["#fffde7", "#fff59d", "#cfcfcf", "#fff9c4"],
 		physics: {
 			scale: 8.5,
@@ -167,7 +152,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Matrix Code",
-		font: "'VT323', monospace",
 		colors: ["#000", "#030", "#0f0", "#cfc"],
 		physics: {
 			scale: 10.0,
@@ -178,7 +162,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Vapor Wave",
-		font: "'Monoton', cursive",
 		colors: ["#ff71ce", "#01cdfe", "#05ffa1", "#b967ff", "#fffb96"],
 		physics: {
 			scale: 3.0,
@@ -189,7 +172,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Deep Ocean",
-		font: "'Nosifer', cursive",
 		colors: ["#e0f7fa", "#26c6da", "#006064", "#003333"],
 		physics: {
 			scale: 6.0,
@@ -200,7 +182,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Heavy Metal",
-		font: "'Metal Mania', cursive",
 		colors: ["#444", "#666", "#222", "#000"],
 		physics: {
 			scale: 3.0,
@@ -211,7 +192,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Candy Shop",
-		font: "'Bangers', cursive",
 		colors: ["#fff", "#f8bbd0", "#f48fb1", "#e91e63"],
 		physics: {
 			scale: 2.5,
@@ -222,7 +202,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "System Glitch",
-		font: "'Rubik Glitch', cursive",
 		colors: ["#0f0", "#000", "#f0f", "#fff"],
 		physics: {
 			scale: 12.0,
@@ -233,7 +212,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Royal Velvet",
-		font: "'UnifrakturMaguntia', cursive",
 		colors: ["#f3e5f5", "#8e24aa", "#4a148c", "#21033a"],
 		physics: {
 			scale: 5.0,
@@ -244,7 +222,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Ice Cold",
-		font: "'Righteous', cursive",
 		colors: ["#fff", "#b2dfdb", "#4db6ac", "#26a69a"],
 		physics: {
 			scale: 8.0,
@@ -255,7 +232,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Toxic Sludge",
-		font: "'Frijole', cursive",
 		colors: ["#111", "#1a0b2e", "#0f0", "#cf0", "#030"],
 		physics: {
 			scale: 3.0,
@@ -266,7 +242,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "8-Bit Glitch",
-		font: "'Press Start 2P', cursive",
 		colors: ["#0f0", "#000", "#0f0", "#fff"],
 		physics: {
 			scale: 15.0,
@@ -277,7 +252,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Graffiti",
-		font: "'Permanent Marker', cursive",
 		colors: ["#fff", "#ff0", "#f0f", "#0ff", "#000"],
 		physics: {
 			scale: 2.2,
@@ -288,7 +262,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Magma Flow",
-		font: "'Rubik Glitch', cursive",
 		colors: ["#300", "#f00", "#fa0", "#ffeb3b"],
 		physics: {
 			scale: 3.5,
@@ -299,7 +272,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Holographic",
-		font: "'Wallpoet', cursive",
 		colors: ["#fff", "#f0f", "#0ff", "#ff0", "#fff"],
 		physics: {
 			scale: 8.0,
@@ -310,7 +282,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Midnight Oil",
-		font: "'Alfa Slab One', cursive",
 		colors: ["#000", "#101010", "#202020", "#050505"],
 		physics: {
 			scale: 2.5,
@@ -321,7 +292,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Pearl",
-		font: "'Comfortaa', cursive",
 		colors: ["#fff", "#fce4ec", "#e1f5fe", "#f3e5f5", "#fff"],
 		physics: {
 			scale: 3.0,
@@ -332,7 +302,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Radioactive",
-		font: "'Rubik Mono One', sans-serif",
 		colors: ["#000", "#1b5e20", "#64dd17", "#ccff90"],
 		physics: {
 			scale: 6.0,
@@ -343,7 +312,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Bubblegum",
-		font: "'Pacifico', cursive",
 		colors: ["#fff", "#81d4fa", "#f48fb1", "#fff"],
 		physics: {
 			scale: 2.0,
@@ -354,7 +322,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Noir",
-		font: "'Special Elite', cursive",
 		colors: ["#000", "#333", "#666", "#999", "#ccc"],
 		physics: {
 			scale: 8.0,
@@ -365,7 +332,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Alien Skin",
-		font: "'Creepster', cursive",
 		colors: ["#000", "#1a237e", "#311b92", "#00e676"],
 		physics: {
 			scale: 10.0,
@@ -376,7 +342,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Sunset Blvd",
-		font: "'Lobster', cursive",
 		colors: ["#210e37", "#6a1b9a", "#ff6f00", "#ffeb3b"],
 		physics: {
 			scale: 3.0,
@@ -387,7 +352,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Jungle Camo",
-		font: "'Black Ops One', cursive",
 		colors: ["#1b5e20", "#33691e", "#558b2f", "#827717"],
 		physics: {
 			scale: 5.0,
@@ -398,7 +362,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Copper Patina",
-		font: "'Rye', serif",
 		colors: ["#3e2723", "#d84315", "#009688", "#80cbc4"],
 		physics: {
 			scale: 8.0,
@@ -409,7 +372,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Amethyst",
-		font: "'Cinzel', serif",
 		colors: ["#311b92", "#673ab7", "#d1c4e9", "#fff"],
 		physics: {
 			scale: 8.5,
@@ -420,7 +382,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Blood Moon",
-		font: "'Nosifer', cursive",
 		colors: ["#000", "#300", "#b71c1c", "#fff"],
 		physics: {
 			scale: 5.0,
@@ -431,7 +392,6 @@ window.LEGENDARY_METAL_PRESETS = [
 	},
 	{
 		name: "Frozen Berry",
-		font: "'Shadows Into Light', cursive",
 		colors: ["#311b92", "#0d47a1", "#00bcd4", "#e1f5fe"],
 		physics: {
 			scale: 3.5,
@@ -441,3 +401,47 @@ window.LEGENDARY_METAL_PRESETS = [
 		}
 	}
 ];
+
+// Russian names; the English one is the key kept in the slots
+window.LEGENDARY_METAL_NAMES_RU = {
+	"Liquid Chrome": "Жидкий хром",
+	"Gothic Blood": "Готическая кровь",
+	"Cyber Punk": "Киберпанк",
+	"Pure Gold": "Чистое золото",
+	"Rose Gold": "Розовое золото",
+	"Obsidian": "Обсидиан",
+	"Antique Bronze": "Старая бронза",
+	"Brushed Steel": "Матовая сталь",
+	"Gunmetal": "Оружейная сталь",
+	"Titanium": "Титан",
+	"Mercury": "Ртуть",
+	"Rusted Metal": "Ржавый металл",
+	"Brass": "Латунь",
+	"Platinum": "Платина",
+	"White Gold": "Белое золото",
+	"Matrix Code": "Код матрицы",
+	"Vapor Wave": "Вейпорвейв",
+	"Deep Ocean": "Глубокий океан",
+	"Heavy Metal": "Тяжёлый металл",
+	"Candy Shop": "Карамель",
+	"System Glitch": "Сбой системы",
+	"Royal Velvet": "Королевский бархат",
+	"Ice Cold": "Ледяной холод",
+	"Toxic Sludge": "Токсичная слизь",
+	"8-Bit Glitch": "8-битный сбой",
+	"Graffiti": "Граффити",
+	"Magma Flow": "Поток магмы",
+	"Holographic": "Голограмма",
+	"Midnight Oil": "Полночная нефть",
+	"Pearl": "Жемчуг",
+	"Radioactive": "Радиация",
+	"Bubblegum": "Жвачка",
+	"Noir": "Нуар",
+	"Alien Skin": "Кожа пришельца",
+	"Sunset Blvd": "Закатный бульвар",
+	"Jungle Camo": "Камуфляж джунглей",
+	"Copper Patina": "Медная патина",
+	"Amethyst": "Аметист",
+	"Blood Moon": "Кровавая луна",
+	"Frozen Berry": "Морозная ягода"
+};

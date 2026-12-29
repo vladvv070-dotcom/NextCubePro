@@ -851,7 +851,7 @@ extendClass(CubeTimer, class {
         if (validSolves.length < 2) {
             // Not enough data to draw
             ctx.fillStyle = '#6b7896';
-            ctx.font = '14px Anybody';
+            ctx.font = '600 14px Manrope, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(tr('notEnoughData'), width / 2, height / 2);
             return;
