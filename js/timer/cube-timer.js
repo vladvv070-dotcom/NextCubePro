@@ -415,8 +415,7 @@ class CubeTimer {
     async generateScramble() {
         const session = this.sessions[this.currentSessionId];
         const discipline = session?.discipline || '3x3';
-        // Real WCA-engine scrambles load async (cubing.js), so show a
-        // placeholder immediately and swap it in once it's ready.
+        // A scramble takes a moment to make, so show a placeholder first.
         const el = DOM('scrambleText');
         const requestId = ++this._scrambleRequestId;
         this.currentScramble = null;
@@ -426,7 +425,7 @@ class CubeTimer {
         // Ignore stale results if the discipline changed while we were waiting.
         if (requestId !== this._scrambleRequestId) return;
         this.currentScramble = scramble;
-        if (el) el.textContent = scramble;
+        if (el) el.textContent = scramble ?? tr(location.protocol === 'file:' ? 'scrambleOnlySite' : 'scrambleFailed');
         this._showScrambleNet(discipline, scramble);
     }
 
