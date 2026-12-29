@@ -14,11 +14,9 @@ const DOM = (() => {
     const cache = new Map();
     return function dom(id) {
         let el = cache.get(id);
-        // el === undefined -> never looked up yet, need a fresh query.
-        // el === null -> looked up before and genuinely doesn't exist in the
-        // DOM; that's a valid cached result, not a reason to re-query (and
-        // el.isConnected would throw on null if we tried).
-        if (el === undefined || (el !== null && !el.isConnected)) {
+        // "Not found" is never remembered: some elements (the reward message)
+        // are created by a script later, and a second copy would appear.
+        if (!el || !el.isConnected) {
             el = document.getElementById(id);
             cache.set(id, el);
         }

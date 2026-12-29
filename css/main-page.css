@@ -210,9 +210,17 @@ body.light-theme .record-title {
     background: transparent;
     padding: 0 1rem;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1.5rem;
     text-align: center;
+}
+
+/* Icons and menu lines that only the phone layout shows */
+.tab-icon,
+.phone-only {
+    display: none;
 }
 
 .scramble-text {
@@ -277,10 +285,8 @@ body.light-theme .record-title {
     animation: fadeIn 0.5s ease backwards;
 }
 
-/* Enlarge the Last 5 Solves, Best Times, and Averages cards */
-.left-column .card,
-.right-column .card:nth-child(1),
-.right-column .card:nth-child(2) {
+/* Enlarge the Last 5 Solves card */
+.left-column .card {
     padding: 2rem;
 }
 

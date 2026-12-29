@@ -1,0 +1,146 @@
+/* ============================================================
+   Next Cube Pro -- picture of the scramble and the right column
+   ============================================================ */
+
+.scramble-net {
+    display: flex;
+    justify-content: center;
+    height: 180px;
+    transition: opacity 0.2s ease;
+}
+
+.scramble-net.waiting {
+    opacity: 0.3;
+}
+
+.scramble-net-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ── Computer: always in the lower right corner ── */
+@media (min-width: 1001px) {
+    .scramble-section .scramble-net {
+        display: none;
+    }
+
+    /* The corner belongs to the picture */
+    .version-display {
+        margin-left: 0;
+    }
+}
+
+/* Full window: the right column ends at the bottom of the screen,
+   the progress chart takes what the other cards leave */
+@media (min-width: 1301px) {
+    .right-column {
+        gap: 1rem;
+        height: calc(100dvh - 138px);
+        min-height: 620px;
+        margin-bottom: -6.5rem;
+    }
+
+    .right-column .card {
+        flex: none;
+        padding: 1.1rem 1.5rem;
+    }
+
+    .right-column .card-title {
+        margin-bottom: 0.7rem;
+    }
+
+    .right-column .best-times,
+    .right-column .averages {
+        gap: 0.5rem;
+    }
+
+    .right-column .card:nth-child(3) {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 130px;
+        max-height: 320px;
+    }
+
+    .right-column .progress-chart {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        margin-top: 0;
+    }
+
+    .right-column .scramble-net-card {
+        margin-top: auto;
+        padding: 1rem;
+    }
+}
+
+/* Low screens: best times and averages side by side */
+@media (min-width: 1301px) and (max-height: 860px) {
+    .right-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        min-height: 500px;
+    }
+
+    .right-column .card {
+        padding: 0.9rem 1rem;
+    }
+
+    .right-column .card-title {
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+    }
+
+    .right-column .best-label,
+    .right-column .average-label {
+        font-size: 0.8rem;
+    }
+
+    .right-column .best-value,
+    .right-column .average-value {
+        font-size: 1.05rem;
+    }
+
+    .right-column .card:nth-child(3),
+    .right-column .scramble-net-card {
+        grid-column: 1 / -1;
+    }
+
+    .scramble-net {
+        height: 170px;
+    }
+}
+
+/* Narrow window: one column in the middle, the picture stays in the corner */
+@media (min-width: 1001px) and (max-width: 1300px) {
+    .right-column .scramble-net-card {
+        position: fixed;
+        z-index: 5;
+        right: 1rem;
+        bottom: 1rem;
+        width: min(300px, calc((100vw - 500px) / 2 - 2rem));
+        padding: 0.9rem;
+    }
+
+    .right-column .scramble-net {
+        height: auto;
+    }
+}
+
+/* The keyboard hint keeps clear of the picture */
+@media (min-width: 1301px) and (max-width: 1500px) {
+    .hotkey-hint {
+        left: calc(50% - 65px);
+    }
+}
+
+/* Tablets: under the text of the scramble */
+@media (max-width: 1000px) {
+    .scramble-net-card {
+        display: none;
+    }
+}

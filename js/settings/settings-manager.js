@@ -371,6 +371,8 @@ class SettingsManager {
                 settingsTabs.forEach(item => item.classList.remove('active'));
                 // Add active to clicked item
                 navItem.classList.add('active');
+                // On a phone the tabs are a strip that scrolls sideways
+                navItem.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 
                 // Hide all sections
                 document.querySelectorAll('#settingsOverlay .settings-section-content').forEach(section => section.classList.remove('active'));

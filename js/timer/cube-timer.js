@@ -138,6 +138,8 @@ class CubeTimer {
             touchArea.addEventListener('touchstart', (e) => {
                 if (this.isRunning) return; // see _stopOnAnyTouch
                 if (e.target.closest('.target-time-btn, button, a, select, input, .new-scramble-btn')) return;
+                // With the "More" menu open the tap only closes it.
+                if (DOM('fireMenuDropdown')?.classList.contains('visible')) return;
                 e.preventDefault();
                 touchActive = true;
                 this.handleSpaceDown();
@@ -220,6 +222,8 @@ class CubeTimer {
         document.getElementById('importExportBtn').addEventListener('click', () => {
             this.openImportExportModal();
         });
+
+        DOM('fireMenuImportExport')?.addEventListener('click', () => this.openImportExportModal());
 
         const importResultCloseBtn = document.getElementById('importResultCloseBtn');
         if (importResultCloseBtn) {
@@ -419,10 +423,26 @@ class CubeTimer {
         const requestId = ++this._scrambleRequestId;
         this.currentScramble = null;
         if (el) el.textContent = '...';
+        this._showScrambleNet(discipline, null);
         const scramble = await ScrambleGenerator.getScramble(discipline);
         // Ignore stale results if the discipline changed while we were waiting.
         if (requestId !== this._scrambleRequestId) return;
         this.currentScramble = scramble;
         if (el) el.textContent = scramble;
+        this._showScrambleNet(discipline, scramble);
+    }
+
+    // 2D picture of the scrambled puzzle; the old one is dimmed while a new scramble is made.
+    _showScrambleNet(discipline, scramble) {
+        const picture = scramble ? ScrambleNet.svg(discipline, scramble) : null;
+        document.querySelectorAll('.scramble-net').forEach(el => {
+            el.classList.toggle('waiting', !scramble);
+            el.dataset.puzzle = discipline;
+            if (scramble) el.innerHTML = picture;
+        });
+        if (scramble) {
+            const length = scramble.length > 230 ? 'huge' : scramble.length > 100 ? 'long' : 'short';
+            document.querySelector('.scramble-section').dataset.length = length;
+        }
     }
 }

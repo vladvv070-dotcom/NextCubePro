@@ -28,155 +28,49 @@ html {
     }
 }
 
-/* ============================================================
-   Mobile declutter (phones): timer + scramble stay the hero.
-   Last 5 Solves / Best Times / Progress chart are hidden by
-   default — Best Times & Progress already live in the full
-   Statistics modal (header button), so no duplicate toggle
-   is needed for those. Averages becomes one short line under
-   the buttons. Commentary shifts to a
-   compact, right-aligned line so it doesn't compete with the timer.
-   ============================================================ */
+/* A window higher than the screen scrolls */
+@media (max-width: 700px), (max-height: 800px) {
+    .new-session-modal {
+        max-height: calc(100vh - 1rem);
+        max-height: calc(100dvh - 1rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
+/* Windows on a phone; its main screen is in phone.css */
 @media (max-width: 700px) {
-    .main-content {
-        padding: 1rem 0.75rem;
-        gap: 0.75rem;
+    .new-session-overlay {
+        padding: 0.5rem;
     }
 
-    /* Header: shrink the title badge + icon buttons to free up room for the timer */
-    .header {
-        padding: 0.75rem 0.75rem 0.25rem;
+    .new-session-modal {
+        padding: 1.2rem;
     }
 
-    .logo-section {
-        width: 168px;
-        gap: 6px;
+    .new-session-title {
+        margin-bottom: 0.9rem;
     }
 
-    .title-badge {
-        padding: 8px 10px;
+    .new-session-field {
+        margin-bottom: 0.75rem;
     }
 
-    .site-title {
-        font-size: 1.1rem;
+    .new-session-label {
+        margin-bottom: 0.3rem;
+        font-size: 0.74rem;
     }
 
-    .record-title {
-        font-size: 0.85rem;
+    .new-session-input {
+        padding: 0.6rem 0.9rem;
     }
 
-    .control-window {
-        padding: 8px 8px;
-        gap: 6px;
+    .new-session-actions {
+        margin-top: 1rem;
     }
 
-    .header-icon-row {
-        gap: 6px;
-        margin: 0;
-    }
-
-    .icon-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-    }
-
-    .icon-img {
-        width: 18px;
-        height: 18px;
-    }
-
-    .fire-menu-btn {
-        padding: 5px 6px;
-        font-size: 11px;
-    }
-
-    /* Timer: the hero of the mobile layout — give it more room */
-
-    /* Last 5 Solves: not useful on mobile (check the Sessions modal on desktop instead) */
-    .left-column .card {
-        display: none;
-    }
-
-    .left-column {
-        gap: 0.6rem;
-    }
-
-    .control-btn {
-        padding: 0.65rem 0.8rem;
-        font-size: 0.85rem;
-    }
-
-    /* Best Times + Progress chart duplicate the Statistics modal — hide on mobile */
-    .right-column .card:nth-child(1),
-    .right-column .card:nth-child(3) {
-        display: none;
-    }
-
-    .right-column {
-        margin-top: 0;
-        padding-bottom: 0;
-        gap: 0;
-        max-width: none;
-    }
-
-    /* Averages: one short line */
-    .right-column .card:nth-child(2) {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.9rem;
-        padding: 0.7rem 0.9rem;
-        border-radius: var(--border-radius-sm);
-    }
-
-    .right-column .card:nth-child(2) .card-title {
-        margin: 0;
-        font-size: 0.68rem;
-    }
-
-    .right-column .averages {
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 0.2rem 0.9rem;
-    }
-
-    .right-column .average-item {
-        gap: 0.35rem;
-        padding: 0;
-        border: 0;
-    }
-
-    .right-column .average-label {
-        font-size: 0.72rem;
-    }
-
-    .right-column .average-value {
-        font-size: 0.9rem;
-    }
-
-    /* Commentary: compact, right-aligned, out of the timer's way */
-    .center-column {
-        gap: 1rem;
-    }
-
-    .commentary-text {
-        margin-top: 0.25rem;
-        margin-left: auto;
-        margin-right: 0.25rem;
-        max-width: 75%;
-        font-size: 0.9rem;
-        text-align: right;
-    }
-
-    .scramble-text {
-        font-size: 1rem;
-    }
-
-    .export-btn {
-        padding: 0.55rem 0.85rem;
-        font-size: 0.8rem;
+    .mood-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     /* ── Settings modal: sidebar becomes a horizontal-scroll tab strip ── */
@@ -242,9 +136,9 @@ html {
 
     .statistics-header {
         padding: 1rem 1.1rem;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
         gap: 0.6rem;
     }
 
@@ -253,14 +147,25 @@ html {
     }
 
     .statistics-header-actions {
-        position: static;
-        width: 100%;
-        justify-content: space-between;
+        display: contents;
+    }
+
+    .statistics-close {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    /* A wheel and Ctrl are for a computer; fingers need no hint */
+    .chart-zoom-hint {
+        display: none;
     }
 
     .stats-export-img-btn {
-        padding: 0.5rem 0.85rem;
-        font-size: 0.78rem;
+        grid-row: 2;
+        grid-column: 1 / -1;
+        justify-content: center;
+        padding: 0.6rem 0.85rem;
+        font-size: 0.8rem;
     }
 
     .statistics-content {
@@ -319,7 +224,7 @@ html {
 
     .sessions-list {
         border-right: none;
-        border-bottom: 2px solid #e5e7eb;
+        border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 28%, transparent);
         display: flex;
         flex-direction: row;
         overflow-x: auto;
@@ -351,5 +256,91 @@ html {
 
     .session-stat-card {
         padding: 0.75rem;
+    }
+
+    /* Solve history: numbers in one line, the scramble under them;
+       a tap on a solve opens its buttons */
+    .solve-history-section {
+        margin-top: 1.2rem;
+        padding: 0.9rem 0.8rem;
+        max-height: 70vh;
+    }
+
+    .solve-history-table,
+    .solve-history-table thead,
+    .solve-history-table tbody {
+        display: block;
+    }
+
+    .solve-history-table thead {
+        position: sticky;
+        z-index: 1;
+        top: 0;
+    }
+
+    .solve-history-table thead tr,
+    .solve-history-table tbody tr[data-index] {
+        display: grid;
+        grid-template-columns: 2.5em 1.35fr 1fr 1fr 1fr;
+        align-items: center;
+    }
+
+    .solve-history-table thead th {
+        position: static;
+        padding: 0.5rem 0.25rem;
+        font-size: 0.7rem;
+        letter-spacing: 0;
+    }
+
+    .solve-history-table thead th:last-child {
+        display: none;
+    }
+
+    .solve-history-table tbody td {
+        padding: 0.55rem 0.25rem 0.2rem;
+        font-size: 0.82rem;
+    }
+
+    .solve-history-table tbody td:last-child {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding: 0 0.25rem 0.55rem;
+    }
+
+    .solve-history-table tbody .sh-subsession-label-row,
+    .solve-history-table tbody .sh-subsession-label-row td {
+        display: block;
+    }
+
+    .solve-history-table .solve-scramble,
+    .solve-history-table tbody tr:hover .solve-scramble {
+        display: block;
+        overflow: hidden;
+        opacity: 1;
+        font-size: 0.72rem;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .solve-history-table tbody tr.sh-selected .solve-scramble {
+        white-space: normal;
+    }
+
+    .solve-history-table .solve-actions {
+        display: none;
+    }
+
+    .solve-history-table tbody tr.sh-selected .solve-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+        opacity: 1;
+    }
+
+    .solve-action-btn {
+        min-height: 38px;
+        padding: 0.4rem;
     }
 }

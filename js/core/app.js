@@ -30,6 +30,7 @@ function initPrivacyPolicyUI(settingsManager) {
     };
 
     button.addEventListener('click', open);
+    document.getElementById('fireMenuPrivacy')?.addEventListener('click', open);
     closeButton.addEventListener('click', close);
     overlay.addEventListener('click', (event) => {
         if (event.target === overlay) close();
@@ -73,18 +74,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('fireMenuBtn');
     const dropdown = DOM('fireMenuDropdown');
     if (!btn || !dropdown) return;
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('visible');
-        btn.setAttribute('aria-expanded', dropdown.classList.contains('visible'));
-    });
+    const show = visible => {
+        dropdown.classList.toggle('visible', visible);
+        btn.setAttribute('aria-expanded', visible);
+    };
+    btn.addEventListener('click', () => show(!dropdown.classList.contains('visible')));
     document.addEventListener('click', (e) => {
-        if (!dropdown.contains(e.target) && e.target !== btn) {
-            dropdown.classList.remove('visible');
-        }
+        if (!dropdown.contains(e.target) && !btn.contains(e.target)) show(false);
     });
     // Close the dropdown whenever any item inside it is clicked
     dropdown.querySelectorAll('.fire-menu-item').forEach(item => {
-        item.addEventListener('click', () => dropdown.classList.remove('visible'));
+        item.addEventListener('click', () => show(false));
     });
 })();

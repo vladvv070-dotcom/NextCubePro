@@ -456,7 +456,7 @@
             DOM('shopSkinsTiers')?.addEventListener('input',e=>{if(e.target.matches('[data-gradient-color],[data-gradient-direction]'))this._saveGradientFromControls();});
             DOM('shopSkinsTiers')?.addEventListener('pointermove',e=>{const preview=e.target.closest('.skin-holographic-demo,.skin-fluid-gradient-demo');if(preview)this._updateHolographicPointer(preview,e);});
             DOM('timerDisplay')?.addEventListener('pointermove',e=>{if(e.currentTarget.classList.contains('timer-skin-holographic')||e.currentTarget.classList.contains('timer-skin-fluid-gradient'))this._updateHolographicPointer(e.currentTarget,e);});
-            document.querySelectorAll('[data-shop-section]').forEach(button=>button.addEventListener('click',()=>{this.shopSection=button.dataset.shopSection;this.renderShop();}));
+            document.querySelectorAll('[data-shop-section]').forEach(button=>button.addEventListener('click',()=>{this.shopSection=button.dataset.shopSection;this.renderShop();button.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}));
             DOM('shopTitlesList')?.addEventListener('click',e=>{const buy=e.target.closest('[data-buy-title]'),equip=e.target.closest('[data-equip-title]');if(buy)this.requestTitlePurchase(buy.dataset.buyTitle);if(equip)this.equipTitle(equip.dataset.equipTitle);});
             DOM('shopTitleUnequip')?.addEventListener('click',()=>this.unequipTitle());
             DOM('shopConfirmCancel')?.addEventListener('click',()=>this.cancelPurchaseConfirmation());
