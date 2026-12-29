@@ -17,7 +17,6 @@
         init(){
             this._bind();this.translate();this._renderFilters();
             window.addEventListener('languagechange',()=>{this.translate();this._renderFilters();if(this.visible())this.load();});
-            window.addEventListener('firebase-auth-state',()=>this.schedulePublish(1400));
             window.addEventListener('sync-status',e=>{if(e.detail?.state==='synced')this.schedulePublish(900);});
             window.addEventListener('timerdatachange',()=>this.schedulePublish(90000));
         }
@@ -63,18 +62,25 @@
             try{
                 const url=new URL(`${API_URL}/leaderboard`);url.searchParams.set('board',this.board());url.searchParams.set('limit',PAGE_SIZE);url.searchParams.set('offset',this.page*PAGE_SIZE);
                 const response=await fetch(url);if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();if(loadId!==this.loadId)return;this.renderRows(data.rows||[]);this._pageState(data.total||0);
-            }catch(error){if(loadId!==this.loadId)return;console.error('Leaderboard load failed',error);list.innerHTML=`<div class="leaderboard-empty">${this.t().offline}</div>`;this._pageState(0);}
+            }catch(error){if(loadId!==this.loadId)return;console.warn('Leaderboard load failed',error);list.innerHTML=`<div class="leaderboard-empty">${this.t().offline}</div>`;this._pageState(0);}
         }
         renderRows(rows){const list=this.el('leaderboardList');if(!rows.length){list.innerHTML=`<div class="leaderboard-empty">${this.t().empty}</div>`;return;}list.innerHTML=rows.map((row,index)=>{const title=window.progression?.getTitle?.(row.titleId);const titleMarkup=title?window.progression._titleMarkup(title):'';return`<article class="leaderboard-row rank-${row.rank}" style="--leaderboard-row-index:${index}"><span class="leaderboard-rank">${row.rank}</span><div class="leaderboard-player"><strong class="leaderboard-name">${escapeHtml(row.nickname||'Cuber')}</strong><span class="leaderboard-user-title">${titleMarkup}</span></div><strong class="leaderboard-result">${this.formatResult(row.score)}</strong></article>`;}).join('');window.progression?.fitTitleElements?.(list);}
         _pageState(total){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));if(this.page>=pages)this.page=Math.max(0,pages-1);this.el('leaderboardPage').textContent=`${this.page+1} / ${pages}`;this.el('leaderboardPrev').disabled=this.page===0;this.el('leaderboardNext').disabled=this.page+1>=pages;}
         formatResult(score){const n=Number(score)||0,t=this.t();if(this.group==='coins')return`${Math.round(n).toLocaleString()}${t.units.coins}`;if(this.group==='streak')return`${Math.round(n)}${t.units.days}`;if(this.group==='totalSolves')return`${Math.round(n).toLocaleString()}${t.units.solves}`;if(this.group==='trainingTime')return this._duration(n);return this._time(n);}
         _time(seconds){if(!Number.isFinite(seconds))return'—';const m=Math.floor(seconds/60),s=(seconds%60).toFixed(2).padStart(5,'0');return m?`${m}:${s}`:s;}
         _duration(ms){const minutes=Math.round(ms/60000);if(minutes<60)return`${minutes} ${this.t().units.min}`;const hours=Math.floor(minutes/60),rest=minutes%60;return`${hours} ${this.t().units.hour} ${rest} ${this.t().units.min}`;}
-        schedulePublish(delay=1200){clearTimeout(this.publishTimer);this.publishTimer=setTimeout(()=>this.publish(),delay);}
+        schedulePublish(delay=1200,isRetry=false){clearTimeout(this.publishTimer);this.publishTimer=setTimeout(()=>this.publish(isRetry),delay);}
         _sigKey(uid){return`leaderboardLastSig:${uid}`;}
-        async publish(){
+        // Only after a complete sync: before it this device may not have the whole
+        // history yet, and its numbers would replace the real ones. A sync that
+        // finishes later starts the publication itself ('synced' above).
+        async publish(isRetry=false){
             if(!this.configured()||!window.timer||!window.CubeAuth?.getCurrentUser?.())return false;
-            try{const uid=window.CubeAuth.getCurrentUser().uid;if(AppStorage.getRaw(`accountDeletionPending:${uid}`))return false;const payload=this.metrics();const sig=JSON.stringify(payload);if(AppStorage.getRaw(this._sigKey(uid))===sig)return true;const token=await window.CubeAuth.getIdToken();const response=await fetch(`${API_URL}/publish`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify(payload)});if(!response.ok)throw new Error(`HTTP ${response.status}`);AppStorage.setRaw(this._sigKey(uid),sig);if(this.visible())this.load();return true;}catch(error){console.error('Leaderboard publish failed',error);return false;}
+            if(!window.AppSync?.hasSynced?.()||navigator.onLine===false)return false;
+            try{const uid=window.CubeAuth.getCurrentUser().uid;if(AppStorage.getRaw(`accountDeletionPending:${uid}`))return false;const payload=this.metrics();const sig=JSON.stringify(payload);if(AppStorage.getRaw(this._sigKey(uid))===sig)return true;const token=await window.CubeAuth.getIdToken();const response=await fetch(`${API_URL}/publish`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify(payload)});
+                // The Worker takes one publication in 8 seconds. Try once more, then leave it to the next change.
+                if(response.status===429&&!isRetry){this.schedulePublish(10000,true);return false;}
+                if(!response.ok)throw new Error(`HTTP ${response.status}`);AppStorage.setRaw(this._sigKey(uid),sig);if(this.visible())this.load();return true;}catch(error){console.warn('Leaderboard publish failed',error);return false;}
         }
         async deleteRemoteAccount(){
             if(!this.configured()||!window.CubeAuth?.getCurrentUser?.())throw Object.assign(new Error('auth-required'),{code:'auth-required'});

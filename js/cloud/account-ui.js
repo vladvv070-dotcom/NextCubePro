@@ -26,18 +26,19 @@ extendClass(CubeTimer, class {
         window.addEventListener('titlechange',updateAuthBtnUI);
         window.addEventListener('languagechange', () => this._refreshTexts());
 
-        const updateSyncStatus = (state, code = '') => {
+        const updateSyncStatus = (state, code = '', until = 0) => {
             const root = DOM('authSyncStatus');
             const label = DOM('authSyncStatusText');
             if (!root || !label) return;
             const ru = getLang() === 'ru';
+            const resumeAt = until ? new Date(until).toLocaleString(ru ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
             const messages = ru
-                ? { checking: 'Проверка облака…', syncing: 'Синхронизация…', synced: 'Облако подключено', disconnected: 'Firebase не авторизован', error: `Ошибка синхронизации${code ? `: ${code}` : ''}` }
-                : { checking: 'Checking cloud…', syncing: 'Syncing…', synced: 'Cloud connected', disconnected: 'Firebase is not signed in', error: `Sync error${code ? `: ${code}` : ''}` };
+                ? { checking: 'Проверка облака…', syncing: 'Синхронизация…', synced: 'Облако подключено', disconnected: 'Firebase не авторизован', offline: 'Нет связи с облаком. Сборки сохранены на устройстве', paused: `Облако на паузе${resumeAt ? ` до ${resumeAt}` : ''}. Сборки сохранены на устройстве`, error: `Ошибка синхронизации${code ? `: ${code}` : ''}` }
+                : { checking: 'Checking cloud…', syncing: 'Syncing…', synced: 'Cloud connected', disconnected: 'Firebase is not signed in', offline: 'No connection to the cloud. Solves are saved on this device', paused: `Cloud is paused${resumeAt ? ` until ${resumeAt}` : ''}. Solves are saved on this device`, error: `Sync error${code ? `: ${code}` : ''}` };
             root.dataset.state = state;
             label.textContent = messages[state] || messages.checking;
         };
-        window.addEventListener('sync-status', event => updateSyncStatus(event.detail?.state || 'checking', event.detail?.code || ''));
+        window.addEventListener('sync-status', event => updateSyncStatus(event.detail?.state || 'checking', event.detail?.code || '', event.detail?.until || 0));
 
         const applyFirebaseAuthState = (firebaseUser) => {
             if (firebaseUser) {
@@ -68,8 +69,10 @@ extendClass(CubeTimer, class {
                 return;
             }
             button.disabled = true;
-            await window.AppSync?.requestSync?.();
-            button.disabled = false;
+            // Whatever happens to the sync, the button never stays locked.
+            const unlock = setTimeout(() => { button.disabled = false; }, 25000);
+            try { await window.AppSync?.requestSync?.(); }
+            finally { clearTimeout(unlock); button.disabled = false; }
         });
 
         const authBtn = document.getElementById('authBtn');

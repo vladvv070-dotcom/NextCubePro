@@ -25,9 +25,11 @@ import {
   where,
   setDoc,
   getDoc,
-  getDocs,
-  deleteDoc,
+  getDocFromServer,
+  getDocsFromServer,
   writeBatch,
+  disableNetwork,
+  enableNetwork,
   onSnapshot,
   serverTimestamp,
   Timestamp
@@ -67,6 +69,48 @@ function usageBump(kind, n = 1) {
 }
 // Запрос, вернувший 0 документов, всё равно стоит 1 чтение.
 const readCost = (snap) => Math.max(1, snap.size);
+
+const codedError = (code, message = code) => Object.assign(new Error(message), { code });
+
+// Без связи (и при исчерпанной квоте) SDK не сообщает об ошибке: запись просто
+// висит. Ждём ограниченное время, дальше считаем её неудачной. Сборка при этом
+// остаётся в очереди sync.js. Зависшая запись живёт внутри SDK и может дойти
+// позже, поэтому пока она висит, новые не добавляем.
+const WRITE_TIMEOUT_MS = 20000;
+const stuckWrites = new Map(); // uid -> сколько записей висит
+function boundedWrite(start) {
+  const uid = auth.currentUser?.uid || "";
+  if (stuckWrites.get(uid)) return Promise.reject(codedError("write-stuck"));
+  return new Promise((resolve, reject) => {
+    let late = false;
+    const timer = setTimeout(() => {
+      late = true;
+      stuckWrites.set(uid, (stuckWrites.get(uid) || 0) + 1);
+      reject(codedError("write-timeout"));
+    }, WRITE_TIMEOUT_MS);
+    const settle = (finish) => (value) => {
+      clearTimeout(timer);
+      if (!late) { finish(value); return; }
+      stuckWrites.set(uid, Math.max(0, (stuckWrites.get(uid) || 0) - 1));
+      window.dispatchEvent(new Event("cloud-write-settled"));
+    };
+    start().then(settle(resolve), settle(reject));
+  });
+}
+
+// getDocs/getDoc без связи молча отдают пустой кеш, как будто в облаке ничего
+// нет. Поэтому читаем только с сервера: нет ответа -- значит ошибка.
+function boundedRead(promise, ms) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(codedError("unavailable", "Firestore did not answer")), ms);
+  });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+const DELTA_READ_TIMEOUT_MS = 30000;
+const FULL_READ_TIMEOUT_MS = 90000;
+
+const REST_DOCUMENTS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 
 // Ники хранятся в нижнем регистре как id документа в коллекции
 // "usernames" -> { uid }. Это обеспечивает уникальность ников. Почту сюда
@@ -125,8 +169,8 @@ async function reserveNickname(nickname, uid) {
 async function removeEmailFromNicknames(uid) {
   const flag = `nicknameEmailRemoved:${uid}`;
   try {
-    if (localStorage.getItem(flag)) return;
-    const snap = await getDocs(query(collection(db, "usernames"), where("uid", "==", uid)));
+    if (localStorage.getItem(flag) || localStorage.getItem("cloudPausedUntil")) return;
+    const snap = await getDocsFromServer(query(collection(db, "usernames"), where("uid", "==", uid)));
     usageBump("reads", readCost(snap));
     for (const item of snap.docs) {
       if (!("email" in item.data())) continue;
@@ -235,9 +279,9 @@ window.CubeAuth = {
 
     const userRef = doc(db, "users", user.uid);
     const [solvesSnap, tombstonesSnap, usernamesSnap] = await Promise.all([
-      getDocs(collection(db, "users", user.uid, "solves")),
-      getDocs(collection(db, "users", user.uid, "tombstones")),
-      getDocs(query(collection(db, "usernames"), where("uid", "==", user.uid)))
+      getDocsFromServer(collection(db, "users", user.uid, "solves")),
+      getDocsFromServer(collection(db, "users", user.uid, "tombstones")),
+      getDocsFromServer(query(collection(db, "usernames"), where("uid", "==", user.uid)))
     ]);
 
     const refs = [
@@ -252,7 +296,7 @@ window.CubeAuth = {
     for (let offset = 0; offset < uniqueRefs.length; offset += 400) {
       const batch = writeBatch(db);
       for (const ref of uniqueRefs.slice(offset, offset + 400)) batch.delete(ref);
-      await batch.commit();
+      await boundedWrite(() => batch.commit());
       deleted += Math.min(400, uniqueRefs.length - offset);
     }
     return { deleted, solves: solvesSnap.size, tombstones: tombstonesSnap.size, usernames: usernamesSnap.size };
@@ -312,7 +356,7 @@ window.CubeSync = {
   loadUserData: async () => {
     const user = auth.currentUser;
     if (!user) throw new Error("Пользователь не авторизован");
-    const snap = await getDoc(doc(db, "users", user.uid));
+    const snap = await boundedRead(getDocFromServer(doc(db, "users", user.uid)), DELTA_READ_TIMEOUT_MS);
     usageBump("reads");
     return snap.exists() ? snap.data() : null;
   },
@@ -322,13 +366,24 @@ window.CubeSync = {
   // pending === true — это "эхо" нашей собственной ещё не подтверждённой
   // записи, его не нужно заново сливать в локальное состояние.
   // Каждый серверный снимок стоит 1 чтение.
+  // Снимок с fromCache === true -- не ответ облака (нет связи), данных в нём
+  // может не быть вовсе. includeMetadataChanges нужен, чтобы узнать о первом
+  // настоящем ответе, даже если документа действительно нет.
   subscribeUserData: (callback, onError) => {
     const user = auth.currentUser;
     if (!user) throw new Error("Пользователь не авторизован");
+    let delivered = null;
     return onSnapshot(
       doc(db, "users", user.uid),
+      { includeMetadataChanges: true },
       (snap) => {
-        if (!snap.metadata.hasPendingWrites && !snap.metadata.fromCache) usageBump("reads");
+        if (!snap.metadata.fromCache) {
+          // Сменились только служебные отметки: содержимое уже передано.
+          const content = JSON.stringify(snap.data() ?? null);
+          if (content === delivered) return;
+          delivered = content;
+          usageBump("reads");
+        }
         callback(snap.exists() ? snap.data() : null, {
           pending: snap.metadata.hasPendingWrites,
           fromCache: snap.metadata.fromCache
@@ -337,6 +392,40 @@ window.CubeSync = {
       (error) => { if (onError) onError(error); else console.error("subscribeUserData:", error); }
     );
   },
+
+  // Один прямой запрос мимо SDK: только он возвращает точный код ответа, в том
+  // числе исчерпанную квоту. "read" читает одно поле профиля, "write"
+  // перезаписывает уже существующее поле currentSessionId.
+  // Возвращает "ok", "resource-exhausted", "unavailable" или другой код.
+  probe: async (kind, currentSessionId) => {
+    const user = auth.currentUser;
+    if (!user) return "auth-required";
+    const url = `${REST_DOCUMENTS}/users/${encodeURIComponent(user.uid)}`;
+    try {
+      const headers = { Authorization: `Bearer ${await user.getIdToken()}` };
+      const signal = AbortSignal.timeout(10000);
+      const response = kind === "write"
+        ? await fetch(`${url}?updateMask.fieldPaths=currentSessionId&currentDocument.exists=true`, {
+            method: "PATCH",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify({ fields: { currentSessionId: { stringValue: String(currentSessionId || "no-session") } } }),
+            signal
+          })
+        : await fetch(`${url}?mask.fieldPaths=currentSessionId`, { headers, signal });
+      usageBump(kind === "write" ? "writes" : "reads");
+      // 404 -- профиля ещё нет, но облако ответило, и квота не исчерпана.
+      if (response.ok || response.status === 404) return "ok";
+      if (response.status === 429) return "resource-exhausted";
+      const status = (await response.json().catch(() => null))?.error?.status;
+      return status ? status.toLowerCase().replace(/_/g, "-") : "unavailable";
+    } catch (_) {
+      return "unavailable";
+    }
+  },
+
+  // На время паузы SDK не делает ни одного запроса (иначе сам повторяет раз в минуту).
+  pauseNetwork: () => disableNetwork(db),
+  resumeNetwork: () => enableNetwork(db),
 
   // Счётчик операций за сегодня на этом устройстве (см. usageBump).
   getUsage: () => {
@@ -359,10 +448,10 @@ window.CubeSync = {
   loadAllSolvesOnce: async () => {
     const user = auth.currentUser;
     if (!user) throw new Error("Пользователь не авторизован");
-    const [solvesSnap, tombstonesSnap] = await Promise.all([
-      getDocs(collection(db, "users", user.uid, "solves")),
-      getDocs(collection(db, "users", user.uid, "tombstones"))
-    ]);
+    const [solvesSnap, tombstonesSnap] = await boundedRead(Promise.all([
+      getDocsFromServer(collection(db, "users", user.uid, "solves")),
+      getDocsFromServer(collection(db, "users", user.uid, "tombstones"))
+    ]), FULL_READ_TIMEOUT_MS);
     usageBump("reads", readCost(solvesSnap) + readCost(tombstonesSnap));
     const solves = solvesSnap.docs.map(d => {
       const data = d.data();
@@ -389,10 +478,10 @@ window.CubeSync = {
     // ...123 строго "больше" курсора и перечитывался бы при КАЖДОЙ
     // синхронизации. +1 мс исключает перечитывание уже виденного документа.
     const cursor = Timestamp.fromMillis(Math.max(0, Math.floor(Number(sinceTimestamp) || 0)) + 1);
-    const [solvesSnap, tombstonesSnap] = await Promise.all([
-      getDocs(query(collection(db, "users", user.uid, "solves"), where("cloudUpdatedAt", ">", cursor))),
-      getDocs(query(collection(db, "users", user.uid, "tombstones"), where("cloudDeletedAt", ">", cursor)))
-    ]);
+    const [solvesSnap, tombstonesSnap] = await boundedRead(Promise.all([
+      getDocsFromServer(query(collection(db, "users", user.uid, "solves"), where("cloudUpdatedAt", ">", cursor))),
+      getDocsFromServer(query(collection(db, "users", user.uid, "tombstones"), where("cloudDeletedAt", ">", cursor)))
+    ]), DELTA_READ_TIMEOUT_MS);
     usageBump("reads", readCost(solvesSnap) + readCost(tombstonesSnap));
     const solves = solvesSnap.docs.map(d => {
       const data = d.data();
@@ -410,7 +499,7 @@ window.CubeSync = {
     const user = auth.currentUser;
     if (!user) throw Object.assign(new Error("Пользователь не авторизован"), { code: "auth-required" });
     const { cloudUpdatedAt, ...cleanSolve } = solve;
-    await setDoc(doc(db, "users", user.uid, "solves", solve.id), { ...cleanSolve, sessionId, cloudUpdatedAt: serverTimestamp() });
+    await boundedWrite(() => setDoc(doc(db, "users", user.uid, "solves", solve.id), { ...cleanSolve, sessionId, cloudUpdatedAt: serverTimestamp() }));
     usageBump("writes");
   },
 
@@ -428,7 +517,7 @@ window.CubeSync = {
         const { cloudUpdatedAt, ...cleanSolve } = solve;
         batch.set(doc(db, "users", user.uid, "solves", solve.id), { ...cleanSolve, sessionId, cloudUpdatedAt: serverTimestamp() });
       }
-      await batch.commit();
+      await boundedWrite(() => batch.commit());
       usageBump("writes", Math.min(450, valid.length - offset));
     }
     return valid.length;
@@ -443,7 +532,7 @@ window.CubeSync = {
     const batch = writeBatch(db);
     batch.delete(doc(db, "users", user.uid, "solves", solveId));
     batch.set(doc(db, "users", user.uid, "tombstones", solveId), { deletedAt: Date.now(), cloudDeletedAt: serverTimestamp() });
-    await batch.commit();
+    await boundedWrite(() => batch.commit());
     usageBump("writes", 2);
   },
 
@@ -460,18 +549,18 @@ window.CubeSync = {
   saveCustomPhrases: async (customPhrases, customPhrasesUpdatedAt) => {
     const user = auth.currentUser;
     if (!user) throw new Error("Пользователь не авторизован");
-    await setDoc(
+    await boundedWrite(() => setDoc(
       doc(db, "users", user.uid),
       { customPhrases, customPhrasesUpdatedAt },
       { mergeFields: ["customPhrases", "customPhrasesUpdatedAt"] }
-    );
+    ));
     usageBump("writes");
   },
 
   saveSessionsMeta: async (meta) => {
     const user = auth.currentUser;
     if (!user) return;
-    await setDoc(doc(db, "users", user.uid), meta, { merge: true });
+    await boundedWrite(() => setDoc(doc(db, "users", user.uid), meta, { merge: true }));
     usageBump("writes");
   }
 };

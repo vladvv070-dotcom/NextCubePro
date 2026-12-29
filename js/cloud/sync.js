@@ -50,6 +50,66 @@ const SAFETY_BACKUP_MIN_INTERVAL_MS = 10 * 60 * 1000;
 // Local solve tombstones older than this are forgotten (cloud keeps them).
 const SOLVE_TOMBSTONE_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
+// ---- Cloud availability ------------------------------------------------
+// The daily Firestore quota is over: nothing is sent or read until it resets
+// (midnight Pacific time) plus a random 0-60 minutes, so that all devices do not
+// come back at once. The time is kept in localStorage: it survives F5 and is
+// shared by all tabs. After it passes, one probe write decides what happens.
+const QUOTA_RESUME_JITTER_MS = 60 * 60 * 1000;
+const CloudPause = {
+    KEY: 'cloudPausedUntil',
+    _networkOff: false,
+    isSet() { return AppStorage.getRaw(this.KEY) !== null; },
+    until() {
+        const until = Number(AppStorage.getRaw(this.KEY)) || 0;
+        return until > Date.now() ? until : 0;
+    },
+    start() {
+        if (!this.until()) AppStorage.setRaw(this.KEY, String(Date.now() + msToQuotaReset() + Math.random() * QUOTA_RESUME_JITTER_MS));
+        this._networkOff = true;
+        window.CubeSync?.pauseNetwork?.()?.catch?.(() => {});
+    },
+    // Also needed when another tab has ended the pause.
+    async resumeNetwork() {
+        if (!this._networkOff) return;
+        this._networkOff = false;
+        await window.CubeSync?.resumeNetwork?.();
+    },
+    // Throws while the pause lasts or if the probe write fails.
+    async check() {
+        if (!this.isSet()) return this.resumeNetwork();
+        if (!this.until()) {
+            // Other tabs see a pause while this one is asking.
+            AppStorage.setRaw(this.KEY, String(Date.now() + 60000));
+            const answer = await window.CubeSync.probe('write', window.timer?.currentSessionId);
+            if (answer === 'ok') {
+                try { localStorage.removeItem(this.KEY); } catch (_) { /* storage is blocked */ }
+                return this.resumeNetwork();
+            }
+            AppStorage.setRaw(this.KEY, '0');
+            if (answer !== 'resource-exhausted') throw cloudError(answer);
+        }
+        this.start();
+        throw cloudError('cloud-paused');
+    }
+};
+function msToQuotaReset(now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(now);
+    const get = type => Number(parts.find(p => p.type === type)?.value) || 0;
+    return 86400000 - (get('hour') * 3600 + get('minute') * 60 + get('second')) * 1000;
+}
+function cloudError(code) { return Object.assign(new Error(code), { code }); }
+// Expected while there is no connection: the data is safe in the queue.
+const NO_ANSWER_CODES = ['unavailable', 'write-timeout', 'write-stuck', 'deadline-exceeded', 'auth/network-request-failed'];
+function cloudBlockedCode() {
+    if (CloudPause.isSet()) return 'cloud-paused';
+    return navigator.onLine === false ? 'unavailable' : null;
+}
+function logCloudError(label, error) {
+    const expected = error?.code === 'cloud-paused' || error?.code === 'resource-exhausted' || NO_ANSWER_CODES.includes(error?.code);
+    (expected ? console.warn : console.error)(label, expected ? error.code : error);
+}
+
 // ---- Small helpers ----------------------------------------------------
 // JSON with sorted keys: two objects with the same content always give the
 // same string, regardless of key order (Firestore returns maps key-sorted).
@@ -397,7 +457,7 @@ const CloudSync = {
         try {
             return await window.CubeSync.loadUserData();
         } catch (e) {
-            console.error('CloudSync.pullMeta failed:', e);
+            logCloudError('CloudSync.pullMeta failed:', e);
             throw e;
         }
     },
@@ -410,7 +470,8 @@ const CloudSync = {
             else await window.CubeSync.saveSessionsMeta({ customPhrases, customPhrasesUpdatedAt });
             return true;
         } catch (e) {
-            console.error('CloudSync.pushCustomPhrases failed:', e);
+            logCloudError('CloudSync.pushCustomPhrases failed:', e);
+            AppSync._lastErrorCode = e?.code;
             return false;
         }
     },
@@ -420,7 +481,8 @@ const CloudSync = {
             await window.CubeSync.saveSessionsMeta(meta);
             return true;
         } catch (e) {
-            console.error('CloudSync.pushMeta failed:', e);
+            logCloudError('CloudSync.pushMeta failed:', e);
+            AppSync._lastErrorCode = e?.code;
             return false;
         }
     },
@@ -432,7 +494,7 @@ const CloudSync = {
         try {
             return await window.CubeSync.loadAllSolvesOnce();
         } catch (e) {
-            console.error('CloudSync.pullAllSolvesOnce failed:', e);
+            logCloudError('CloudSync.pullAllSolvesOnce failed:', e);
             throw e;
         }
     },
@@ -445,7 +507,7 @@ const CloudSync = {
         try {
             return await window.CubeSync.loadSolvesSince(Math.max(0, Number(sinceTimestamp || 0)));
         } catch (e) {
-            console.error('CloudSync.pullSolvesDelta failed:', e);
+            logCloudError('CloudSync.pullSolvesDelta failed:', e);
             throw e;
         }
     },
@@ -477,7 +539,7 @@ const CloudSync = {
                 else await window.CubeSync.saveSolvesBatch(sessionId, solves);
                 confirm(texts);
             } catch (e) {
-                console.error('CloudSync.pushSolves failed:', e);
+                logCloudError('CloudSync.pushSolves failed:', e);
                 // A batch is all-or-nothing, so ONE document the server rejects
                 // would block every other solve in it forever. For "this
                 // document is the problem" errors retry one by one, so only the
@@ -500,7 +562,7 @@ const CloudSync = {
                 }
                 if (!groupOk) {
                     allOk = false;
-                    window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: e?.code || 'solve-write-failed' } }));
+                    AppSync._lastErrorCode = e?.code || 'solve-write-failed';
                 }
             }
         }
@@ -514,8 +576,8 @@ const CloudSync = {
             PendingSync.removePendingDelete(solveId);
             return true;
         } catch (e) {
-            console.error('CloudSync.pushSolveDelete failed:', e);
-            window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: e?.code || 'solve-delete-failed' } }));
+            logCloudError('CloudSync.pushSolveDelete failed:', e);
+            AppSync._lastErrorCode = e?.code || 'solve-delete-failed';
             return false;
         }
     }
@@ -574,9 +636,11 @@ async function sendSolvesNow() {
     _solvePushTimer = null;
     _solvePushFirstQueuedAt = 0;
     if (!PendingSync.hasPending()) return true;
-    const ok = (await flushPendingSync()) === 0;
-    if (!ok && localDataBelongsToCurrentUser()) AppSync._scheduleRetry();
-    return ok;
+    const blocked = cloudBlockedCode();
+    if (!blocked && (await flushPendingSync()) === 0) return true;
+    // A running sync reports its own failures.
+    if (localDataBelongsToCurrentUser() && !AppSync._requestedSync) await AppSync._handleFailure(cloudError(blocked || AppSync._lastErrorCode || 'solve-write-failed'));
+    return false;
 }
 
 // ---- Safety snapshot (local only) --------------------------------------
@@ -674,6 +738,17 @@ const AppSync = {
     _userDocTimer: null,
     _userDocChain: Promise.resolve(),
     _syncingUid: null,
+    _lastErrorCode: null,
+    _failed: false,        // the last contact with the cloud did not work out
+    _lastAttemptAt: 0,
+    _mergedUid: null,      // the cloud data of this account was read and merged
+    _syncedUid: null,      // ... and a complete sync finished
+
+    // The leaderboard publishes nothing before this is true.
+    hasSynced() {
+        const uid = window.CubeAuth?.getCurrentUser?.()?.uid;
+        return !!uid && this._syncedUid === uid;
+    },
 
     requestSync() {
         if (this._requestedSync) {
@@ -683,22 +758,24 @@ const AppSync = {
             return this._requestedSync;
         }
         this._syncRequestedWhileRunning = false;
+        this._lastAttemptAt = Date.now();
+        this._lastErrorCode = null;
         window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'syncing' } }));
         this._requestedSync = Promise.resolve()
             .then(() => this.runSync())
             .then(ran => {
-                if (ran) {
-                    this.lastSyncFinishedAt = Date.now();
-                    this._retryAttempt = 0;
-                    clearTimeout(this._retryTimer);
+                if (!ran) { // nothing was synchronized: no timer or no account yet
+                    window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: window.CubeAuth?.getCurrentUser?.() ? 'checking' : 'disconnected' } }));
+                    return;
                 }
+                this.lastSyncFinishedAt = Date.now();
+                this._syncedUid = this._syncingUid;
+                this._failed = false;
+                this._retryAttempt = 0;
+                clearTimeout(this._retryTimer);
                 window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'synced', at: Date.now() } }));
             })
-            .catch(error => {
-                console.error('Automatic sync failed:', error);
-                window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'error', code: error?.code || 'unknown' } }));
-                this._scheduleRetry();
-            })
+            .catch(error => this._handleFailure(error))
             .finally(() => {
                 this._requestedSync = null;
                 if (this._syncRequestedWhileRunning) {
@@ -715,11 +792,31 @@ const AppSync = {
         return this._requestedSync;
     },
 
+    // Says what is wrong and plans the next attempt. The SDK does not report an
+    // exhausted quota, it just stays silent, so "no answer" while the browser is
+    // online is checked with one direct request.
+    async _handleFailure(error) {
+        this._failed = true;
+        let code = error?.code || 'unknown';
+        logCloudError('Synchronization did not finish:', error);
+        if (NO_ANSWER_CODES.includes(code) && navigator.onLine !== false && !CloudPause.isSet()) {
+            const kind = code.startsWith('write-') ? 'write' : 'read';
+            if (await window.CubeSync?.probe?.(kind, window.timer?.currentSessionId) === 'resource-exhausted') code = 'resource-exhausted';
+        }
+        if (code === 'resource-exhausted') { CloudPause.start(); code = 'cloud-paused'; }
+        const state = code === 'cloud-paused' ? 'paused' : NO_ANSWER_CODES.includes(code) ? 'offline' : 'error';
+        window.dispatchEvent(new CustomEvent('sync-status', { detail: { state, code, until: CloudPause.until() } }));
+        this._scheduleRetry();
+    },
+
     // After a failed sync: one retry with exponential backoff (30 s .. 15 min),
-    // instead of the old fixed 15-second polling loop.
+    // or right after the quota pause.
     _scheduleRetry() {
         clearTimeout(this._retryTimer);
-        const delay = Math.min(15 * 60 * 1000, 30000 * Math.pow(2, this._retryAttempt++));
+        const pausedUntil = CloudPause.until();
+        const delay = pausedUntil
+            ? pausedUntil - Date.now() + 1000
+            : Math.min(15 * 60 * 1000, 30000 * Math.pow(2, this._retryAttempt++));
         this._retryTimer = setTimeout(() => requestSyncWhenReady({ force: true }), delay);
     },
 
@@ -745,6 +842,10 @@ const AppSync = {
             if (window.CubeAuth?.getCurrentUser?.()?.uid !== user.uid) return false;
         }
         AppStorage.setRaw('lastSyncedUid', user.uid);
+
+        // Everything above is local. From here on the cloud is needed.
+        if (navigator.onLine === false) throw cloudError('unavailable');
+        await CloudPause.check();
 
         // Protocol version. Bumping it forces ONE full re-read on every device
         // (cost = history size per device), so it stays at 7: nothing in the
@@ -921,9 +1022,11 @@ const AppSync = {
         AppStorage.setRaw('syncProtocolVersion', syncProtocolVersion);
         AppStorage.setRaw(localCountKey, String(countSolves(timer.sessions)));
 
+        this._mergedUid = user.uid;
+
         // ---- Push phase: only what is actually different ----
         let deferredError = null;
-        const fail = (message, code) => { if (!deferredError) deferredError = Object.assign(new Error(message), { code }); };
+        const fail = (message, code) => { if (!deferredError) deferredError = Object.assign(new Error(message), { code: this._lastErrorCode || code }); };
 
         // Remember what the cloud has, so identical content is not rewritten.
         this._seedRemoteMetaHash(remoteMeta, deletedSessionIds);
@@ -1033,7 +1136,7 @@ const AppSync = {
     },
 
     async pushCustomPhrasesNow() {
-        if (!localDataBelongsToCurrentUser()) return false;
+        if (!localDataBelongsToCurrentUser() || cloudBlockedCode()) return false;
         const customPhrases = AppStorage.getJSON('customPhrases', {});
         const customPhrasesUpdatedAt = Number(AppStorage.getRaw('customPhrasesUpdatedAt', '0')) || Date.now();
         return CloudSync.pushCustomPhrases(customPhrases, customPhrasesUpdatedAt);
@@ -1052,6 +1155,11 @@ const AppSync = {
         // Queue first: if the tab is closed mid-upload, the next sync retries.
         PendingSync.addPendingSolves(entries);
         if (!localDataBelongsToCurrentUser()) return false;
+        // Not merged with the cloud yet: a complete sync sends the import too.
+        if (this._mergedUid !== AppStorage.getRaw('lastSyncedUid')) {
+            await this.requestSync();
+            return !this._failed && !PendingSync.hasPending();
+        }
         window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'syncing' } }));
         const ok = await sendSolvesNow() && await this.pushUserDocNow();
         if (ok) window.dispatchEvent(new CustomEvent('sync-status', { detail: { state: 'synced', at: Date.now() } }));
@@ -1074,16 +1182,24 @@ const AppSync = {
         try {
             const unsubscribe = window.CubeSync.subscribeUserData((remote, info) => {
                 if (_liveMeta.uid !== uid) return;
+                if (info?.fromCache) {
+                    // Not an answer from the cloud: "no document" here only
+                    // means "no connection". A sync that waits asks the server
+                    // itself and gets a proper error.
+                    resolveFirst(false);
+                    return;
+                }
                 _liveMeta.data = remote;
                 _liveMeta.ready = true;
                 if (first) {
                     first = false;
                     resolveFirst(true);
+                    if (this._failed) recoverSoon(); // the connection is back
                     return; // runSync merges this very snapshot itself
                 }
                 this._applyLiveSnapshot(remote, info);
             }, (error) => {
-                console.error('Metadata live listener failed:', error);
+                logCloudError('Metadata live listener failed:', error);
                 if (_metaListener?.uid === uid) { _metaListener = null; _liveMeta = { ready: false, data: null, uid: null }; }
                 resolveFirst(false); // sync falls back to a one-off getDoc
             });
@@ -1128,6 +1244,8 @@ const AppSync = {
         this._lastMetaHash = null;
         this._remoteMetaHash = null;
         this._lastProgressionHash = null;
+        this._mergedUid = null;
+        this._syncedUid = null;
     },
 
     // ---- Session metadata (names/disciplines/tombstones) ----
@@ -1172,7 +1290,10 @@ const AppSync = {
     },
     async _sendUserDoc() {
         const timer = window.timer;
-        if (!timer || !localDataBelongsToCurrentUser()) return false;
+        if (!timer || !localDataBelongsToCurrentUser() || cloudBlockedCode()) return false;
+        // Until the cloud copy was read, ours may be older: sending it would undo
+        // changes made on another device. The next sync merges and sends it.
+        if (this._mergedUid !== AppStorage.getRaw('lastSyncedUid')) return false;
         const payload = {};
         const meta = this._buildMetaPayload();
         const metaHash = stableStringify(meta);
@@ -1207,6 +1328,15 @@ function flushDebouncedPushes() {
     if (_solvePushTimer) sendSolvesNow();
 }
 
+// The connection seems to be back after a failure. A short delay lets the SDK
+// finish the write it was holding, so it is not sent twice.
+let _recoverTimer = null;
+function recoverSoon() {
+    if (!AppSync._failed || CloudPause.isSet()) return;
+    clearTimeout(_recoverTimer);
+    _recoverTimer = setTimeout(() => { if (AppSync._failed) forceSync(); }, 1500);
+}
+
 window.SyncTombstones = SyncTombstones;
 window.SyncMerge = SyncMerge;
 window.CloudSync = CloudSync;
@@ -1227,6 +1357,8 @@ function requestSyncWhenReady({ force = false, minInterval = SYNC_MIN_INTERVAL_M
         if (PendingSync.hasPending()) scheduleSolvePush();
         return;
     }
+    // After a failure a retry is already planned: do not knock on every focus.
+    if (!force && AppSync._failed && Date.now() - AppSync._lastAttemptAt < 60000) return;
     AppSync.requestSync();
 }
 const forceSync = () => requestSyncWhenReady({ force: true });
@@ -1235,7 +1367,11 @@ const throttledSync = () => requestSyncWhenReady();
 window.addEventListener('firebase-ready', forceSync);
 window.addEventListener('firebase-auth-state', forceSync);
 window.addEventListener('timer-ready', forceSync);
-window.addEventListener('online', throttledSync);
+window.addEventListener('online', () => { if (AppSync._failed) recoverSoon(); else throttledSync(); });
+window.addEventListener('cloud-write-settled', recoverSoon);
+window.addEventListener('storage', (e) => {
+    if (e.key === CloudPause.KEY && e.newValue === null) CloudPause.resumeNetwork().then(recoverSoon);
+});
 window.addEventListener('focus', throttledSync);
 window.addEventListener('pagehide', flushDebouncedPushes);
 document.addEventListener('visibilitychange', () => {
