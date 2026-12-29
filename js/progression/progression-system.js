@@ -224,15 +224,6 @@
         // Gives the coins once; returns how many were given
         _claim(id,amount) { if(this.state.rewardLedger[id])return 0;const awarded=this._rewardAmount(amount);this.state.rewardLedger[id]={amount:awarded,baseAmount:amount,multiplier:awarded/amount,at:Date.now()};return awarded; }
         _grantInventory(id,type,amount=1) { if(this.state.inventoryLedger[id])return false;this.state.inventoryLedger[id]={type,amount,at:Date.now()};return true; }
-        purchaseItem(type) {
-            const products={freezes:{price:1000},dnfInsurance:{price:600},coinBoosters:{price:800}},product=products[type];
-            if(!product||this.coins<product.price){this._toast(this._lang()==='ru'?'Недостаточно монет':'Not enough coins');return false;}
-            const id=`purchase:${type}:${Date.now()}:${Math.random().toString(36).slice(2,7)}`;
-            this.state.rewardLedger[id]={amount:-product.price,at:Date.now(),kind:'purchase'};
-            this._grantInventory(id,type,1);this.state.events.shopPurchase=Date.now();this._save();this.scheduleEvaluation('shopPurchase');
-            const names=this._lang()==='ru'?{freezes:'Заморозка куплена',dnfInsurance:'Страховка DNF куплена',coinBoosters:'Удвоитель монет куплен'}:{freezes:'Streak Freeze purchased',dnfInsurance:'DNF Insurance purchased',coinBoosters:'Coin Doubler purchased'};
-            this._toast(names[type],'success',type);return true;
-        }
         purchaseTitle(titleId) {
             const title=this.getTitle(titleId);if(!title)return false;
             if(this.state.ownedTitles?.[titleId])return this.equipTitle(titleId);
@@ -281,18 +272,6 @@
             DOM('progressionAchievements')?.addEventListener('click',e=>{const chip=e.target.closest('[data-achievement-group]');if(!chip)return;this.achievementGroup=chip.dataset.achievementGroup;this._renderAchievements();});
             document.querySelectorAll('[data-progression-tab]').forEach(b=>b.addEventListener('click',()=>this.open(b.dataset.progressionTab)));
         }
-        requestPurchase(type){
-            const products={freezes:{price:1000},dnfInsurance:{price:600},coinBoosters:{price:800}},product=products[type];if(!product)return;
-            const ru=this._lang()==='ru',names=ru?{freezes:'Заморозка ударного режима',dnfInsurance:'Страховка от DNF',coinBoosters:'Удвоитель монет'}:{freezes:'Streak Freeze',dnfInsurance:'DNF Insurance',coinBoosters:'Coin Doubler'};
-            this.pendingPurchaseType=type;
-            this.pendingTitlePurchase=null;
-            this.pendingSkinPurchase=null;
-            const set=(id,value)=>{if(DOM(id))DOM(id).textContent=value};
-            DOM('shopConfirmIcon').classList.remove('title-preview-mode','skin-preview-mode','skin-stage');DOM('shopConfirmIcon').innerHTML=this._assetIcon(type,'shop-confirm-product-image');set('shopConfirmTitle',ru?'Подтвердить покупку':'Confirm purchase');
-            set('shopConfirmText',ru?`Купить «${names[type]}» за ${product.price.toLocaleString('ru-RU')} монет?`:`Buy “${names[type]}” for ${product.price.toLocaleString('en-US')} coins?`);
-            set('shopConfirmCancel',ru?'Отмена':'Cancel');set('shopConfirmBuy',ru?'Купить':'Buy');
-            DOM('shopConfirmOverlay')?.classList.add('visible');
-        }
         requestTitlePurchase(titleId){
             const title=this.getTitle(titleId);if(!title||this.state.ownedTitles?.[titleId])return;
             const ru=this._lang()==='ru';this.pendingTitlePurchase=titleId;this.pendingPurchaseType=null;this.pendingSkinPurchase=null;
@@ -315,16 +294,14 @@
         openShop(){if(!this._requireAuth('shop'))return;this.ensureDaily();this.shopSection='skins';DOM('shopOverlay')?.classList.add('visible');this.renderShop();}
         renderShop(){
             const root=DOM('shopOverlay');if(!root)return;const ru=this._lang()==='ru',inv=this.inventory;
-            const text=ru?{title:'Магазин',skins:'Скины',effects:'Эффекты',items:'Предметы',titles:'Титулы',soon:'Скоро',owned:'В инвентаре',buy:'Купить',use:'Активировать',active:'Удвоитель активен до',freeze:['Заморозка ударного режима','Автоматически спасает стрик, если пропущен один день. Замороженный день становится синим и не засчитывается в идеальную неделю.'],insurance:['Страховка от DNF','Одноразово позволяет исправить DNF или +2. Сгорает сразу после исправления штрафа.'],booster:['Удвоитель монет','После активации удваивает награды за достижения и задания дня в течение 24 часов.']}:{title:'Shop',skins:'Skins',effects:'Effects',items:'Items',titles:'Titles',soon:'Soon',owned:'In inventory',buy:'Buy',use:'Activate',active:'Coin doubler active until',freeze:['Streak Freeze','Automatically saves your streak after one missed day. The frozen day is blue and prevents a perfect week.'],insurance:['DNF Insurance','Lets you correct one DNF or +2. Consumed immediately when the penalty is corrected.'],booster:['Coin Doubler','After activation, doubles achievement and daily-task rewards for 24 hours.']};
+            const text=ru?{title:'Магазин',skins:'Скины',effects:'Эффекты',items:'Предметы',titles:'Титулы',soon:'Скоро'}:{title:'Shop',skins:'Skins',effects:'Effects',items:'Items',titles:'Titles',soon:'Soon'};
             const set=(id,v)=>{if(DOM(id))DOM(id).textContent=v};set('shopTitle',text.title);set('shopSkinsTab',text.skins);set('shopEffectsTab',text.effects);set('shopItemsTab',text.items);set('shopTitlesTab',text.titles);set('shopItemsTitle',text.items);set('shopTitlesTitle',text.titles);set('shopEffectsSoon',text.soon);
             this.renderSkinsCatalog(ru);
             const section=this.shopSection||'items';
             document.querySelectorAll('[data-shop-section]').forEach(button=>button.classList.toggle('active',button.dataset.shopSection===section));
             DOM('shop-section-skins')?.classList.toggle('active',section==='skins');DOM('shop-section-items')?.classList.toggle('active',section==='items');DOM('shop-section-titles')?.classList.toggle('active',section==='titles');
             set('shopCoins',this._formatCoins(this.coins));set('shopFreezes',inv.freezes);set('shopBoosters',inv.coinBoosters);set('shopInsurance',inv.dnfInsurance);
-            const boost=DOM('shopActiveBoost');boost?.classList.toggle('hidden',!this.isBoostActive());if(boost&&this.isBoostActive())boost.innerHTML=`${this._assetIcon('coinBoosters')}<span>${text.active} ${new Intl.DateTimeFormat(ru?'ru-RU':'en-US',{dateStyle:'short',timeStyle:'short'}).format(new Date(this.state.activeBoostUntil))}</span>`;
-            const cards=[['freezes',text.freeze,1000,inv.freezes],['dnfInsurance',text.insurance,600,inv.dnfInsurance],['coinBoosters',text.booster,800,inv.coinBoosters]];
-            DOM('shopItemsGrid').innerHTML=cards.map(([type,copy,price,owned])=>`<article class="shop-item-card"><div class="shop-item-icon">${this._assetIcon(type,'shop-product-image')}</div><h4>${copy[0]}</h4><p>${copy[1]}</p><div class="shop-item-owned">${text.owned}: ${owned}</div><div class="shop-item-actions"><button class="skin-btn buy" type="button" data-buy-item="${type}" ${this.coins<price?'disabled':''}>${text.buy} · ${this._formatCoins(price)} ${this._assetIcon('coins','inline-economy-icon')}</button>${type==='coinBoosters'?`<button class="skin-btn" type="button" data-use-item="${type}" ${owned<1||this.isBoostActive()?'disabled':''}>${text.use}</button>`:''}</div></article>`).join('');
+            this.renderItemsShop(ru);
             this.renderTitlesShop();
         }
         renderTitlesShop(){

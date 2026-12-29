@@ -1,0 +1,186 @@
+/* ============================================================
+   Next Cube Pro -- the "Items" tab of the shop
+   Cards, stages and buttons come from skins.css.
+   ============================================================ */
+[data-item="freezes"] { --item: #38bdf8; }
+[data-item="dnfInsurance"] { --item: #6d7cff; }
+[data-item="coinBoosters"] { --item: #f59e0b; }
+
+/* ───────────── The scene: the item and what it does ───────────── */
+.item-scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.3rem;
+    padding: 0 1rem;
+    background: radial-gradient(circle at 28% 50%, color-mix(in srgb, var(--item) 32%, transparent), transparent 62%);
+}
+
+.item-picture {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--item) 45%, transparent));
+}
+
+.item-scene > .item-picture {
+    animation: item-float 4.5s ease-in-out infinite;
+}
+
+.item-change {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    color: var(--text-muted);
+    font: 800 1rem/1.2 'Manrope', sans-serif;
+}
+
+.item-change s {
+    color: #ef4444;
+    text-decoration-thickness: 2px;
+}
+
+.item-change b {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-primary);
+    font-size: 1.75rem;
+}
+
+.item-change .inline-economy-icon {
+    width: 26px;
+    height: 26px;
+}
+
+.item-days {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.item-days i {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #f97316;
+    color: #fff;
+    font-size: 1.25rem;
+}
+
+.item-days .ui-icon {
+    color: #fff;
+}
+
+.item-days .frozen {
+    width: 54px;
+    height: 54px;
+    background: color-mix(in srgb, var(--item) 30%, var(--bg-secondary));
+    animation: item-freeze 3s ease-in-out infinite;
+}
+
+.item-days img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.item-count {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--item) 24%, var(--bg-secondary));
+    color: var(--text-primary);
+    font: 800 0.72rem 'Manrope', sans-serif;
+}
+
+/* Narrower in the "Confirm purchase" window */
+.shop-confirm-icon .item-scene {
+    gap: 0.9rem;
+}
+
+.shop-confirm-icon .item-days {
+    gap: 0.4rem;
+}
+
+.shop-confirm-icon .item-days i:not(.frozen) {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+}
+
+/* ───────────── The backpack ───────────── */
+.item-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.item-shelf > span {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.item-shelf .item-picture {
+    width: 72px;
+    height: 72px;
+}
+
+.item-shelf .empty .item-picture {
+    filter: grayscale(1);
+    opacity: 0.35;
+}
+
+.item-shelf b {
+    position: absolute;
+    right: calc(50% - 46px);
+    bottom: -8px;
+    min-width: 26px;
+    padding: 0.2rem 0.4rem;
+    border-radius: 999px;
+    background: var(--accent-primary);
+    color: #fff;
+    font: 800 0.78rem/1.2 'Manrope', sans-serif;
+    text-align: center;
+}
+
+.item-shelf .empty b {
+    background: color-mix(in srgb, var(--text-muted) 30%, var(--bg-secondary));
+    color: var(--text-secondary);
+}
+
+.skin-now-copy > .item-works {
+    color: var(--accent-primary);
+}
+
+@keyframes item-float {
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes item-freeze {
+    0%, 100% { box-shadow: 0 0 0 2px var(--item); }
+    50% { box-shadow: 0 0 0 2px var(--item), 0 0 22px var(--item); }
+}
+
+@media (max-width: 760px) {
+    .item-shelf .item-picture { width: 42px; height: 42px; }
+    .item-shelf b { right: calc(50% - 28px); min-width: 22px; font-size: 0.7rem; }
+    .item-days { gap: 0.35rem; }
+    .item-days i { width: 28px; height: 28px; font-size: 0.9rem; }
+    .item-days .frozen { width: 40px; height: 40px; }
+    .item-days img { width: 25px; height: 25px; }
+    .item-scene { gap: 0.9rem; }
+    .item-scene > .item-picture { width: 70px; height: 70px; }
+    .shop-confirm-icon .item-days i:not(.frozen) { width: 26px; height: 26px; font-size: 0.85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .item-scene > .item-picture,
+    .item-days .frozen { animation: none; }
+}
