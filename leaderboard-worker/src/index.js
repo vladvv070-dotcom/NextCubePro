@@ -2,6 +2,11 @@ const PROFILE_KEY='ncp:profiles';
 const DATES_KEY='ncp:daily:dates'; // only for deleting accounts, see deleteAccount
 const PUZZLES=new Set(['2x2','3x3','4x4','5x5','6x6','7x7','pyraminx','megaminx','skewb']);
 const GLOBALS=new Set(['coins','streak','totalSolves','trainingTime']);
+// Ready answers of /leaderboard, kept in the memory of this copy of the Worker.
+// Only public data (no CORS headers, nothing about who asks); the key is made of
+// checked values, so extra parameters in the address do not get around it.
+const CACHE_MS=30000,CACHE_SIZE=300;
+const cache=new Map(); // key -> { at, data }
 
 export default{
   async fetch(request,env){
@@ -62,6 +67,7 @@ async function deleteAccount(request,env,cors){
     for(const avg of['ao5','ao12','ao100'])commands.push(['ZREM',`ncp:board:current:${puzzle}:${avg}`,uid]);
   }
   await pipeline(env,commands);
+  cache.clear();
 
   // The scramble of the day is gone from the site, but its old boards may still
   // hold this user's results. They are keyed by date and discipline.  Read the shared date
@@ -86,15 +92,21 @@ async function deleteAccount(request,env,cors){
 
 async function getLeaderboard(url,env,cors){
   const board=url.searchParams.get('board')||'coins';if(!validBoard(board))return json({error:'Invalid board'},400,cors);
-  const limit=Math.min(20,Math.max(1,Number(url.searchParams.get('limit'))||5));
-  const offset=Math.max(0,Math.min(10000,Number(url.searchParams.get('offset'))||0));
+  const limit=Math.min(20,Math.max(1,Math.floor(Number(url.searchParams.get('limit')))||5));
+  const offset=Math.max(0,Math.min(10000,Math.floor(Number(url.searchParams.get('offset')))||0));
+  const cacheKey=`${board}|${limit}|${offset}`,known=cache.get(cacheKey),age=known?Date.now()-known.at:Infinity;
+  // age: the site does not keep an answer longer than 30 seconds in total.
+  if(age<CACHE_MS)return json({...known.data,age},200,cors);
   const key=`ncp:board:${board}`,descending=GLOBALS.has(board);
   const args=['ZRANGE',key,offset,offset+limit-1];if(descending)args.push('REV');args.push('WITHSCORES');
   const [total,raw]=await Promise.all([redis(env,['ZCARD',key]),redis(env,args)]);
   const pairs=[];for(let i=0;i<(raw||[]).length;i+=2)pairs.push({uid:String(raw[i]),score:Number(raw[i+1])});
   const profiles=pairs.length?await redis(env,['HMGET',PROFILE_KEY,...pairs.map(x=>x.uid)]):[];
   const rows=pairs.map((entry,index)=>{let profile={};try{profile=JSON.parse(profiles?.[index]||'{}');}catch(_){}return{rank:offset+index+1,nickname:profile.nickname||'Cuber',titleId:profile.titleId||null,score:entry.score};});
-  return json({rows,total:Number(total)||0},200,cors);
+  const data={rows,total:Number(total)||0};
+  cache.delete(cacheKey);cache.set(cacheKey,{at:Date.now(),data});
+  if(cache.size>CACHE_SIZE)cache.delete(cache.keys().next().value); // the oldest one
+  return json({...data,age:0},200,cors);
 }
 
 function validPayload(body){return !!body&&typeof body==='object'&&!!body.global&&!!body.puzzles;}

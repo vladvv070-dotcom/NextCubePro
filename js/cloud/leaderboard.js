@@ -9,6 +9,8 @@
     const PUBLISH_INTERVAL_MS=10*60*1000;
     const PUBLISH_IDLE_MS=90*1000;
     const RECORD_DELAY_MS=10*1000;
+    // Boards already seen are shown again without a request for this long.
+    const CACHE_MS=30*1000;
     const PUZZLES=['2x2','3x3','4x4','5x5','6x6','7x7','pyraminx','megaminx','skewb'];
     const I18N={
         ru:{menu:'Таблица лидеров',title:'Таблица лидеров',rating:'Рейтинг',puzzle:'Головоломка',average:'Среднее',player:'Игрок',result:'Результат',empty:'В этом рейтинге пока никого нет',loading:'Загрузка рейтинга…',offline:'Таблица лидеров временно недоступна',setup:'Сначала укажите адрес Cloudflare Worker в leaderboard.js',login:'Войдите в аккаунт, чтобы отправить свой результат',groups:{coins:'По монетам',streak:'Ударный режим',totalSolves:'Всего сборок',trainingTime:'Время в таймере',pb:'Лучшие единичные (PB Single)',best:'Лучшие средние',current:'Текущие средние'},contexts:{coins:'Глобальный рейтинг по балансу монет',streak:'Текущая непрерывная серия тренировок',totalSolves:'Все сохранённые сборки аккаунта',trainingTime:'Промежутки между сборками до 10 минут',pb:'Лучший единичный результат',best:'Лучшее среднее за всю историю',current:'Среднее последних сборок'},units:{coins:' монет',days:' дн.',solves:' сборок',min:'мин',hour:'ч'}},
@@ -16,7 +18,7 @@
     };
 
     class LeaderboardClient{
-        constructor(){this.group='coins';this.puzzle='3x3';this.average='ao5';this.page=0;this.publishTimer=null;this.publishDue=0;this.publishRetry=false;this.publishing=false;this.changedAt=0;this.firstChangeAt=0;this.loadId=0;}
+        constructor(){this.group='coins';this.puzzle='3x3';this.average='ao5';this.page=0;this.publishTimer=null;this.publishDue=0;this.publishRetry=false;this.publishing=false;this.changedAt=0;this.firstChangeAt=0;this.loadId=0;this.cache=new Map();}
         t(){return I18N[(window.getLang?.()||document.documentElement.lang)==='ru'?'ru':'en'];}
         el(id){return document.getElementById(id);}
         configured(){return !API_URL.includes('YOUR-SUBDOMAIN');}
@@ -65,10 +67,12 @@
             const list=this.el('leaderboardList'),status=this.el('leaderboardStatus');if(!list)return;
             if(!this.configured()){list.innerHTML=`<div class="leaderboard-empty">${this.t().setup}</div>`;this._pageState(0);return;}
             const loadId=++this.loadId; // a slower, older answer must not replace a newer one
+            const cacheKey=`${this.board()}|${this.page}`,known=this.cache.get(cacheKey);
+            if(known&&Date.now()-known.at<CACHE_MS){status?.classList.add('hidden');this.renderRows(known.data.rows||[]);this._pageState(known.data.total||0);return;}
             list.innerHTML=Array.from({length:5},()=>'<div class="leaderboard-row leaderboard-skeleton"></div>').join('');status?.classList.add('hidden');
             try{
                 const url=new URL(`${API_URL}/leaderboard`);url.searchParams.set('board',this.board());url.searchParams.set('limit',PAGE_SIZE);url.searchParams.set('offset',this.page*PAGE_SIZE);
-                const response=await fetch(url);if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();if(loadId!==this.loadId)return;this.renderRows(data.rows||[]);this._pageState(data.total||0);
+                const response=await fetch(url);if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();this.cache.set(cacheKey,{at:Date.now()-(Number(data.age)||0),data});if(loadId!==this.loadId)return;this.renderRows(data.rows||[]);this._pageState(data.total||0);
             }catch(error){if(loadId!==this.loadId)return;console.warn('Leaderboard load failed',error);list.innerHTML=`<div class="leaderboard-empty">${this.t().offline}</div>`;this._pageState(0);}
         }
         renderRows(rows){const list=this.el('leaderboardList');if(!rows.length){list.innerHTML=`<div class="leaderboard-empty">${this.t().empty}</div>`;return;}list.innerHTML=rows.map((row,index)=>{const title=window.progression?.getTitle?.(row.titleId);const titleMarkup=title?window.progression._titleMarkup(title):'';return`<article class="leaderboard-row rank-${row.rank}" style="--leaderboard-row-index:${index}"><span class="leaderboard-rank">${row.rank}</span><div class="leaderboard-player"><strong class="leaderboard-name">${escapeHtml(row.nickname||'Cuber')}</strong><span class="leaderboard-user-title">${titleMarkup}</span></div><strong class="leaderboard-result">${this.formatResult(row.score)}</strong></article>`;}).join('');window.progression?.fitTitleElements?.(list);}
@@ -137,6 +141,7 @@
                 }
                 this._remember(uid,{payload,partial:!!answer.partial,at:Date.now(),dirty:[]});
                 if(this.changedAt===changedAt)this.firstChangeAt=0;
+                this.cache.clear();
                 if(this.visible())this.load();
                 return true;
             }catch(error){console.warn('Leaderboard publish failed',error);return false;}
