@@ -272,6 +272,7 @@
             DOM('shopItemsGrid')?.addEventListener('click',e=>{const buy=e.target.closest('[data-buy-item]'),use=e.target.closest('[data-use-item]');if(buy)this.requestPurchase(buy.dataset.buyItem);if(use?.dataset.useItem==='coinBoosters')this.activateCoinBooster();});
             document.querySelectorAll('[data-shop-section]').forEach(button=>button.addEventListener('click',()=>{this.shopSection=button.dataset.shopSection;this.renderShop();button.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}));
             this._bindSkinsShop();
+            this._bindStreakRewards();
             DOM('shopTitlesList')?.addEventListener('click',e=>{const buy=e.target.closest('[data-buy-title]'),equip=e.target.closest('[data-equip-title]');if(buy)this.requestTitlePurchase(buy.dataset.buyTitle);if(equip)this.equipTitle(equip.dataset.equipTitle);});
             DOM('shopTitleUnequip')?.addEventListener('click',()=>this.unequipTitle());
             DOM('shopConfirmCancel')?.addEventListener('click',()=>this.cancelPurchaseConfirmation());
@@ -342,6 +343,7 @@
             this.fitTitleElements(list);
         }
         render() {
+            this.updateStreakRewards();
             const root=DOM('progressionOverlay');if(!root)return;
             if(DOM('shopOverlay')?.classList.contains('visible'))this.renderShop();
             if(!root.classList.contains('visible'))return; // drawn when it is opened

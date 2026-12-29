@@ -81,6 +81,8 @@ extendClass(CubeTimer, class {
         this._streakCalendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
         overlay.classList.add('visible');
         this._renderStreakMonth(activity);
+        // With a reward waiting the window opens on the rewards
+        window.progression?.showStreakTab(DOM('streakButton')?.classList.contains('has-reward') ? 'rewards' : 'calendar');
     }
 
     _renderStreakMonth(activity = this._getActivityByDay()) {

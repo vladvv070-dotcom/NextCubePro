@@ -359,6 +359,12 @@ class SettingsManager {
                     window.progression?.cancelPurchaseConfirmation?.();
                     return;
                 }
+                if (DOM('streakPrizeOverlay').classList.contains('visible')) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    window.progression?.closeStreakPrize();
+                    return;
+                }
                 if (DOM('metalFxOverlay').classList.contains('visible')) { // it lies over the shop
                     e.preventDefault();
                     e.stopImmediatePropagation();
@@ -377,6 +383,7 @@ class SettingsManager {
                 DOM('sessionsOverlay').classList.remove('visible');
                 DOM('shopOverlay')?.classList.remove('visible');
                 DOM('progressionOverlay')?.classList.remove('visible');
+                DOM('streakOverlay')?.classList.remove('visible');
             }
         });
 

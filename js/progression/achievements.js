@@ -86,6 +86,8 @@
         tasks: simple('game', 'Выполнить заданий дня: #.', 'Daily tasks completed: #.', (p, m, facts) => [facts.tasks, p[0]]),
         hardTasks: simple('game', 'Выполнить сложных заданий дня: #.', 'Hard daily tasks completed: #.', (p, m, facts) => [facts.hardTasks, p[0]]),
         perfectDays: simple('game', 'Дней, когда выполнены все три задания: #.', 'Days with all three tasks completed: #.', (p, m, facts) => [facts.perfectDays, p[0]]),
+        chests: simple('game', 'Открыть сундуков недели: #.', 'Weekly chests opened: #.', (p, m, facts) => [facts.chests, p[0]]),
+        streakGifts: simple('game', 'Получить подарков за ударный режим и цели месяца: #.', 'Streak presents and monthly goals taken: #.', (p, m, facts) => [facts.streakGifts, p[0]]),
         coins: simple('game', 'Накопить монет одновременно: #.', 'Coins held at once: #.', (p, m, facts, progression) => [progression.coins, p[0]]),
         earned: simple('game', 'Заработать монет за всё время: #.', 'Coins earned in total: #.', (p, m, facts) => [facts.earned, p[0]]),
         skins: simple('game', 'Скинов в коллекции: #.', 'Skins owned: #.', (p, m, facts, progression) => [Object.keys(progression.state.ownedSkins || {}).length, p[0]]),
@@ -106,7 +108,7 @@
     function collectFacts(m, state) {
         const facts = {
             seconds: 0, hours: new Array(24).fill(0), cleanRun: 0, equalRun: 0, round: 0, mostRepeated: 0, longestPause: 0,
-            records: 0, improvement: 0, singles: {}, times: new Set(), tasks: 0, hardTasks: 0, perfectDays: 0, earned: 0
+            records: 0, improvement: 0, singles: {}, times: new Set(), tasks: 0, hardTasks: 0, perfectDays: 0, earned: 0, chests: 0, streakGifts: 0
         };
         const repeats = new Map();
         let clean = 0, equal = 0, previous = null;
@@ -141,6 +143,8 @@
         }
         for (const [id, entry] of Object.entries(state.rewardLedger || {})) {
             facts.earned += Math.max(0, Number(entry.amount) || 0);
+            if (id.startsWith('chest:')) facts.chests++;
+            if (id.startsWith('streak:') || id.startsWith('month:')) facts.streakGifts++;
             if (!id.startsWith('daily:')) continue;
             facts.tasks++;
             if (window.DAILY_TASKS.get(id.split(':')[2])?.level === 'hard') facts.hardTasks++;

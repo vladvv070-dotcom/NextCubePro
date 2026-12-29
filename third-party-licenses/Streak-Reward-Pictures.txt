@@ -1,0 +1,18 @@
+Pictures in images/streak
+All of them are public domain (CC0 1.0) and come from https://freesvg.org
+They were cropped and made smaller; the silver, gold and diamond chests are recoloured.
+
+chest-*.png       /vector-image-of-closed-wooden-chest-with-a-lock
+chest-*-open.png  /vector-image-of-wooden-treasure-chest-with-gold-frame
+flame.png         /orange-and-yellow-fire-flame
+gift.png          /red-gift-box-with-yellow-bow-and-tag
+gift-blue.png     /vector-image-of-blue-gift-box-with-gold-ribbon
+medal-bronze.png  /bronze-medal-with-ribbons-vector-drawing
+medal-silver.png  /silver-medal-with-ribbons-vector-illustration
+medal-gold.png    /gold-medal-with-ribbons-vector-illustration
+amber.png         /misc-gem-amber
+ruby.png          /misc-gem-ruby
+sapphire.png      /misc-gem-sapphire
+diamond.png       /misc-gem-diamond
+trophy.png        /trophy-gem
+crown.png         /golden-royal-crown-icon-vector-image
