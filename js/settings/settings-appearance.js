@@ -596,7 +596,7 @@ extendClass(SettingsManager, class {
             if (id === (this.settings.customBg || 'none')) btn.classList.add('active');
             btn.innerHTML = `<span class="bg-btn-label">${id === 'none' ? tr('fontDefault') : label}</span>`;
 
-            if (window.BACKGROUNDS_DATA && window.BACKGROUNDS_DATA[id]) {
+            if (id !== 'none' && window.BACKGROUNDS_DATA?.[id]) { // 'none' is drawn by customization.css for either theme
                 const bgData = window.BACKGROUNDS_DATA[id];
                 if (bgData.btn || bgData.main) {
                     btn.style.cssText = bgData.btn || bgData.main;

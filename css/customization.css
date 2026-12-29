@@ -534,6 +534,19 @@ body:not(.light-theme) .font-btn-preview { color: #e8edf4; }
     transition: all 0.18s ease;
 }
 .bg-btn:hover { transform: scale(1.04); }
+
+/* The usual background of each theme, as in base.css and controls.css */
+.bg-btn[data-bg="none"] {
+    background:
+        radial-gradient(circle at 20% 30%, rgba(74, 158, 255, 0.16) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.14) 0%, transparent 50%),
+        linear-gradient(135deg, #0a0e1a 0%, #141928 50%, #1a2137 100%);
+}
+body.light-theme .bg-btn[data-bg="none"] {
+    background:
+        radial-gradient(circle at 22% 28%, rgba(14, 165, 233, 0.14) 0%, transparent 43%),
+        linear-gradient(135deg, #fbfdff 0%, #f3f8fc 50%, #eaf2f8 100%);
+}
 .bg-btn.active {
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px rgba(74,158,255,0.2);

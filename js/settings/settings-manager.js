@@ -175,7 +175,7 @@ class SettingsManager {
         });
 
         // Update commentary language segmented control
-        const commentaryLang = this.settings.commentaryLanguage || this.settings.language || 'ru';
+        const commentaryLang = this.settings.commentaryLanguage || getLangOf(this.settings);
         document.querySelectorAll('[data-clang]').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.clang === commentaryLang);
         });
@@ -202,8 +202,8 @@ class SettingsManager {
             voiceInspectionToggle.classList.toggle('active', !!this.settings.voiceInspectionEnabled);
         }
 
-        // Update active segmented button
-        document.querySelectorAll('.segmented-btn').forEach(btn => {
+        // Update the inspection mode; the other segmented buttons have their own keys
+        document.querySelectorAll('.segmented-btn[data-imode]').forEach(btn => {
             if (btn.dataset.imode === this.settings.inspectionMode) {
                 btn.classList.add('active');
             } else {

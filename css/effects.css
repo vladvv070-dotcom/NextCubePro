@@ -32,6 +32,12 @@
     animation: fx-appear 0.6s ease-out;
 }
 
+/* Digits that move down (the trophy) would land on these */
+.timer-hint,
+.target-time-goal-label {
+    opacity: var(--fx-hint, 1);
+}
+
 /* The background shines through the panel of the timer, and is always dark.
    The id is doubled to win over every interface in layouts.css. */
 body.fx-running #timerBox#timerBox {

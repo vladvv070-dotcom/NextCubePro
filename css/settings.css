@@ -40,6 +40,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    overflow: clip; /* hidden still lets the tabs scroll the whole window sideways */
 }
 
 .settings-overlay.visible .settings-modal-new {
@@ -612,6 +613,48 @@ body.light-theme .custom-phrases-form {
     color: var(--text-secondary);
     margin-top: 0.25rem;
     line-height: 1.4;
+}
+
+/* Explanations under a heading, a label or inside a button */
+.section-title + .setting-description {
+    margin: -1.1rem 0 1.25rem;
+}
+
+.slider-value + .setting-description,
+.inspection-mode-label + .setting-description {
+    margin: -0.25rem 0 0.75rem;
+}
+
+.setting-row .slider-value + .setting-description {
+    margin: 0;
+}
+
+.setting-row .slider-value {
+    margin-bottom: 0.25rem;
+}
+
+.setting-description--under {
+    margin: 0.6rem 0 0;
+    text-align: center;
+}
+
+.checkbox-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.data-btn .setting-description {
+    display: block;
+    margin-top: 0.3rem;
+    font-weight: 500;
+}
+
+.mood-card-desc {
+    margin-top: -0.4rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--text-secondary);
 }
 
 /* Auto-Export folder picker: a self-contained block instead of a cramped

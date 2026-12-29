@@ -237,7 +237,7 @@
 
         // Moves the digits themselves for this frame; x and y in digit heights
         move({ x = 0, y = 0, scale = 1, turn = 0, alpha = 1 }) {
-            moves.set(this.host, [`translate(${(x * this.dh).toFixed(2)}px, ${(y * this.dh).toFixed(2)}px) scale(${scale.toFixed(4)}) rotate(${turn.toFixed(4)}rad)`, alpha.toFixed(3)]);
+            moves.set(this.host, [`translate(${(x * this.dh).toFixed(2)}px, ${(y * this.dh).toFixed(2)}px) scale(${scale.toFixed(4)}) rotate(${turn.toFixed(4)}rad)`, alpha.toFixed(3), (1 - clamp((y - 0.04) / 0.2)).toFixed(3)]);
         }
 
         // A copy of the digits in one colour (canvas); draw it with stamp()
@@ -405,11 +405,15 @@
                 player.stop();
             }
         }
-        for (const [host, [transform, alpha]] of moves) {
+        for (const [host, [transform, alpha, hint]] of moves) {
             host.style.transform = transform;
             host.style.opacity = alpha;
+            host.parentElement?.style.setProperty('--fx-hint', hint); // the text under the digits makes room for them
         }
-        for (const host of moved) if (!moves.has(host)) host.style.transform = host.style.opacity = '';
+        for (const host of moved) if (!moves.has(host)) {
+            host.style.transform = host.style.opacity = '';
+            host.parentElement?.style.removeProperty('--fx-hint');
+        }
         moved = new Set(moves.keys());
 
         // Many slow frames in a row: simpler pictures from now on
