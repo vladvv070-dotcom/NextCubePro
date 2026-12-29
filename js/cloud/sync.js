@@ -33,7 +33,7 @@
 
 // Minimum gap between two *automatic* syncs (focus / visibility / online).
 // Login, page load and the "Sync now" button always sync immediately.
-const SYNC_MIN_INTERVAL_MS = 10 * 60 * 1000;
+const SYNC_MIN_INTERVAL_MS = 90 * 1000;
 // An idle tab that simply stays visible re-checks the cloud this rarely.
 const SYNC_IDLE_INTERVAL_MS = 30 * 60 * 1000;
 // Everything below is debounced, and flushed at once when the tab hides,

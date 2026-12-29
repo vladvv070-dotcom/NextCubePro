@@ -31,14 +31,18 @@ async function publish(request,env,cors){
   const profile=JSON.stringify({nickname,titleId,updatedAt:Date.now()});
   const commands=[['HSET',PROFILE_KEY,uid,profile]];
   for(const key of GLOBALS){const score=finiteScore(body.global?.[key]);commands.push(['ZADD',`ncp:board:${key}`,score,uid]);}
+  // A puzzle missing from the request has not changed: its boards stay as they
+  // are. (Older clients always send all nine.) An empty one clears its boards.
   for(const puzzle of PUZZLES){
-    const stats=body.puzzles?.[puzzle]||{};
+    if(!Object.hasOwn(body.puzzles,puzzle))continue;
+    const stats=body.puzzles[puzzle]||{};
     addOptional(commands,`ncp:board:pb:${puzzle}`,stats.pb,uid);
     for(const avg of['ao5','ao12','ao50','ao100'])addOptional(commands,`ncp:board:best:${puzzle}:${avg}`,stats.best?.[avg],uid);
     for(const avg of['ao5','ao12','ao100'])addOptional(commands,`ncp:board:current:${puzzle}:${avg}`,stats.current?.[avg],uid);
   }
   await pipeline(env,commands);
-  return json({ok:true},200,cors);
+  // partial: tells the site that it may leave out unchanged puzzles.
+  return json({ok:true,partial:true},200,cors);
 }
 
 // Remove only the authenticated user's member from every leaderboard.  This

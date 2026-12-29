@@ -3,6 +3,12 @@
     'use strict';
     const API_URL='https://nextcubepro-leaderboard-api.vladvv070.workers.dev';
     const PAGE_SIZE=5;
+    // Every publication costs Redis commands: 6, plus 8 for each changed puzzle.
+    // So it goes out at most once in 10 minutes, and preferably after the player
+    // has finished. A new PB (or a corrected one) does not wait for that.
+    const PUBLISH_INTERVAL_MS=10*60*1000;
+    const PUBLISH_IDLE_MS=90*1000;
+    const RECORD_DELAY_MS=10*1000;
     const PUZZLES=['2x2','3x3','4x4','5x5','6x6','7x7','pyraminx','megaminx','skewb'];
     const I18N={
         ru:{menu:'Таблица лидеров',title:'Таблица лидеров',rating:'Рейтинг',puzzle:'Головоломка',average:'Среднее',player:'Игрок',result:'Результат',empty:'В этом рейтинге пока никого нет',loading:'Загрузка рейтинга…',offline:'Таблица лидеров временно недоступна',setup:'Сначала укажите адрес Cloudflare Worker в leaderboard.js',login:'Войдите в аккаунт, чтобы отправить свой результат',groups:{coins:'По монетам',streak:'Ударный режим',totalSolves:'Всего сборок',trainingTime:'Время в таймере',pb:'Лучшие единичные (PB Single)',best:'Лучшие средние',current:'Текущие средние'},contexts:{coins:'Глобальный рейтинг по балансу монет',streak:'Текущая непрерывная серия тренировок',totalSolves:'Все сохранённые сборки аккаунта',trainingTime:'Промежутки между сборками до 10 минут',pb:'Лучший единичный результат',best:'Лучшее среднее за всю историю',current:'Среднее последних сборок'},units:{coins:' монет',days:' дн.',solves:' сборок',min:'мин',hour:'ч'}},
@@ -10,7 +16,7 @@
     };
 
     class LeaderboardClient{
-        constructor(){this.group='coins';this.puzzle='3x3';this.average='ao5';this.page=0;this.publishTimer=null;this.loadId=0;}
+        constructor(){this.group='coins';this.puzzle='3x3';this.average='ao5';this.page=0;this.publishTimer=null;this.publishDue=0;this.publishRetry=false;this.publishing=false;this.changedAt=0;this.firstChangeAt=0;this.loadId=0;}
         t(){return I18N[(window.getLang?.()||document.documentElement.lang)==='ru'?'ru':'en'];}
         el(id){return document.getElementById(id);}
         configured(){return !API_URL.includes('YOUR-SUBDOMAIN');}
@@ -18,7 +24,8 @@
             this._bind();this.translate();this._renderFilters();
             window.addEventListener('languagechange',()=>{this.translate();this._renderFilters();if(this.visible())this.load();});
             window.addEventListener('sync-status',e=>{if(e.detail?.state==='synced')this.schedulePublish(900);});
-            window.addEventListener('timerdatachange',()=>this.schedulePublish(90000));
+            window.addEventListener('timerdatachange',()=>this._changed());
+            document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&this.firstChangeAt)this.publish({leaving:true});});
         }
         _bind(){
             this.el('fireMenuLeaderboard')?.addEventListener('click',()=>this.open());
@@ -69,18 +76,71 @@
         formatResult(score){const n=Number(score)||0,t=this.t();if(this.group==='coins')return`${Math.round(n).toLocaleString()}${t.units.coins}`;if(this.group==='streak')return`${Math.round(n)}${t.units.days}`;if(this.group==='totalSolves')return`${Math.round(n).toLocaleString()}${t.units.solves}`;if(this.group==='trainingTime')return this._duration(n);return this._time(n);}
         _time(seconds){if(!Number.isFinite(seconds))return'—';const m=Math.floor(seconds/60),s=(seconds%60).toFixed(2).padStart(5,'0');return m?`${m}:${s}`:s;}
         _duration(ms){const minutes=Math.round(ms/60000);if(minutes<60)return`${minutes} ${this.t().units.min}`;const hours=Math.floor(minutes/60),rest=minutes%60;return`${hours} ${this.t().units.hour} ${rest} ${this.t().units.min}`;}
-        schedulePublish(delay=1200,isRetry=false){clearTimeout(this.publishTimer);this.publishTimer=setTimeout(()=>this.publish(isRetry),delay);}
+        schedulePublish(delay=1200,isRetry=false){clearTimeout(this.publishTimer);this.publishRetry=isRetry;this.publishDue=Date.now()+delay;this.publishTimer=setTimeout(()=>{this.publishTimer=null;this.publish({isRetry});},delay);}
+        // Looks for a new PB 10 seconds after a change: time for a +2 or DNF.
+        _changed(){
+            this.changedAt=Date.now();this.firstChangeAt||=this.changedAt;
+            if(!this.publishTimer||this.publishDue>this.changedAt+RECORD_DELAY_MS)this.schedulePublish(RECORD_DELAY_MS);
+        }
+        // What the leaderboard has from this account: { payload, partial, at, dirty }
         _sigKey(uid){return`leaderboardLastSig:${uid}`;}
+        _sent(uid){const saved=this._unstored?.uid===uid?this._unstored.state:AppStorage.getJSON(this._sigKey(uid));return saved?.payload?.puzzles?saved:null;}
+        // With a full localStorage it is kept in memory, or every solve would send everything.
+        _remember(uid,state){this._unstored=AppStorage.setJSON(this._sigKey(uid),state)?null:{uid,state};}
+        // Differences from what was sent last. A puzzle once seen as changed stays
+        // in "dirty" until it is sent, even if the change is undone here: another
+        // device may have published it in the meantime.
+        _changes(payload,sent){
+            const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),dirty=new Set(sent?.dirty||[]);
+            if(!sent)return{dirty:['common',...PUZZLES],record:true};
+            const{puzzles,...common}=payload,{puzzles:oldPuzzles,...oldCommon}=sent.payload;
+            if(!same(common,oldCommon))dirty.add('common');
+            for(const puzzle of PUZZLES)if(!same(puzzles[puzzle],oldPuzzles[puzzle]))dirty.add(puzzle);
+            return{dirty:[...dirty],record:PUZZLES.some(p=>puzzles[p]?.pb!==oldPuzzles[p]?.pb)};
+        }
+        // How long an ordinary change still has to wait.
+        _publishWait(sent){
+            const now=Date.now(),settled=this.firstChangeAt?Math.min(this.changedAt+PUBLISH_IDLE_MS,this.firstChangeAt+PUBLISH_INTERVAL_MS):0;
+            const at=Math.min(Number(sent.at)||0,now); // a clock set back must not block it for long
+            return Math.max(at+PUBLISH_INTERVAL_MS,settled)-now;
+        }
         // Only after a complete sync: before it this device may not have the whole
         // history yet, and its numbers would replace the real ones. A sync that
         // finishes later starts the publication itself ('synced' above).
-        async publish(isRetry=false){
+        async publish({isRetry=false,leaving=false}={}){
             if(!this.configured()||!window.timer||!window.CubeAuth?.getCurrentUser?.())return false;
             if(!window.AppSync?.hasSynced?.()||navigator.onLine===false)return false;
-            try{const uid=window.CubeAuth.getCurrentUser().uid;if(AppStorage.getRaw(`accountDeletionPending:${uid}`))return false;const payload=this.metrics();const sig=JSON.stringify(payload);if(AppStorage.getRaw(this._sigKey(uid))===sig)return true;const token=await window.CubeAuth.getIdToken();const response=await fetch(`${API_URL}/publish`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify(payload)});
+            if(this.publishing){if(!leaving)this.schedulePublish(RECORD_DELAY_MS);return false;}
+            // Counting a long history must not disturb a solve in progress.
+            if(window.timer.isRunning&&!leaving){this.schedulePublish(2000,isRetry);return false;}
+            const uid=window.CubeAuth.getCurrentUser().uid;
+            if(AppStorage.getRaw(`accountDeletionPending:${uid}`))return false;
+            this.publishing=true;
+            try{
+                const payload=this.metrics(),sent=this._sent(uid),{dirty,record}=this._changes(payload,sent);
+                if(!dirty.length){this.firstChangeAt=0;return true;}
+                if(sent&&dirty.length!==(sent.dirty||[]).length)this._remember(uid,{...sent,dirty});
+                const wait=record||isRetry?0:this._publishWait(sent);
+                if(wait>0&&!(leaving&&Date.now()-sent.at>=PUBLISH_INTERVAL_MS)){if(!leaving)this.schedulePublish(wait);return false;}
+                // Unchanged puzzles are left out only if the Worker understands that:
+                // an older one would erase their results.
+                const partial=!!sent?.partial;
+                const body=partial?{...payload,puzzles:Object.fromEntries(PUZZLES.filter(p=>dirty.includes(p)).map(p=>[p,payload.puzzles[p]]))}:payload;
+                const changedAt=this.changedAt,token=await window.CubeAuth.getIdToken();
+                const response=await fetch(`${API_URL}/publish`,{method:'POST',keepalive:leaving,headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify(body)});
                 // The Worker takes one publication in 8 seconds. Try once more, then leave it to the next change.
-                if(response.status===429&&!isRetry){this.schedulePublish(10000,true);return false;}
-                if(!response.ok)throw new Error(`HTTP ${response.status}`);AppStorage.setRaw(this._sigKey(uid),sig);if(this.visible())this.load();return true;}catch(error){console.warn('Leaderboard publish failed',error);return false;}
+                if(response.status===429&&!isRetry){this.schedulePublish(RECORD_DELAY_MS,true);return false;}
+                if(!response.ok)throw new Error(`HTTP ${response.status}`);
+                const answer=await response.json().catch(()=>({}));
+                if(partial&&!answer.partial){ // the Worker was rolled back: send everything again
+                    this._remember(uid,null);this.schedulePublish(RECORD_DELAY_MS);return false;
+                }
+                this._remember(uid,{payload,partial:!!answer.partial,at:Date.now(),dirty:[]});
+                if(this.changedAt===changedAt)this.firstChangeAt=0;
+                if(this.visible())this.load();
+                return true;
+            }catch(error){console.warn('Leaderboard publish failed',error);return false;}
+            finally{this.publishing=false;}
         }
         async deleteRemoteAccount(){
             if(!this.configured()||!window.CubeAuth?.getCurrentUser?.())throw Object.assign(new Error('auth-required'),{code:'auth-required'});
