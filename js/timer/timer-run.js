@@ -10,6 +10,13 @@ extendClass(CubeTimer, class {
         return at > 0 && at <= now && now - at < 1000 ? at : now;
     }
 
+    // Always in a round of the competition mode. Blindfolded there is none
+    // (WCA B1a): the time runs from the first look.
+    usesInspection() {
+        return this.sessions[this.currentSessionId]?.discipline !== '3x3bld'
+            && !!(window.settingsManager?.settings.inspection || Competition.active());
+    }
+
     // Space / finger / mouse button pressed (the timer is not running).
     handleSpaceDown(at = performance.now()) {
         if (this.isRunning) {
@@ -22,9 +29,7 @@ extendClass(CubeTimer, class {
 
         // With inspection on, the first press only starts the inspection (on
         // release); holding to start the solve happens during it.
-        // Blindfolded there is none (WCA B1a): the time runs from the first look.
-        const blindfolded = this.sessions[this.currentSessionId]?.discipline === '3x3bld';
-        if (window.settingsManager?.settings.inspection && !this.isInspecting && !blindfolded) {
+        if (this.usesInspection() && !this.isInspecting) {
             this._inspectionPress = true;
             return;
         }
@@ -114,7 +119,7 @@ extendClass(CubeTimer, class {
     // pressing Space. WCA mode: "8 seconds" / "12 seconds" calls, +2 when the
     // solve starts after 15 s, DNF after 17 s. Training mode: starts by itself.
     _inspectionMode() {
-        return window.settingsManager?.settings.inspectionMode === 'training' ? 'training' : 'wca';
+        return window.settingsManager?.settings.inspectionMode === 'training' && !Competition.active() ? 'training' : 'wca';
     }
 
     startInspection(at = performance.now()) {

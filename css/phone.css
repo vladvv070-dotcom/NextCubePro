@@ -416,11 +416,6 @@
         font-size: 9px;
     }
 
-    /* The third of its section: no hole beside it */
-    #fireMenuAlgsTrainer {
-        grid-column: 1 / -1;
-    }
-
     .fire-menu-item .ui-icon {
         width: 22px;
         height: 22px;
@@ -682,17 +677,11 @@
         max-height: calc(100dvh - var(--menu-height) - var(--safe-bottom) - 14px);
     }
 
-    /* Every section fills its row: three, four and two buttons */
+    /* Every section fills its row: four, four and two buttons */
     .fire-menu-item {
         grid-column: span 3;
         min-height: 40px;
         padding-block: 4px;
-    }
-
-    #targetTimeBtn,
-    #honestModeBtn,
-    #fireMenuAlgsTrainer {
-        grid-column: span 4;
     }
 
     #fireMenuBluetooth,

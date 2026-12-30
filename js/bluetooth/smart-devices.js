@@ -22,7 +22,7 @@ const SmartDevices = (() => {
     const session = () => timer.sessions[timer.currentSessionId];
     const discipline = () => session()?.discipline || '3x3';
     const blindfolded = () => discipline() === '3x3bld';
-    const withInspection = () => !!settingsManager.settings.inspection && !blindfolded();
+    const withInspection = () => timer.usesInspection();
     // The cube takes part only when the session is about such a cube
     const cubeFits = () => !!tracker && new RegExp(`^${tracker.name}(oh|bld)?$`).test(discipline());
 

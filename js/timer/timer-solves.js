@@ -43,6 +43,7 @@ extendClass(CubeTimer, class {
             scramble: this._solveScramble ?? '',
             penalty: null,
             dnf: false,
+            ...Competition.tag(),
             ...fields
         };
     }
