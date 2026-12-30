@@ -457,23 +457,21 @@ extendClass(CubeTimer, class {
         }
 
         const times = validSolves.map(s => s.time + (s.penalty || 0));
-        const min = Math.floor(times.reduce((a, b) => Math.min(a, b)));
-        const max = Math.ceil(times.reduce((a, b) => Math.max(a, b)));
-
-        // Create bins with 1 second intervals
-        const binSize = 1;
-        const binCount = Math.min(max - min + 1, 25);
+        // At most 25 columns. They are wide enough for 95% of the solves; a few very
+        // slow ones share the last column, "60+s".
+        const sorted = Float64Array.from(times).sort();
+        const usual = sorted[Math.ceil(sorted.length * 0.95) - 1], slowest = sorted[sorted.length - 1];
+        const columns = (to, size) => Math.floor(to / size) - Math.floor(sorted[0] / size) + 1;
+        let binSize = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find(size => columns(usual, size) <= 24);
+        if (!binSize) binSize = Math.ceil((usual - sorted[0]) / 22);
+        const min = Math.floor(sorted[0] / binSize) * binSize;
+        const binCount = Math.min(columns(slowest, binSize), 25);
         const bins = Array(binCount).fill(0);
-        const labels = [];
-
-        for (let i = 0; i < binCount; i++) {
-            const start = min + i * binSize;
-            const end = start + binSize - 0.01;
-            labels.push(`${start.toFixed(0)}-${end.toFixed(0)}s`);
-        }
+        const labels = bins.map((_, i) => `${min + i * binSize}-${min + (i + 1) * binSize}s`);
+        if (columns(slowest, binSize) > 25) labels[24] = `${min + 24 * binSize}+s`;
 
         times.forEach(time => {
-            const binIndex = Math.min(Math.floor(time - min), binCount - 1);
+            const binIndex = Math.min(Math.floor((time - min) / binSize), binCount - 1);
             bins[binIndex]++;
         });
 
@@ -649,10 +647,11 @@ extendClass(CubeTimer, class {
         const t = (isRu())
             ? window.translations?.ru : window.translations?.en;
 
+        const known = new Set((session.solves || []).map(s => s.id)); // without the deleted ones
         const taggedIds = new Set(subsessions.flatMap(ss => ss.solveIds));
         const entries = subsessions.map(ss => ({
             label: ss.name,
-            value: ss.solveIds.length,
+            value: ss.solveIds.filter(id => known.has(id)).length,
             color: ss.color
         }));
 

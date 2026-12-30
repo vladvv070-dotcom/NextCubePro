@@ -40,7 +40,7 @@ extendClass(CubeTimer, class {
             time: 0,
             timestamp: now,
             updatedAt: now,
-            scramble: this._solveScramble ?? this.currentScramble ?? '',
+            scramble: this._solveScramble ?? '',
             penalty: null,
             dnf: false,
             ...fields
@@ -184,14 +184,16 @@ extendClass(CubeTimer, class {
         // Check average trends (if we have enough data)
         if (this.solves.length >= 5 && sessionAvg !== null) {
             const currentAo5 = this.calculateAverage(5);
-            if (currentAo5 !== null && this.previousAverageAo5 !== undefined) {
-                if (currentAo5 < this.previousAverageAo5) {
+            // The average before this solve
+            const counted = this._countedSolves();
+            const previousAo5 = counted.length > 5 ? this.calculateAverageForSubset(counted.slice(1, 6)) : null;
+            if (currentAo5 !== null && previousAo5 !== null) {
+                if (currentAo5 < previousAo5) {
                     context.isAverageImproved = true;
-                } else if (currentAo5 > this.previousAverageAo5 * 1.1) {
+                } else if (currentAo5 > previousAo5 * 1.1) {
                     context.isAverageWorsened = true;
                 }
             }
-            this.previousAverageAo5 = currentAo5;
         }
 
         // Check Target Time result — only when the solve actually had a
@@ -223,8 +225,15 @@ extendClass(CubeTimer, class {
 
     // Saves a change of one solve, shows it everywhere and sends it to the cloud.
     _changeSolve(solve, fields) {
+        const before = CubeStats.result(solve);
         Object.assign(solve, fields, { updatedAt: Date.now() });
-        if (solve === this.solves[0]) this.hideNewBestIndicator();
+        this._updateTargetMet(solve, before);
+        if (solve === this.solves[0]) {
+            this.hideNewBestIndicator();
+            for (const [name, met] of [['target-met', true], ['target-missed', false]]) {
+                if (!this.isRunning && !this.isInspecting) this.timerDisplay.classList.toggle(name, solve.targetMet === met);
+            }
+        }
         this.saveSessions();
         this.updateUI();
         this.refreshSessionsWindow();
@@ -232,16 +241,35 @@ extendClass(CubeTimer, class {
         window.AppSync?.pushSolveUpdate(solve.id, { time, dnf, penalty, updatedAt });
     }
 
+    // The goal of that day is not saved with the solve. A worse result cannot turn a
+    // miss into a success, nor a better one the other way; else today's goal decides.
+    _updateTargetMet(solve, before) {
+        if (typeof solve.targetMet !== 'boolean') return;
+        const result = CubeStats.result(solve), goal = window.settingsManager?.settings.targetTime;
+        if (result === before) return;
+        if (result === Infinity) solve.targetMet = false;
+        else if (goal > 0 && solve.targetMet === (result > before)) solve.targetMet = result <= goal;
+    }
+
+    // An attempt that ended in the inspection has no time to go back to.
+    _hasNoTime(solve) {
+        if (!solve.dnf || solve.time > 0) return false;
+        AppWindows.notice(tr('dnfWithoutTime'));
+        return true;
+    }
+
     // False if the penalty stays: taking one away costs an insurance from the shop.
     toggleDNF(solve) {
+        if (this._hasNoTime(solve)) return false;
         if (solve.dnf && window.progression && !window.progression.useDnfInsurance()) return false;
         this._changeSolve(solve, solve.dnf ? { dnf: false } : { dnf: true, penalty: null });
         return true;
     }
 
     togglePlusTwo(solve) {
+        if (this._hasNoTime(solve)) return false;
         const remove = solve.penalty === 2;
-        if (remove && window.progression && !window.progression.useDnfInsurance()) return false;
+        if ((remove || solve.dnf) && window.progression && !window.progression.useDnfInsurance()) return false;
         this._changeSolve(solve, { dnf: false, penalty: remove ? null : 2 });
         if (remove) window.dispatchEvent(new CustomEvent('progressionevent', { detail: { type: 'plusTwoRemoved' } }));
         return true;
@@ -381,6 +409,9 @@ extendClass(CubeTimer, class {
         }
         // A sync may have replaced the object while the person was typing.
         const current = this.solves.find(s => s.id === solve.id);
-        if (current) this._changeSolve(current, parsed.dnf ? { dnf: true, penalty: null } : { time: parsed.time, dnf: false, penalty: null });
+        if (!current || (current.dnf && parsed.dnf)) return;
+        // A +2 stays; a time instead of a DNF costs an insurance, as everywhere
+        if (current.dnf && window.progression && !window.progression.useDnfInsurance()) return;
+        this._changeSolve(current, parsed.dnf ? { dnf: true, penalty: null } : { time: parsed.time, dnf: false });
     }
 });

@@ -77,12 +77,17 @@ const AutoSave = (() => {
         const yes = await AppWindows.confirm(tr('copiesRestoreTitle', { date: when(copy.at) }), { text: tr('copiesRestoreText'), okText: tr('copiesRestoreBtn') });
         if (!yes) return;
         const text = await store('copies', 'readonly', s => s.get(copy.key));
-        const have = new Set(Object.values(window.timer.sessions).flatMap(s => s.solves.map(solve => solve.id)));
+        const have = new Set(Object.values(window.timer.sessions).flatMap(s => s.solves.map(solve => window.timer._solveIdBase(solve.id))));
         // New ids: an id that was deleted once is removed again by the synchronization
-        const missing = window.timer._parseFireCubeJson(text).map(session => ({
-            ...session,
-            solves: session.solves.filter(solve => !have.has(solve.id)).map(solve => ({ ...solve, id: `s_copy_${solve.timestamp || Date.now()}_${Math.random().toString(36).slice(2, 9)}` }))
-        })).filter(session => session.solves.length);
+        const missing = window.timer._parseFireCubeJson(text).map(session => {
+            const newIds = new Map();
+            const solves = session.solves.filter(solve => !have.has(window.timer._solveIdBase(solve.id))).map(solve => {
+                const id = `s_copy_${solve.timestamp || Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+                newIds.set(solve.id, id);
+                return { ...solve, id };
+            });
+            return { ...session, ownFile: false, newIds, solves };
+        }).filter(session => session.solves.length);
         if (!missing.length) return AppWindows.notice(tr('copiesNothingMissing'));
         window.timer._finishImport(tr('copiesLabel'), missing);
     }

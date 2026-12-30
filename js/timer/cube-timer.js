@@ -28,7 +28,6 @@ class CubeTimer {
         this.previousBestAo5 = this.getBestAverage(5);
         this.previousBestAo12 = this.getBestAverage(12);
         this.previousBestAo100 = this.getBestAverage(100);
-        this.previousAverageAo5 = null;
 
         this.timerDisplay = document.getElementById('timerDisplay');
         this.timerContainer = this.timerDisplay?.closest('.timer-container');

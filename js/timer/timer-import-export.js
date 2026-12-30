@@ -86,6 +86,30 @@ extendClass(CubeTimer, class {
         setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari reads it later
     }
 
+    // An imported solve that was deleted here before gets the ending "_r1": under its
+    // old id the synchronization would delete it again.
+    _solveIdBase(id) { return String(id).replace(/_r\d+$/, ''); }
+    _idForImport(id, deleted) {
+        // After a sync every solve of the cloud is here, so a missing one was deleted.
+        if (!deleted.has(id) && !window.AppSync?.hasSynced?.()) return id;
+        const base = this._solveIdBase(id);
+        let n = 1;
+        while (deleted.has(`${base}_r${n}`)) n++;
+        return `${base}_r${n}`;
+    }
+
+    // Subsessions of an imported session, pointing at the solves that were taken over
+    _importSubsessions(subsessions, newIds, solves) {
+        const known = new Set(solves.map(solve => solve.id));
+        return (Array.isArray(subsessions) ? subsessions : []).filter(ss => Array.isArray(ss?.solveIds)).map(ss => ({
+            ...ss,
+            id: `ss_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: String(ss.name ?? ''),
+            color: /^#[0-9a-f]{3,8}$/i.test(ss.color) ? ss.color : '#4a9eff',
+            solveIds: ss.solveIds.map(id => newIds.get(id) || id).filter(id => known.has(id))
+        })).filter(ss => ss.solveIds.length);
+    }
+
     // Takes generic parsed sessions — [{ name, disciplineRaw, discipline, unmapped, solves }] —
     // creates real sessions in this app, and shows the result modal.
     // `timerLabel` is used both for the modal title and to prefix session names.
@@ -101,19 +125,28 @@ extendClass(CubeTimer, class {
         let importedSolves = 0, skipped = 0;
         const existingSolveIds = new Set();
         Object.values(this.sessions || {}).forEach(session => (session?.solves || []).forEach(solve => {
-            if (solve?.id) existingSolveIds.add(solve.id);
+            if (solve?.id) existingSolveIds.add(this._solveIdBase(solve.id));
         }));
+        const deleted = window.SyncTombstones?.getDeletedSolveIds() || new Set();
 
         for (const ps of parsedSessions) {
             if (!ps.solves || ps.solves.length === 0) continue;
 
             const uniqueSolves = ps.solves.filter(solve => {
                 if (!solve?.id) return true;
-                if (existingSolveIds.has(solve.id)) { skipped++; return false; }
-                existingSolveIds.add(solve.id);
+                const base = this._solveIdBase(solve.id);
+                if (existingSolveIds.has(base)) { skipped++; return false; }
+                existingSolveIds.add(base);
                 return true;
             });
             if (!uniqueSolves.length) continue;
+            const newIds = ps.newIds || new Map();
+            if (ps.ownFile) uniqueSolves.forEach(solve => {
+                if (!solve.id) return;
+                const id = this._idForImport(solve.id, deleted);
+                newIds.set(solve.id, id);
+                solve.id = id;
+            });
 
             uniqueSolves.sort((a, b) => b.timestamp - a.timestamp);
             importedSolves += uniqueSolves.length;
@@ -127,6 +160,7 @@ extendClass(CubeTimer, class {
                 solves: uniqueSolves,
                 isDefault: false,
                 discipline: ps.discipline || '3x3',
+                subsessions: this._importSubsessions(ps.subsessions, newIds, uniqueSolves),
                 createdAt: Date.now()
             };
             newSessionIds.push(id);
@@ -205,6 +239,8 @@ extendClass(CubeTimer, class {
                 parsedSessions.push({
                     name: s.name || key,
                     discipline: s.discipline || '3x3',
+                    ownFile: true,
+                    subsessions: s.subsessions,
                     solves: s.solves.map(sv => ({ ...sv }))
                 });
             }
@@ -225,9 +261,11 @@ extendClass(CubeTimer, class {
             '333': '3x3', '333ni': '3x3', '333fm': '3x3', '333oh': '3x3', '333custom': '3x3',
             '444': '4x4', '444bld': '4x4', '444wca': '4x4', '444ni': '4x4',
             '555': '5x5', '555wca': '5x5', '555ni': '5x5',
-            '666': '6x6', '777': '7x7',
-            'pyram': 'pyraminx', 'skewb': 'skewb',
-            'minx': 'megaminx', 'mgmp': 'megaminx'
+            '666': '6x6', '666wca': '6x6', '666si': '6x6', '666p': '6x6', '666s': '6x6',
+            '777': '7x7', '777wca': '7x7', '777si': '7x7', '777p': '7x7', '777s': '7x7',
+            'pyram': 'pyraminx', 'pyrso': 'pyraminx', 'pyro': 'pyraminx', 'pyrm': 'pyraminx',
+            'skewb': 'skewb', 'skbso': 'skewb', 'skbo': 'skewb', 'skb': 'skewb',
+            'minx': 'megaminx', 'mgmp': 'megaminx', 'mgmc': 'megaminx', 'mgmo': 'megaminx'
         };
         return map[scrType] || null;
     }
@@ -422,10 +460,9 @@ extendClass(CubeTimer, class {
 
         // Detect which shape we're dealing with by checking the column count
         // of the first data-looking line.
-        const probeCols = this._parseCsvLine(lines[0], ';');
-
-        if (probeCols.length >= 7) {
-            // Shape 1: full backup, first line is a (comma) header to skip.
+        // The header of a full backup has commas, so its second line counts too.
+        if (lines.slice(0, 2).some(line => this._parseCsvLine(line, ';').length >= 7)) {
+            // Shape 1: full backup
             return this._parseTwistyTimerFull(lines);
         }
 
@@ -436,9 +473,9 @@ extendClass(CubeTimer, class {
 
     _parseTwistyTimerFull(lines) {
         const groups = {};
-        for (let i = 1; i < lines.length; i++) {
-            const cols = this._parseCsvLine(lines[i], ';');
-            if (cols.length < 7) continue;
+        for (const line of lines) {
+            const cols = this._parseCsvLine(line, ';');
+            if (cols.length < 7 || cols[0].trim().toLowerCase() === 'puzzle') continue; // the header
 
             const [puzzle, category, timeMs, dateMs, scramble, penaltyCode] = cols;
             const key = `${puzzle}::${category}`;
@@ -714,7 +751,8 @@ extendClass(CubeTimer, class {
                 rank: idx
             };
 
-            out[`session${idx}`] = session.solves.map(s => {
+            // csTimer keeps the oldest solve first
+            out[`session${idx}`] = session.solves.slice().reverse().map(s => {
                 const penalty = s.dnf ? -1 : (s.penalty ? Math.round(s.penalty * 1000) : 0);
                 return [
                     [penalty, Math.round(s.time * 1000)],

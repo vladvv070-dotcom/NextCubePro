@@ -382,8 +382,16 @@ extendClass(CubeTimer, class {
         this._updateSessionSwitchBtn();
     }
 
+    // Solves of a running honest mode cannot be removed together with the session either.
+    _isSessionHonestLocked(session) {
+        if (!session?.solves?.some(solve => this._isSolveHonestLocked(session, solve))) return false;
+        this._honestModeLockedAlert();
+        return true;
+    }
+
     async resetCurrentSession() {
         const id = this.currentSessionId, before = this.sessions[id];
+        if (this._isSessionHonestLocked(before)) return;
         const agreed = await AppWindows.confirm(tr('confirmResetSession', { name: this._sessionLabel(before), n: before.solves.length }), { okText: tr('resetSession'), danger: true });
         AppWindows.finishUndo();
         const session = this.sessions[id];
@@ -399,7 +407,7 @@ extendClass(CubeTimer, class {
 
     async deleteCurrentSession() {
         const id = this.currentSessionId, before = this.sessions[id];
-        if (before.isDefault) return;
+        if (before.isDefault || this._isSessionHonestLocked(before)) return;
         const agreed = await AppWindows.confirm(tr('confirmDeleteSession', { name: this._sessionLabel(before), n: before.solves.length }), { okText: tr('deleteSession'), danger: true });
         AppWindows.finishUndo();
         const session = this.sessions[id];

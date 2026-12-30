@@ -238,6 +238,7 @@ extendClass(CubeTimer, class {
         const authDeleteAccountCancelBtn = document.getElementById('authDeleteAccountCancelBtn');
         const authDeleteAccountConfirmBtn = document.getElementById('authDeleteAccountConfirmBtn');
         const clearDeletedAccountLocalData = () => {
+            AppWindows.finishUndo();
             // Keep device-level preferences, but remove account data,
             // auth caches, pending writes and safety copies.
             const keys = [
@@ -257,6 +258,12 @@ extendClass(CubeTimer, class {
                     key.startsWith('syncLocalSolveCount:') || key.startsWith('leaderboardLastSig:') || key.startsWith('accountDeletionPending:')
                 ).forEach(key => localStorage.removeItem(key));
             } catch (_) { /* best effort; cloud deletion already completed */ }
+            // The open page still holds everything and would save it again
+            this.replaceSessions(null);
+            this._updateHonestModeBtn();
+            this.generateScramble();
+            window.commentary?.setCustomPhrases({}, 0);
+            window.progression?.clearLocalState();
         };
         authDeleteAccountBtn?.addEventListener('click', () => {
             DOM('authAccountView').classList.add('hidden');

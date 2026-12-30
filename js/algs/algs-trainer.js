@@ -124,6 +124,7 @@
     }
     function closeAlgs() {
         overlay.classList.remove('visible');
+        practiceActive = false; // or Space would go on driving the hidden practice
         Practice.stop();
     }
 

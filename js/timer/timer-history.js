@@ -332,6 +332,8 @@ extendClass(CubeTimer, class {
         list.querySelectorAll('.ss-delete-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const ss = session.subsessions.find(item => item.id === btn.dataset.ssid);
+                // Without its subsession a running honest mode would lock nothing
+                if (ss && session.honestMode?.subsessionId === ss.id) return this._honestModeLockedAlert();
                 if (!ss || !await AppWindows.confirm(tr('confirmDeleteSubsession', { name: ss.name }), { text: tr('confirmDeleteSubsessionText'), okText: tr('delete'), danger: true })) return;
                 const current = this.sessions[session.id];
                 if (!current) return;
