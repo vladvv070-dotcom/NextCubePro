@@ -1290,6 +1290,7 @@ const AppSync = {
                 this._lastProgressionHash = hash;
             }
         }
+        if (this._sessionsChanged(remote)) this._takeSessionsSoon();
         const remoteUpdatedAt = Number(remote?.customPhrasesUpdatedAt) || 0;
         const localUpdatedAt = Number(AppStorage.getRaw('customPhrasesUpdatedAt', '0')) || 0;
         if (!remote?.customPhrases || remoteUpdatedAt <= localUpdatedAt) return;
@@ -1300,6 +1301,28 @@ const AppSync = {
             AppStorage.setRaw('customPhrasesUpdatedAt', String(remoteUpdatedAt));
             window.dispatchEvent(new CustomEvent('customphraseschange'));
         }
+    },
+
+    // Sessions made, renamed or deleted on another device
+    _sessionsChanged(remote) {
+        const own = window.timer?.sessions, theirs = remote?.sessions;
+        if (!own || !theirs || !localDataBelongsToCurrentUser()) return false;
+        const gone = new Set((remote.deletedSessionIds || []).map(entry => entry.id));
+        if ([...gone].some(id => own[id])) return true;
+        const deleted = SyncTombstones.getDeletedSessionIds(), stamp = session => Number(session?.metaUpdatedAt) || 0;
+        return Object.entries(theirs).some(([id, session]) => !gone.has(id) && !deleted.has(id) && (!own[id] || stamp(session) > stamp(own[id])));
+    },
+    // The usual sync takes them over. Not during a solve and not too often:
+    // with subsessions every solve of the other device changes its session.
+    _takeSessionsSoon() {
+        clearTimeout(this._sessionsTimer);
+        const wait = Math.max(1000, this._lastAttemptAt + 15000 - Date.now());
+        this._sessionsTimer = setTimeout(() => {
+            if (!this._sessionsChanged(_liveMeta.data)) return;
+            if (document.visibilityState !== 'visible') return; // coming back to the tab syncs anyway
+            if (window.timer.isRunning || window.timer.isInspecting || this._requestedSync) this._takeSessionsSoon();
+            else if (!this._failed) this.requestSync();
+        }, wait);
     },
 
     // Kept under the old names: firebase-init.js calls stopCustomPhrasesLiveSync

@@ -337,44 +337,6 @@ body.light-theme .shop-confirm-overlay{background:rgba(226,232,240,.45)}body.lig
 }
 @media(max-width:520px){.shop-confirm-actions{grid-template-columns:1fr}}
 
-/* ===== Telegram channel promo button (top-right corner) ===== */
-.tg-promo-btn {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 150;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.55rem 0.95rem;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #2AABEE, #229ED9);
-    color: #ffffff;
-    font-family: var(--font-ui);
-    font-size: 0.82rem;
-    font-weight: 700;
-    text-decoration: none;
-    line-height: 1.2;
-    white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(34, 158, 217, 0.35);
-    transition: all 0.15s ease;
-}
-
-.tg-promo-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(34, 158, 217, 0.45);
-    filter: brightness(1.05);
-}
-
-.tg-promo-btn:active {
-    transform: translateY(0);
-}
-
-.tg-promo-icon {
-    font-size: 1rem;
-    line-height: 1;
-}
-
 @media(max-width:760px){.timer-container{width:min(92vw,500px);height:230px;min-height:230px}.timer-display{font-size:clamp(3.6rem,11vw,6rem)}}
 
 /* The keyboard hint only helps where there is a keyboard and enough room */
@@ -384,5 +346,4 @@ body.light-theme .shop-confirm-overlay{background:rgba(226,232,240,.45)}body.lig
 
 /* On a coloured button a picture takes the colour of its text */
 .export-btn .ui-icon,
-.stats-export-img-btn .ui-icon,
-.tg-promo-icon .ui-icon { color: inherit; }
+.stats-export-img-btn .ui-icon { color: inherit; }

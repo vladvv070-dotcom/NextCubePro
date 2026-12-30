@@ -98,6 +98,35 @@ extendClass(CubeTimer, class {
         return `${base}_r${n}`;
     }
 
+    // A file can be damaged or made by somebody on purpose: only known fields of
+    // the right kind are taken. null: not a solve.
+    _cleanImportedSolve(solve) {
+        if (!solve || typeof solve !== 'object') return null;
+        const dnf = solve.dnf === true, time = Number.isFinite(solve.time) && solve.time >= 0 ? solve.time : null;
+        if (time === null && !dnf) return null;
+        const now = Date.now(), timestamp = solve.timestamp > 0 && Number.isFinite(solve.timestamp) ? solve.timestamp : now;
+        const text = value => typeof value === 'string' ? value : '';
+        const turns = SolveAnalysis.unpack(solve.turns) ? solve.turns : '';
+        return {
+            id: /^[\w.:-]{1,100}$/.test(text(solve.id)) ? solve.id : `s_imp_${timestamp}_${Math.random().toString(36).slice(2, 7)}`,
+            time: time ?? 0,
+            timestamp,
+            updatedAt: solve.updatedAt > 0 && Number.isFinite(solve.updatedAt) ? solve.updatedAt : now,
+            scramble: text(solve.scramble).slice(0, 2000),
+            penalty: !dnf && solve.penalty > 0 && Number.isFinite(solve.penalty) ? solve.penalty : null,
+            dnf,
+            ...(typeof solve.targetMet === 'boolean' && { targetMet: solve.targetMet }),
+            ...this._importNote(solve.note),
+            ...(/^r_\d+_(ao5|mo3|bo3)$/.test(text(solve.round)) && { round: solve.round }),
+            ...(turns && { turns })
+        };
+    }
+
+    // The same solve in another copy of a file: timers export no common ids
+    _solveSignature(solve) {
+        return [Math.round(solve.timestamp / 1000), Math.round(solve.time * 100), solve.dnf ? 1 : 0, solve.scramble].join('|');
+    }
+
     // Subsessions of an imported session, pointing at the solves that were taken over
     _importSubsessions(subsessions, newIds, solves) {
         const known = new Set(solves.map(solve => solve.id));
@@ -127,13 +156,14 @@ extendClass(CubeTimer, class {
         Object.values(this.sessions || {}).forEach(session => (session?.solves || []).forEach(solve => {
             if (solve?.id) existingSolveIds.add(this._solveIdBase(solve.id));
         }));
+        const signatures = new Set(Object.values(this.sessions).flatMap(session => (session?.solves || []).map(solve => this._solveSignature(solve))));
         const deleted = window.SyncTombstones?.getDeletedSolveIds() || new Set();
 
         for (const ps of parsedSessions) {
             if (!ps.solves || ps.solves.length === 0) continue;
 
             const uniqueSolves = ps.solves.filter(solve => {
-                if (!solve?.id) return true;
+                if (!ps.ownFile && signatures.has(this._solveSignature(solve))) { skipped++; return false; }
                 const base = this._solveIdBase(solve.id);
                 if (existingSolveIds.has(base)) { skipped++; return false; }
                 existingSolveIds.add(base);
@@ -176,7 +206,7 @@ extendClass(CubeTimer, class {
         }
 
         if (newSessionIds.length === 0) {
-            AppWindows.notice(tr('importNothingFound', { timer: timerLabel }));
+            AppWindows.notice(tr(skipped ? 'importAllKnown' : 'importNothingFound', { timer: timerLabel }));
             return;
         }
 
@@ -232,20 +262,27 @@ extendClass(CubeTimer, class {
         const data = JSON.parse(text);
         const parsedSessions = [];
 
-        if (data.sessions) {
+        const take = list => {
+            const solves = list.map(solve => this._cleanImportedSolve(solve)).filter(Boolean);
+            return { solves, skipped: list.length - solves.length };
+        };
+        if (data?.sessions) {
             for (const key of Object.keys(data.sessions)) {
                 const s = data.sessions[key];
                 if (!s || !Array.isArray(s.solves) || s.solves.length === 0) continue;
+                const puzzle = String(s.discipline || '3x3'), known = Object.hasOwn(ScrambleGenerator.DISCIPLINES, puzzle);
                 parsedSessions.push({
-                    name: s.name || key,
-                    discipline: s.discipline || '3x3',
+                    name: String(s.name || key).slice(0, 200),
+                    discipline: known ? puzzle : '3x3',
+                    disciplineRaw: puzzle,
+                    unmapped: !known,
                     ownFile: true,
                     subsessions: s.subsessions,
-                    solves: s.solves.map(sv => ({ ...sv }))
+                    ...take(s.solves)
                 });
             }
-        } else if (Array.isArray(data.solves)) {
-            parsedSessions.push({ name: 'Imported', discipline: '3x3', solves: data.solves });
+        } else if (Array.isArray(data?.solves)) {
+            parsedSessions.push({ name: 'Imported', discipline: '3x3', ownFile: true, ...take(data.solves) });
         }
 
         return parsedSessions;

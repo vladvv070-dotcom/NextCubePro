@@ -126,15 +126,6 @@ body[data-layout="arena"] {
         min-width: 230px;
     }
 
-    body:not([data-layout="classic"]) .tg-promo-btn {
-        position: static;
-        order: 1;
-        flex: none;
-        justify-content: center;
-        height: 44px;
-        box-shadow: none;
-    }
-
     body:not([data-layout="classic"]) .bottom-left-buttons {
         grid-area: 1 / 2;
         align-items: center;
@@ -318,18 +309,6 @@ body[data-layout="arena"] {
     }
 }
 
-/* The label of the channel only where there is room for it */
-@media (min-width: 701px) and (max-width: 1500px) and (min-height: 501px), (min-width: 1001px) and (max-width: 1500px) {
-    body:not([data-layout="classic"]) .tg-promo-btn {
-        width: 44px;
-        padding: 0;
-    }
-
-    body:not([data-layout="classic"]) #tgPromoBtnLabel {
-        display: none;
-    }
-}
-
 /* Tablets: the picture stands under the text of the scramble */
 @media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
     body:not([data-layout="classic"]) .app-container {
@@ -411,18 +390,6 @@ body[data-layout="minimal"] .control-btn {
     body[data-layout="minimal"] .bottom-left-buttons .export-btn {
         background: color-mix(in srgb, var(--text-muted) 16%, transparent);
         color: var(--text-primary);
-    }
-
-    body[data-layout="minimal"] .tg-promo-btn {
-        width: 44px;
-        padding: 0;
-        background: none;
-        color: #2aabee;
-        font-size: 1.05rem;
-    }
-
-    body[data-layout="minimal"] #tgPromoBtnLabel {
-        display: none;
     }
 
     body[data-layout="minimal"] .main-content {
@@ -619,10 +586,6 @@ body[data-layout="studio"] .timer-hold-progress {
         border-radius: 12px;
     }
 
-    body[data-layout="studio"] .tg-promo-btn {
-        margin-left: auto;
-    }
-
     body[data-layout="studio"] .bottom-left-buttons .export-btn {
         border-radius: 999px;
     }
@@ -798,11 +761,6 @@ body[data-layout="tiles"] .solve-item {
         filter: brightness(1.15);
     }
 
-    body[data-layout="tiles"] .tg-promo-btn {
-        height: 46px;
-        border-radius: var(--border-radius-sm);
-    }
-
     body[data-layout="tiles"] .bottom-left-buttons .export-btn {
         height: 46px;
     }
@@ -904,9 +862,6 @@ body[data-layout="tiles"] .solve-item {
         margin-left: 0;
     }
 
-    body[data-layout="tiles"] .tg-promo-btn {
-        margin-left: auto;
-    }
 }
 
 /* ───────────────────────── Arena ───────────────────────── */
@@ -1003,8 +958,7 @@ body[data-layout="arena"] .control-btn {
         padding: 8px 20px 11px 0;
     }
 
-    body[data-layout="arena"] .streak-button,
-    body[data-layout="arena"] .tg-promo-btn {
+    body[data-layout="arena"] .streak-button {
         border-radius: var(--border-radius-sm);
     }
 
@@ -1165,15 +1119,9 @@ body[data-layout="arena"] .control-btn {
         background: none;
     }
 
-    body[data-layout="minimal"] .streak-button,
-    body[data-layout="minimal"] .tg-promo-btn {
+    body[data-layout="minimal"] .streak-button {
         border-color: transparent;
         background: none;
-    }
-
-    body[data-layout="minimal"] .tg-promo-btn {
-        color: #2aabee;
-        font-size: 1.05rem;
     }
 
     body[data-layout="minimal"] .timer-container {
@@ -1309,7 +1257,6 @@ body[data-layout="arena"] .control-btn {
     }
 
     body[data-layout="tiles"] .streak-button,
-    body[data-layout="tiles"] .tg-promo-btn,
     body[data-layout="tiles"] .bottom-left-buttons .auth-profile-btn {
         border-radius: 12px;
     }
@@ -1379,7 +1326,6 @@ body[data-layout="arena"] .control-btn {
     }
 
     body[data-layout="arena"] .streak-button,
-    body[data-layout="arena"] .tg-promo-btn,
     body[data-layout="arena"] .bottom-left-buttons .auth-profile-btn {
         border-radius: 4px;
     }

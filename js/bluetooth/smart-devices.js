@@ -29,6 +29,7 @@ const SmartDevices = (() => {
     // A start must not happen behind an open window, except this one: it closes
     function free() {
         const top = AppWindows.top();
+        if (top?.id === 'liveCubeOverlay') return LiveCube.allowsSolve();
         if (top?.id !== 'bluetoothOverlay') return !top;
         if (busy) return false;
         AppWindows.close(top);
@@ -69,6 +70,7 @@ const SmartDevices = (() => {
     }
 
     function onCube(event) {
+        if (event.type === 'GYRO') return LiveCube.gyro(event.quaternion);
         if (event.type === 'BATTERY') { devices.cube.battery = event.batteryLevel; return render(); }
         if (event.type === 'DISCONNECT') return gone('cube');
         if (event.type === 'MOVE') return onTurn(event);
@@ -80,7 +82,7 @@ const SmartDevices = (() => {
         }
         // "My cube is solved" was pressed: the reports of the cube are wrong
         if (tracker.corrected) return;
-        tracker.setFacelets(event.facelets);
+        if (tracker.setFacelets(event.facelets)) LiveCube.sync(tracker);
         afterChange();
     }
 
@@ -94,6 +96,7 @@ const SmartDevices = (() => {
         const at = localTimestamp ?? performance.now();
         const start = ready && !timer.isRunning && !blindfolded() && cubeFits() && free();
         tracker.move(move);
+        LiveCube.sync(tracker, move);
         // For the algorithm trainer
         if (tracker.size === 3) window.dispatchEvent(new CustomEvent('smartcubeturn', { detail: { move, at } }));
         // Started by hand counts too, if the scramble was on the cube
@@ -268,6 +271,7 @@ const SmartDevices = (() => {
         settingsManager.updateTimerHint();
         document.querySelector('.timer-hint')?.classList.toggle('is-device', hint() !== null);
         paintScramble();
+        LiveCube.update(!!devices.cube && !!tracker, cubeFits());
         const connected = [devices.cube, devices.timer].filter(Boolean);
         const chip = DOM('bluetoothChip');
         chip.classList.toggle('hidden', !connected.length);
@@ -308,6 +312,7 @@ const SmartDevices = (() => {
             if (!tracker) return;
             tracker.corrected = true;
             tracker.reset();
+            LiveCube.sync(tracker);
             if (devices.cube.link.capabilities.reset) devices.cube.link.sendCommand({ type: 'REQUEST_RESET' }).catch(() => {});
             afterChange();
         });

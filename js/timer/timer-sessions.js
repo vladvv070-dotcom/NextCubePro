@@ -270,7 +270,7 @@ extendClass(CubeTimer, class {
             item.innerHTML = `
                 <div class="session-item-name">
                     <span class="session-item-text">${escapeHtml(displayName)}</span>
-                    <span class="session-discipline-badge">${shortLabel}</span>
+                    <span class="session-discipline-badge">${escapeHtml(shortLabel)}</span>
                 </div>
                 <div class="session-item-count">${countLabel}</div>
             `;
