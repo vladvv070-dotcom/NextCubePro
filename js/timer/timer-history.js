@@ -17,25 +17,30 @@ extendClass(CubeTimer, class {
         const results = solves.map(CubeStats.result);
         // A long history is drawn in parts, the next one when the list is scrolled
         this._historyLimit = Math.max(this._historyLimit || 0, 150);
-        this._history = { session, subsessionOf, labelled: new Set(), averages: [5, 12, 100].map(count => CubeStats.rolling(results, count)), drawn: 0 };
+        // Only the solves whose note has the searched words
+        const query = (this._noteQuery || '').trim().toLowerCase();
+        const rows = solves.map((_, index) => index).filter(index => !query || (solves[index].note || '').toLowerCase().includes(query));
+        DOM('solveNoteSearch').classList.toggle('hidden', !query && !solves.some(solve => solve.note));
+        this._history = { session, rows, subsessionOf, labelled: new Set(), averages: [5, 12, 100].map(count => CubeStats.rolling(results, count)), drawn: 0 };
         const known = new Set(solves.map(solve => String(solve.id)));
         this._selectedSolves = new Set([...(this._selectedSolves || [])].filter(id => known.has(id)));
 
         tbody.innerHTML = '';
         this._drawHistoryRows(this._historyLimit);
-        DOM('solveHistoryEmpty').classList.toggle('hidden', solves.length > 0);
+        DOM('solveHistoryEmpty').textContent = tr(query ? 'notesNotFound' : 'historyEmpty');
+        DOM('solveHistoryEmpty').classList.toggle('hidden', rows.length > 0);
         DOM('solveSelectBtn').classList.toggle('hidden', solves.length < 2);
         this._updateSelectionBar();
     }
 
     _drawHistoryRows(until) {
-        const { session, subsessionOf, labelled, averages, drawn } = this._history;
-        const solves = session.solves, end = Math.min(solves.length, until);
+        const { session, rows, subsessionOf, labelled, averages, drawn } = this._history;
+        const solves = session.solves, end = Math.min(rows.length, until);
         const label = key => escapeHtml(tr(key));
         let html = '';
 
-        for (let index = drawn; index < end; index++) {
-            const solve = solves[index], ss = subsessionOf.get(solve.id);
+        for (let row = drawn; row < end; row++) {
+            const index = rows[row], solve = solves[index], ss = subsessionOf.get(solve.id);
             const color = ss ? ` style="--ss-color:${escapeHtml(ss.color)}"` : '';
 
             // Label row of a subsession, once, above its first solve
@@ -55,6 +60,7 @@ extendClass(CubeTimer, class {
                 ${averages.map(list => `<td>${list[index] !== null ? this.formatTime(list[index]) : '–'}</td>`).join('')}
                 <td>
                     <span class="solve-scramble">${escapeHtml(solve.scramble) || '–'}</span>
+                    ${solve.note ? `<span class="solve-note">${uiIcon('pencil-line')}${escapeHtml(solve.note)}</span>` : ''}
                     <div class="solve-actions">
                         <button class="solve-action-btn penalty" data-action="penalty">+2</button>
                         <button class="solve-action-btn dnf" data-action="dnf">DNF</button>
@@ -75,7 +81,7 @@ extendClass(CubeTimer, class {
 
         const scroller = tbody.closest('.solve-history-table-container');
         scroller.addEventListener('scroll', () => {
-            if (!this._history || this._history.drawn >= this._history.session.solves.length) return;
+            if (!this._history || this._history.drawn >= this._history.rows.length) return;
             if (scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 600) return;
             this._historyLimit = this._history.drawn + 150;
             this._drawHistoryRows(this._historyLimit);
@@ -115,6 +121,11 @@ extendClass(CubeTimer, class {
             menu.style.top  = Math.min(e.clientY, innerHeight - menu.offsetHeight - 8) + 'px';
         });
 
+        DOM('solveNoteSearch').addEventListener('input', event => {
+            this._noteQuery = event.target.value;
+            this._historyLimit = 0;
+            this.populateSolveHistory();
+        });
         DOM('solveSelectBtn').addEventListener('click', () => this.setSolveSelection(!this.isSelectingSolves));
         DOM('solveSelectDone').addEventListener('click', () => this.setSolveSelection(false));
         DOM('solveSelectSubsession').addEventListener('click', () => this._openSubsessionModal());
@@ -134,7 +145,7 @@ extendClass(CubeTimer, class {
 
     // With Shift: everything from the solve chosen before to this one
     _selectSolve(id, range) {
-        const ids = this.solves.map(solve => String(solve.id));
+        const ids = this._history.rows.map(index => String(this._history.session.solves[index].id));
         const at = ids.indexOf(id), last = ids.indexOf(this._lastSelectedSolve);
         if (range && last >= 0) ids.slice(Math.min(at, last), Math.max(at, last) + 1).forEach(item => this._selectedSolves.add(item));
         else if (!this._selectedSolves.delete(id)) this._selectedSolves.add(id);
@@ -154,6 +165,17 @@ extendClass(CubeTimer, class {
     // ── Everything about one solve ──
 
     _initSolveCard() {
+        this.solvesList.addEventListener('click', event => {
+            const id = event.target.closest('[data-solve-id]')?.dataset.solveId;
+            if (id && !this.isRunning) this.openSolveCard(id);
+        });
+        const note = DOM('solveCardComment');
+        note.addEventListener('change', () => this._saveCardNote());
+        note.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) note.blur(); });
+        // The phone may close the page without telling that the field was left
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && document.activeElement === note) this._saveCardNote();
+        });
         DOM('solveCardOverlay').addEventListener('click', event => {
             const action = event.target.closest('[data-card-action]')?.dataset.cardAction;
             const solve = action && this.solves.find(item => item.id === this._cardSolveId);
@@ -169,6 +191,11 @@ extendClass(CubeTimer, class {
             }
             this._renderSolveCard();
         });
+    }
+
+    _saveCardNote() {
+        const solve = this.solves.find(item => item.id === this._cardSolveId), note = DOM('solveCardComment').value.trim();
+        if (solve && note !== (solve.note || '')) this._changeSolve(solve, { note });
     }
 
     openSolveCard(id) {
@@ -188,7 +215,8 @@ extendClass(CubeTimer, class {
         DOM('solveCardDate').textContent = solve.timestamp
             ? new Date(solve.timestamp + timeOffset * 3600000).toLocaleString(isRu() ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: clockFormat === '12' })
             : '';
-        DOM('solveCardScramble').textContent = solve.scramble || tr('noScramble');
+        DOM('solveCardScramble').textContent = solve.scramble?.replace(/, /g, ',\u00a0') || tr('noScramble');
+        DOM('solveCardComment').value = solve.note || '';
         let picture = '';
         try { picture = solve.scramble ? ScrambleNet.svg(session.discipline || '3x3', solve.scramble) || '' : ''; }
         catch (_) { /* an imported scramble in another notation: text only */ }

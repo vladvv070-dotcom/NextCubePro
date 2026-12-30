@@ -4,7 +4,7 @@
    Every scramble comes from cubing.js, the library used by the WCA's own
    tooling. It is kept in the project (vendor/cubing-0.66.1) and works
    without any other server. 2x2, 3x3, 4x4, Pyraminx and Skewb get true
-   random-state scrambles; 5x5 and bigger and Megaminx get the random-move
+   random-state scrambles, and so do Square-1 and Clock; 5x5 and bigger and Megaminx get the random-move
    scrambles that the WCA prescribes for them.
 
    4x4 is the only slow one: the library first builds a table of 31 million
@@ -107,6 +107,10 @@ class ScrambleGenerator {
             'pyraminx': { label: 'Pyraminx'  },
             'skewb':    { label: 'Skewb'     },
             'megaminx': { label: 'Megaminx'  },
+            '3x3oh':    { label: '3x3 OH'    },
+            '3x3bld':   { label: '3x3 BLD'   },
+            'sq1':      { label: 'Square-1'  },
+            'clock':    { label: 'Clock'     },
         };
     }
 
@@ -122,6 +126,10 @@ class ScrambleGenerator {
             'pyraminx': 'pyram',
             'skewb':    'skewb',
             'megaminx': 'minx',
+            '3x3oh':    '333oh',
+            '3x3bld':   '333bf',
+            'sq1':      'sq1',
+            'clock':    'clock',
         };
     }
 

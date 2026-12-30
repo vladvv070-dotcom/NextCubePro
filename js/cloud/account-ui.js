@@ -432,6 +432,27 @@ extendClass(CubeTimer, class {
                 })();
             });
         }
+        DOM('authForgotBtn').addEventListener('click', async () => {
+            const button = DOM('authForgotBtn'), errEl = DOM('authLoginError');
+            const showErr = message => { errEl.textContent = message; errEl.classList.add('visible'); };
+            errEl.classList.remove('visible');
+            const answer = await AppWindows.prompt(tr('authForgotTitle'), DOM('authLoginId').value.trim(), { text: tr('authForgotText'), okText: tr('authForgotSend') });
+            if (answer === null) return;
+            const email = answer.trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr(tr('authErrEmailFormat'));
+            DOM('authLoginId').value = email;
+            if (!window.CubeAuth) return showErr(tr('authErrNetwork'));
+            button.disabled = true;
+            try {
+                await window.CubeAuth.sendPasswordReset(email, getLang());
+            } catch (error) {
+                // Whether such an account exists is nobody else's business: the same answer
+                if (error.code !== 'auth/user-not-found') return showErr(window.authFirebaseErrorMessage(error.code, getLang()));
+            } finally {
+                button.disabled = false;
+            }
+            AppWindows.notice(tr('authForgotSent'), tr('authForgotSentText', { email }));
+        });
         const authGoogleBtn = document.getElementById('authGoogleBtn');
         if (authGoogleBtn) {
             authGoogleBtn.addEventListener('click', () => {

@@ -206,7 +206,7 @@ extendClass(ProgressionSystem, class {
         const goal = window.DAILY_TASKS.goal(task, person, puzzle);
         if (!goal) return '';
         const [sign, ...values] = goal.parts, times = values.map(value => this.timer.formatTime(value));
-        const name = goal.puzzle[0].toUpperCase() + goal.puzzle.slice(1);
+        const name = ScrambleGenerator.getLabel(goal.puzzle).replace(' Cube', '');
         const text = sign === '–' ? times.join(' – ') : sign === '±' ? `${this._lang() === 'ru' ? 'разница до' : 'within'} ${times[0]}` : `${sign.replace('<', '&lt;')} ${times[0]}`;
         return ` <b>${name}: ${text}</b>`;
     }

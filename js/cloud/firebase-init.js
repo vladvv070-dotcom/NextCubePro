@@ -14,6 +14,7 @@ import {
   signOut,
   onAuthStateChanged,
   fetchSignInMethodsForEmail,
+  sendPasswordResetEmail,
   deleteUser
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
 import {
@@ -247,6 +248,13 @@ window.CubeAuth = {
 
   loginWithEmail: (email, password) =>
     signInWithEmailAndPassword(auth, email, password),
+
+  // Письмо со ссылкой, по которой задают новый пароль. Письмо и страницу по
+  // ссылке делает сам Firebase, на языке сайта.
+  sendPasswordReset: (email, lang) => {
+    auth.languageCode = lang;
+    return sendPasswordResetEmail(auth, email);
+  },
 
   // Список способов входа, привязанных к email (['password'], ['google.com'], ...).
   // Используется, чтобы объяснить пользователю, почему "неверный пароль",

@@ -477,6 +477,12 @@ body.light-theme :is(#statBestSingle, #sessionBest) { color: #15803d; }
 .solve-card-net:empty { display: none; }
 .solve-card-net svg { display: block; width: auto; max-width: 100%; height: auto; max-height: 170px; }
 .solve-card-note { margin-top: 0.8rem; color: var(--text-muted); font-size: 0.84rem; line-height: 1.4; text-align: center; }
+.solve-card-comment { margin-top: 0.9rem; }
+.solve-note { display: flex; align-items: baseline; gap: 0.35rem; margin-top: 0.2rem; color: var(--text-secondary); font: 500 0.8rem/1.35 var(--font-ui); overflow-wrap: anywhere; }
+.solve-note .ui-icon { flex: none; align-self: center; font-size: 0.85em; color: var(--accent-primary); }
+.solve-history-header .solve-note-search { flex: 0 1 15rem; min-width: 0; min-height: 34px; margin: 0 0.5rem 0 auto; padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+.offline-status.is-set { color: #4ade80; }
+body.light-theme .offline-status.is-set { color: #15803d; }
 .solve-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.1rem; }
 
 .scramble-text, .solve-card-scramble, .solve-history-table .solve-scramble { word-spacing: 0.18em; }
@@ -782,6 +788,8 @@ body.light-theme .session-item.active {
     .session-stat-card { padding: 0.45rem 0.3rem; }
     .session-stat-value { font-size: 1rem; }
     .solve-history-section { padding: 0.6rem 0.7rem; }
+    .solve-history-header { flex-wrap: wrap; }
+    .solve-history-header .solve-note-search { order: 1; flex: 1 1 100%; min-height: 40px; margin: 0.4rem 0 0.2rem; }
     .solve-history-table tbody tr[data-index] { min-height: 48px; }
     .solve-history-table .solve-actions, .solve-history-table tbody tr.sh-selected .solve-actions { display: none; }
     .solve-history-table tbody tr.sh-selected .solve-scramble { white-space: nowrap; }

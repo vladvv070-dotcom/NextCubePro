@@ -22,7 +22,9 @@ extendClass(CubeTimer, class {
 
         // With inspection on, the first press only starts the inspection (on
         // release); holding to start the solve happens during it.
-        if (window.settingsManager?.settings.inspection && !this.isInspecting) {
+        // Blindfolded there is none (WCA B1a): the time runs from the first look.
+        const blindfolded = this.sessions[this.currentSessionId]?.discipline === '3x3bld';
+        if (window.settingsManager?.settings.inspection && !this.isInspecting && !blindfolded) {
             this._inspectionPress = true;
             return;
         }
@@ -103,6 +105,7 @@ extendClass(CubeTimer, class {
         window.settingsManager?.playSound('start');
         this.updateTimer();
         TimerFx.started();
+        KeepAwake.solve(true);
     }
 
     // ── Inspection ──
@@ -115,6 +118,7 @@ extendClass(CubeTimer, class {
 
     startInspection(at = performance.now()) {
         this.isInspecting = true;
+        KeepAwake.solve(true);
         this._inspectionStartedAt = at;
         this._inspectionCalled = 0;
         this._solveScramble = this.currentScramble;
@@ -160,12 +164,14 @@ extendClass(CubeTimer, class {
         clearInterval(this.inspectionInterval);
         this.inspectionInterval = null;
         this.isInspecting = false;
+        KeepAwake.solve(false);
         this.timerDisplay.textContent = '0.00';
         this.timerDisplay.classList.remove('inspection-countdown', 'inspection-8', 'inspection-12');
     }
 
     stopTimer(at = performance.now()) {
         this.isRunning = false;
+        KeepAwake.solve(false);
         cancelAnimationFrame(this.animationFrame);
         this.time = CubeStats.truncate(Math.max(0, at - this.startTime) / 1000);
         this.timerDisplay.classList.remove('running', 'own-color');

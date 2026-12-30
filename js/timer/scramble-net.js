@@ -222,7 +222,7 @@ const ScrambleNet = (() => {
 
     const BUILDERS = {
         '2x2': () => cube(2), '3x3': () => cube(3), '4x4': () => cube(4), '5x5': () => cube(5), '6x6': () => cube(6), '7x7': () => cube(7),
-        pyraminx, skewb, megaminx
+        '3x3oh': () => cube(3), '3x3bld': () => cube(3), pyraminx, skewb, megaminx
     };
     const puzzles = new Map();
 
@@ -272,7 +272,99 @@ const ScrambleNet = (() => {
 
     const round = value => Math.round(value * 1000) / 1000;
 
+    const picture = (box, shapes, stroke) => `<svg class="scramble-net-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${box.map(round).join(' ')}" stroke="#10131c" stroke-width="${stroke}" stroke-linejoin="round">${shapes}</svg>`;
+
+    // ── Square-1 ──
+    // The same picture as in the official scramble program: yellow on top and
+    // red in front. Each layer has 12 places of 30 degrees, clockwise; a corner
+    // takes two. The slice exchanges the right halves (places 6-11 and 12-17).
+    const square1 = scramble => {
+        let places = [0, 0, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 8, 9, 9, 10, 11, 11, 12, 13, 13, 14, 15, 15], sliceSolved = true;
+        const turned = (layer, by) => layer.map((_, i) => layer[(i - by + 24) % 12]);
+        const rest = String(scramble).replace(/\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)|\//g, (move, top, bottom) => {
+            if (!places) return '';
+            if (move !== '/') places = [...turned(places.slice(0, 12), Number(top)), ...turned(places.slice(12), Number(bottom))];
+            else if ([[0, 11], [5, 6], [12, 23], [17, 18]].some(([a, b]) => places[a] === places[b])) places = null; // a corner is in the way
+            else {
+                places = [...places.slice(0, 6), ...places.slice(12, 18), ...places.slice(6, 12), ...places.slice(18)];
+                sliceSolved = !sliceSolved;
+            }
+            return '';
+        });
+        if (!places || rest.trim()) return '';
+
+        const sides = [WCA.blue, WCA.orange, WCA.green, WCA.red]; // left, back, right, front
+        const out = 1.4, far = Math.SQRT2 * Math.cos(Math.PI / 12); // far: from the middle to the tip of a corner
+        const at = (x, degrees, radius) => [x + radius * Math.cos(degrees * Math.PI / 180), radius * Math.sin(degrees * Math.PI / 180)];
+        const shape = (color, points) => `<path fill="${color}" d="M${points.map(p => p.map(round).join(' ')).join('L')}Z"/>`;
+        const layer = (pieces, x, start) => {
+            let shapes = '';
+            for (let i = 0; i < 12; i++) {
+                const piece = pieces[i], up = piece < 8, from = start + i * 30, face = up ? WCA.yellow : WCA.white;
+                const side = (a, ra, b, rb, color) => shape(color, [at(x, a, ra), at(x, a, ra * out), at(x, b, rb * out), at(x, b, rb)]);
+                if ((piece + (up ? 0 : 1)) % 2) { // an edge
+                    shapes += side(from, 1, from + 30, 1, sides[(up ? piece : 14 - piece) >> 1]) + shape(face, [[x, 0], at(x, from, 1), at(x, from + 30, 1)]);
+                    continue;
+                }
+                const n = (up ? piece : 15 - piece) >> 1, colors = [sides[(n + 3) % 4], sides[n]];
+                if (!up) colors.reverse();
+                shapes += side(from, 1, from + 30, far, colors[0]) + side(from + 30, far, from + 60, 1, colors[1])
+                    + shape(face, [[x, 0], at(x, from, 1), at(x, from + 30, far), at(x, from + 60, 1)]);
+                i++;
+            }
+            return shapes;
+        };
+        const reach = out * far, half = reach / Math.SQRT2, edge = 2 * out * Math.sin(Math.PI / 12), corner = half - edge / 2;
+        const second = 2 * reach + 0.25, middle = second / 2, y = reach + 0.2, strip = (x, width, color) => shape(color, [[x, y], [x + width, y], [x + width, y + 0.4], [x, y + 0.4]]);
+        const equator = (sliceSolved ? strip(middle - half + corner, corner + edge, sides[3]) : strip(middle - half + corner, edge, sides[1])) + strip(middle - half, corner, sides[3]);
+        return picture([-reach - 0.05, -reach - 0.05, 2 * reach + second + 0.1, 2 * reach + 0.75], layer(places.slice(0, 12), 0, 105) + layer(places.slice(12), second, -105) + equator, 0.05);
+    };
+
+    // ── Clock ──
+    // Left: the side in front after the scramble, right: the other one.
+    const CLOCK_PINS = { UL: ['UL'], UR: ['UR'], DL: ['DL'], DR: ['DR'], U: ['UL', 'UR'], D: ['DL', 'DR'], L: ['UL', 'DL'], R: ['UR', 'DR'], ALL: ['UL', 'UR', 'DL', 'DR'] };
+    const CLOCK_DIALS = { UL: [0, 1, 3, 4], UR: [1, 2, 4, 5], DL: [3, 4, 6, 7], DR: [4, 5, 7, 8] };
+    const clockDials = scramble => {
+        let front = Array(9).fill(0), back = Array(9).fill(0), turnedOver = false;
+        for (const token of String(scramble).split(/\s+/).filter(Boolean)) {
+            if (token === 'y2') { [front, back] = [back, front]; turnedOver = !turnedOver; continue; }
+            const match = /^(UL|UR|DL|DR|U|D|L|R|ALL)(\d+)([+-])$/.exec(token);
+            if (!match) return null;
+            const hours = Number(match[2]) * (match[3] === '+' ? 1 : -1);
+            const moved = new Set(CLOCK_PINS[match[1]].flatMap(pin => CLOCK_DIALS[pin]));
+            for (const dial of moved) {
+                front[dial] = (front[dial] + hours + 144) % 12;
+                // The corners go through the puzzle: seen from behind they turn the other way
+                if (dial % 2 === 0 && dial !== 4) {
+                    const behind = dial % 3 === 0 ? dial + 2 : dial - 2;
+                    back[behind] = (back[behind] - hours + 144) % 12;
+                }
+            }
+        }
+        return { front, back, turnedOver };
+    };
+    const clock = scramble => {
+        const dials = clockDials(scramble);
+        if (!dials) return '';
+        const dark = { body: '#173a8f', dial: '#8fc4ff', hand: '#0d2360', top: '#ffd21f' }, light = { body: '#8fc4ff', dial: '#173a8f', hand: '#dcecff', top: '#ff9d3c' };
+        const side = (hours, x, look) => {
+            let shapes = `<circle cx="${x}" cy="0" r="3.55" fill="${look.body}"/>`;
+            const corners = [-1, 1].flatMap(a => [-1, 1].map(b => [x + a * 2.15, b * 2.15]));
+            shapes += corners.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="1.2" fill="${look.body}"/>`).join('') + `<circle cx="${x}" cy="0" r="3.5" fill="${look.body}" stroke="none"/>`;
+            hours.forEach((hour, i) => {
+                const cx = x + (i % 3 - 1) * 2.15, cy = (Math.floor(i / 3) - 1) * 2.15;
+                shapes += `<g transform="translate(${round(cx)} ${round(cy)})"><circle r="0.92" fill="${look.dial}"/><circle cy="-0.72" r="0.13" fill="${look.top}" stroke="none"/>`
+                    + `<path transform="rotate(${hour * 30})" fill="${look.hand}" stroke="none" d="M0 -0.8L0.2 -0.05A0.2 0.2 0 1 1 -0.2 -0.05Z"/></g>`;
+            });
+            return shapes;
+        };
+        const looks = dials.turnedOver ? [light, dark] : [dark, light];
+        return picture([-3.65, -3.65, 14.9, 7.3], side(dials.front, 0, looks[0]) + side(dials.back, 7.6, looks[1]), 0.07);
+    };
+
     const svg = (name, scramble) => {
+        if (name === 'sq1') return square1(scramble);
+        if (name === 'clock') return clock(scramble);
         const colors = colorsAfter(name, scramble);
         if (!colors) return '';
         const { stickers } = getPuzzle(name);
@@ -286,6 +378,6 @@ const ScrambleNet = (() => {
         return `<svg class="scramble-net-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${[minX - edge, minY - edge, width + 2 * edge, height + 2 * edge].map(round).join(' ')}" stroke="#10131c" stroke-width="${round(edge)}" stroke-linejoin="round" aria-hidden="true">${shapes}</svg>`;
     };
 
-    return { svg, colorsAfter, stickers: name => getPuzzle(name).stickers };
+    return { svg, colorsAfter, clockDials, stickers: name => getPuzzle(name).stickers };
 })();
 window.ScrambleNet = ScrambleNet;

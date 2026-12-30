@@ -606,7 +606,8 @@ extendClass(CubeTimer, class {
         const disciplineColors = {
             '3x3': '#4a9eff', '2x2': '#22c55e', '4x4': '#f59e0b', '5x5': '#ef4444',
             '6x6': '#a855f7', '7x7': '#ec4899', 'pyraminx': '#14b8a6',
-            'skewb': '#eab308', 'megaminx': '#f97316'
+            'skewb': '#eab308', 'megaminx': '#f97316',
+            '3x3oh': '#38bdf8', '3x3bld': '#64748b', 'sq1': '#d946ef', 'clock': '#84cc16'
         };
 
         const counts = {};
@@ -617,7 +618,7 @@ extendClass(CubeTimer, class {
         }
 
         const entries = Object.entries(counts).map(([disc, count]) => ({
-            label: disc,
+            label: ScrambleGenerator.getLabel(disc).replace(' Cube', ''),
             value: count,
             color: disciplineColors[disc] || '#8899aa'
         }));

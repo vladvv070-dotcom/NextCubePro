@@ -291,6 +291,7 @@ extendClass(CubeTimer, class {
         }
         this.currentSessionId = sessionId;
         this._historyLimit = 0;
+        this._noteQuery = DOM('solveNoteSearch').value = '';
         this.setSolveSelection(false);
         this.hideNewBestIndicator();
         this.saveSessions();
@@ -428,7 +429,7 @@ extendClass(CubeTimer, class {
         }
 
         // CSV Headers
-        let csv = 'Solve #,Time (final),Raw Time,Penalty,Scramble,Timestamp\n';
+        let csv = 'Solve #,Time (final),Raw Time,Penalty,Scramble,Timestamp,Note\n';
 
         // Add rows
         session.solves.slice().reverse().forEach((solve, index) => {
@@ -452,7 +453,10 @@ extendClass(CubeTimer, class {
             const timestamp = solve.timestamp ? new Date(solve.timestamp).toISOString() : '';
             const scramble = `"${String(solve.scramble || '').replace(/"/g, '""')}"`;
 
-            csv += `${solveNum},${finalTime},${rawTime},${penalty},${scramble},${timestamp}\n`;
+            // A table program must not take a note like "=1+1" for a formula
+            const note = solve.note ? `"${solve.note.replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""')}"` : '';
+
+            csv += `${solveNum},${finalTime},${rawTime},${penalty},${scramble},${timestamp},${note}\n`;
         });
 
         // Download

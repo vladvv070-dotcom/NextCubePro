@@ -258,16 +258,24 @@ extendClass(CubeTimer, class {
     _cstScrambleTypeToDiscipline(scrType) {
         const map = {
             '222': '2x2', '222so': '2x2', '222o': '2x2',
-            '333': '3x3', '333ni': '3x3', '333fm': '3x3', '333oh': '3x3', '333custom': '3x3',
+            '333': '3x3', '333fm': '3x3', '333custom': '3x3', '333oh': '3x3oh', '333ni': '3x3bld',
             '444': '4x4', '444bld': '4x4', '444wca': '4x4', '444ni': '4x4',
             '555': '5x5', '555wca': '5x5', '555ni': '5x5',
             '666': '6x6', '666wca': '6x6', '666si': '6x6', '666p': '6x6', '666s': '6x6',
             '777': '7x7', '777wca': '7x7', '777si': '7x7', '777p': '7x7', '777s': '7x7',
             'pyram': 'pyraminx', 'pyrso': 'pyraminx', 'pyro': 'pyraminx', 'pyrm': 'pyraminx',
             'skewb': 'skewb', 'skbso': 'skewb', 'skbo': 'skewb', 'skb': 'skewb',
-            'minx': 'megaminx', 'mgmp': 'megaminx', 'mgmc': 'megaminx', 'mgmo': 'megaminx'
+            'minx': 'megaminx', 'mgmp': 'megaminx', 'mgmc': 'megaminx', 'mgmo': 'megaminx',
+            'sqrs': 'sq1', 'sq1h': 'sq1', 'sq1t': 'sq1',
+            'clkwca': 'clock', 'clkwcab': 'clock', 'clkf': 'clock', 'clk': 'clock', 'clkc': 'clock', 'clke': 'clock', 'clko': 'clock'
         };
         return map[scrType] || null;
+    }
+
+    // Only solves with a note get the field
+    _importNote(text) {
+        const note = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+        return note ? { note } : {};
     }
 
     _cstParseSolve(raw) {
@@ -280,6 +288,7 @@ extendClass(CubeTimer, class {
         const ts = (typeof raw[3] === 'number' && raw[3] > 0) ? raw[3] * 1000 : Date.now();
         const dnf = pen === -1;
         const penalty = (!dnf && pen > 0) ? pen / 1000 : null;
+        const note = this._importNote(raw[2]);
 
         return {
             id: `s_cst_${ts}_${Math.random().toString(36).slice(2, 7)}`,
@@ -287,7 +296,8 @@ extendClass(CubeTimer, class {
             timestamp: ts,
             scramble,
             penalty,
-            dnf
+            dnf,
+            ...note
         };
     }
 
@@ -344,7 +354,8 @@ extendClass(CubeTimer, class {
         const map = {
             '333': '3x3', '222': '2x2', '444': '4x4', '555': '5x5',
             '666': '6x6', '777': '7x7',
-            'pyraminx': 'pyraminx', 'skewb': 'skewb', 'minx': 'megaminx'
+            'pyraminx': 'pyraminx', 'skewb': 'skewb', 'minx': 'megaminx',
+            'sq1': 'sq1', 'clock': 'clock'
         };
         return map[cubeType] || null;
     }
@@ -381,7 +392,8 @@ extendClass(CubeTimer, class {
                 timestamp: ts,
                 scramble: solve.scramble || '',
                 penalty: solve.plus_two ? 2 : null,
-                dnf: !!solve.dnf
+                dnf: !!solve.dnf,
+                ...this._importNote(solve.notes)
             });
         }
 
@@ -405,7 +417,8 @@ extendClass(CubeTimer, class {
         const map = {
             '222': '2x2', '333': '3x3', '444': '4x4', '555': '5x5',
             '666': '6x6', '777': '7x7',
-            'pyra': 'pyraminx', 'skewb': 'skewb', 'mega': 'megaminx'
+            'pyra': 'pyraminx', 'skewb': 'skewb', 'mega': 'megaminx',
+            'sq1': 'sq1', 'clock': 'clock'
         };
         return map[(puzzle || '').toLowerCase()] || null;
     }
@@ -426,7 +439,9 @@ extendClass(CubeTimer, class {
             [/7x7x7|7x7|(?<!\d)777(?!\d)/, '7x7'],
             [/pyraminx|pyra/, 'pyraminx'],
             [/skewb/, 'skewb'],
-            [/megaminx|mega/, 'megaminx']
+            [/megaminx|mega/, 'megaminx'],
+            [/square-?1|(?<![a-z\d])sq-?1(?!\d)/, 'sq1'],
+            [/clock/, 'clock']
         ];
         for (const [re, disc] of patterns) {
             if (re.test(name)) return disc;
@@ -477,7 +492,7 @@ extendClass(CubeTimer, class {
             const cols = this._parseCsvLine(line, ';');
             if (cols.length < 7 || cols[0].trim().toLowerCase() === 'puzzle') continue; // the header
 
-            const [puzzle, category, timeMs, dateMs, scramble, penaltyCode] = cols;
+            const [puzzle, category, timeMs, dateMs, scramble, penaltyCode, comment] = cols;
             const key = `${puzzle}::${category}`;
             if (!groups[key]) {
                 const discipline = this._twistyTimerTypeToDiscipline(puzzle);
@@ -504,7 +519,8 @@ extendClass(CubeTimer, class {
                 timestamp: ts,
                 scramble: scramble || '',
                 penalty,
-                dnf
+                dnf,
+                ...this._importNote(comment)
             });
         }
 
@@ -582,7 +598,8 @@ extendClass(CubeTimer, class {
             '5x5x5': '5x5', '5x5': '5x5',
             '6x6x6': '6x6', '6x6': '6x6',
             '7x7x7': '7x7', '7x7': '7x7',
-            'pyraminx': 'pyraminx', 'skewb': 'skewb', 'megaminx': 'megaminx'
+            'pyraminx': 'pyraminx', 'skewb': 'skewb', 'megaminx': 'megaminx',
+            'square-1': 'sq1', 'square 1': 'sq1', 'sq1': 'sq1', 'clock': 'clock'
         };
         return map[p] || null;
     }
@@ -599,12 +616,13 @@ extendClass(CubeTimer, class {
         const dateIdx = header.findIndex(h => h.startsWith('date'));
         const scrambleIdx = header.indexOf('scramble');
         const penaltyIdx = header.indexOf('penalty');
+        const remarkIdx = header.indexOf('remark');
         const isMillis = timeIdx !== -1 && header[timeIdx].includes('millis');
 
         if (timeIdx !== -1 && puzzleIdx !== -1) {
             // Confirmed real shape (or close enough to it)
             return this._parseLastCubeXKnownShape(lines, delimiter, {
-                puzzleIdx, sessionIdx, timeIdx, dateIdx, scrambleIdx, penaltyIdx, isMillis
+                puzzleIdx, sessionIdx, timeIdx, dateIdx, scrambleIdx, penaltyIdx, remarkIdx, isMillis
             });
         }
 
@@ -651,7 +669,8 @@ extendClass(CubeTimer, class {
                 timestamp: ts,
                 scramble: idx.scrambleIdx !== -1 ? (cols[idx.scrambleIdx] || '') : '',
                 penalty,
-                dnf
+                dnf,
+                ...this._importNote(cols[idx.remarkIdx])
             });
         }
 
@@ -731,7 +750,8 @@ extendClass(CubeTimer, class {
         const map = {
             '2x2': '222so', '3x3': '333', '4x4': '444wca', '5x5': '555wca',
             '6x6': '666wca', '7x7': '777wca',
-            'pyraminx': 'pyrso', 'skewb': 'skbso', 'megaminx': 'mgmp'
+            'pyraminx': 'pyrso', 'skewb': 'skbso', 'megaminx': 'mgmp',
+            '3x3oh': '333oh', '3x3bld': '333ni', 'sq1': 'sqrs', 'clock': 'clkwca'
         };
         return map[discipline] || '333';
     }
@@ -757,7 +777,7 @@ extendClass(CubeTimer, class {
                 return [
                     [penalty, Math.round(s.time * 1000)],
                     s.scramble || '',
-                    '',
+                    s.note || '',
                     Math.round((s.timestamp || Date.now()) / 1000)
                 ];
             });
@@ -771,7 +791,8 @@ extendClass(CubeTimer, class {
         const map = {
             '2x2': '222', '3x3': '333', '4x4': '444', '5x5': '555',
             '6x6': '666', '7x7': '777',
-            'pyraminx': 'pyraminx', 'skewb': 'skewb', 'megaminx': 'minx'
+            'pyraminx': 'pyraminx', 'skewb': 'skewb', 'megaminx': 'minx',
+            'sq1': 'sq1', 'clock': 'clock'
         };
         return map[discipline] || '333';
     }
@@ -800,7 +821,7 @@ extendClass(CubeTimer, class {
                     ended_at: ts + Math.round(s.time * 1000),
                     dnf: !!s.dnf,
                     plus_two: !!s.penalty,
-                    notes: '',
+                    notes: s.note || '',
                     trainer_name: null,
                     created_at: new Date(ts).toISOString(),
                     from_timer: true,
@@ -816,7 +837,8 @@ extendClass(CubeTimer, class {
         const map = {
             '2x2': '222', '3x3': '333', '4x4': '444', '5x5': '555',
             '6x6': '666', '7x7': '777',
-            'pyraminx': 'pyra', 'skewb': 'skewb', 'megaminx': 'mega'
+            'pyraminx': 'pyra', 'skewb': 'skewb', 'megaminx': 'mega',
+            'sq1': 'sq1', 'clock': 'clock'
         };
         return map[discipline] || '333';
     }
@@ -832,7 +854,7 @@ extendClass(CubeTimer, class {
                 const timeMs = Math.round((s.time + (s.penalty || 0)) * 1000);
                 const penaltyCode = s.dnf ? 2 : (s.penalty ? 1 : 0);
                 const ts = s.timestamp || Date.now();
-                out += `"${puzzle}";"${session.name.replace(/"/g, '""')}";"${timeMs}";"${ts}";"${(s.scramble || '').replace(/"/g, '""')}";"${penaltyCode}";""\n`;
+                out += `"${puzzle}";"${session.name.replace(/"/g, '""')}";"${timeMs}";"${ts}";"${(s.scramble || '').replace(/"/g, '""')}";"${penaltyCode}";"${(s.note || '').replace(/"/g, '""')}"\n`;
             }
         }
 

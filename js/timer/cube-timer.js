@@ -309,7 +309,7 @@ class CubeTimer {
                 }
 
                 solvesHTML.push(`
-                    <li class="solve-item">
+                    <li class="solve-item is-solve" title="${escapeHtml(tr('openSolve'))}" data-solve-id="${escapeHtml(solve.id)}">
                         <span class="solve-number">${i + 1}.</span>
                         <span class="solve-time ${classes}">${timeStr}</span>
                     </li>
@@ -424,7 +424,8 @@ class CubeTimer {
         // Ignore stale results if the discipline changed while we were waiting.
         if (requestId !== this._scrambleRequestId) return;
         this.currentScramble = scramble;
-        if (el) el.textContent = scramble ?? tr(location.protocol === 'file:' ? 'scrambleOnlySite' : 'scrambleFailed');
+        // A Square-1 turn like "(1, 0)" stays on one line
+        if (el) el.textContent = scramble?.replace(/, /g, ',\u00a0') ?? tr(location.protocol === 'file:' ? 'scrambleOnlySite' : 'scrambleFailed');
         this._showScrambleNet(discipline, scramble);
     }
 
@@ -434,6 +435,10 @@ class CubeTimer {
         document.querySelectorAll('.scramble-net').forEach(el => {
             el.classList.toggle('waiting', !scramble);
             el.dataset.puzzle = discipline;
+            // How to hold the puzzle differs; translations.js reads the key again when the language changes
+            const label = { sq1: 'scrambleNetSquare1', clock: 'scrambleNetClock' }[discipline] || 'scrambleNet';
+            el.dataset.trAttr = el.dataset.trAttr.replace(/scrambleNet\w*/g, label);
+            for (const name of ['title', 'aria-label']) if (el.hasAttribute(name)) el.setAttribute(name, tr(label));
             if (scramble) el.innerHTML = picture;
         });
         if (scramble) {

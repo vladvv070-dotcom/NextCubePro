@@ -315,6 +315,10 @@ body.light-theme .record-title {
     transform: translateX(4px);
 }
 
+.solve-item.is-solve {
+    cursor: pointer;
+}
+
 .solve-number {
     color: var(--text-muted);
     font-size: 0.9rem;

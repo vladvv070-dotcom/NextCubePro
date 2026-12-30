@@ -1497,6 +1497,8 @@ function authFirebaseErrorMessage(code, lang) {
             return t.authErrPasswordShort;
         case 'auth/too-many-requests':
             return t.authErrTooManyRequests;
+        case 'auth/network-request-failed':
+            return t.authErrNetwork;
         default:
             return t.authErrGeneric;
     }

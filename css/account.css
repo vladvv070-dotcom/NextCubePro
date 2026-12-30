@@ -170,6 +170,11 @@
     display: block;
 }
 
+.auth-forgot { display: block; margin: -0.35rem 0 0.35rem auto; padding: 0.45rem 0; border: 0; background: none; color: var(--accent-primary); font: 600 0.86rem var(--font-ui); cursor: pointer; }
+.auth-forgot:hover { text-decoration: underline; }
+.auth-forgot:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.auth-forgot:disabled { opacity: 0.5; cursor: default; }
+
 /* "Not synchronized": js/cloud/sync-indicator.js */
 .sync-alert {
     position: absolute;
