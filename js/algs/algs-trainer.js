@@ -5,20 +5,12 @@
 // ===================== Algs Trainer: modal / step logic =====================
 (function() {
     const LS_KEY = 'algsTrainerLearned';
-    const STATS_KEY = 'algsTrainerStats';
     function getLearned() {
         return AppStorage.getJSON(LS_KEY, {});
     }
     function setLearned(obj) {
         AppStorage.setJSON(LS_KEY, obj);
     }
-    function getStats() {
-        return AppStorage.getJSON(STATS_KEY, {});
-    }
-    function setStats(obj) {
-        AppStorage.setJSON(STATS_KEY, obj);
-    }
-
     // Every set of the trainer: the name in the title and its algorithms
     const OCLL = () => OLL.filter(e => e.group === 'All Edges Oriented Correctly');
     const EPLL = () => PLL.filter(e => e.group === 'Permutations of Edges Only');
@@ -204,6 +196,20 @@
         });
     });
 
+    // ── How the cases go: algs-memory.js ──
+
+    // Practised ones first, the hardest at the top
+    const order = look => look ? look.slow + look.peeks * 3 : -1;
+    const weakCases = setName => {
+        const data = SETS[setName].data(), looks = AlgsMemory.review(data);
+        return data.filter(entry => looks.get(entry.id)?.weak).sort((a, b) => order(looks.get(b.id)) - order(looks.get(a.id))).slice(0, 8);
+    };
+    const lookText = look => {
+        if (!look) return '';
+        const T = algsT();
+        return `<div class="algs-alg-card-look${look.weak ? ' is-weak' : ''}">${look.weak ? `<b>${T.weak}</b> · ` : ''}${T.avg} ${look.average.toFixed(2)} · ${T.best} ${look.best.toFixed(2)} · ${T.times(look.count)}</div>`;
+    };
+
     function renderAlgList(setName) {
         const T = algsT();
         const grid = document.getElementById('algsCardsGrid');
@@ -215,12 +221,16 @@
         const totalCount = data.length;
         const onlyUnlearned = DOM('algsPracticeUnlearnedOnly')?.checked;
         if (onlyUnlearned) data = data.filter(e => !learned[e.id]);
+        const looks = AlgsMemory.review(all);
+        const weakFirst = DOM('algsWeakFirst').checked;
+        if (weakFirst) data = [...data].sort((a, b) => order(looks.get(b.id)) - order(looks.get(a.id)));
+        DOM('algsStartWeak').classList.toggle('hidden', !weakCases(setName).length);
 
         grid.innerHTML = '';
         const learnedCount = all.filter(e => learned[e.id]).length;
         let lastGroup = null;
         data.forEach(entry => {
-            if (entry.groupName && entry.groupName !== lastGroup) {
+            if (!weakFirst && entry.groupName && entry.groupName !== lastGroup) {
                 lastGroup = entry.groupName;
                 const header = document.createElement('div');
                 header.className = 'algs-group-header';
@@ -236,6 +246,7 @@
                     <div class="algs-alg-card-name">${entry.name}</div>
                     <div class="algs-alg-card-formula">${entry.alg}</div>
                     ${precondBadge}
+                    ${lookText(looks.get(entry.id))}
                     <div class="algs-alg-card-footer">
                         <label class="algs-alg-card-learned-wrap">
                             <input type="checkbox" class="algs-alg-card-learned" data-id="${entry.id}" ${learned[entry.id] ? 'checked' : ''}>
@@ -283,14 +294,21 @@
         const hintEl = document.getElementById('algsPracticeHint');
         const caseEl = document.getElementById('algsPracticeCase');
         const statsEl = document.getElementById('algsPracticeStats');
+        const diagramEl = document.getElementById('algsPracticeDiagram');
+        const setupEl = document.getElementById('algsPracticeSetup');
+        const peekBtn = document.getElementById('algsPeek');
         const finishBtn = document.getElementById('algsFinishPractice');
         const doneText = document.getElementById('algsPhaseDoneText');
         const doneClose = document.getElementById('algsPhaseDoneClose');
 
         let mode = 'single'; // 'single' = Scenario A (metronome then drill) | 'pool' = Scenario B (drill only, mixed)
         let pool = [];
+        let before = [];      // ids of the last cases
         let current = null;
-        let running = false;
+        let phase = 'wait';   // 'wait' | 'run' | 'done'
+        let peeked = false;
+        let cube = null;      // follows the turns of a smart cube
+        let nextTimeout = null;
         let startTs = 0;
         let rafId = null;
         let sessionCount = 0;
@@ -303,72 +321,77 @@
             [phase0El, phase1El, phase2El, phaseDoneEl].forEach(p => p.classList.toggle('hidden', p !== el));
         }
 
-        function pickCase() {
-            let choices = pool;
-            if (choices.length > 1 && current) {
-                choices = choices.filter(e => e.id !== current.id);
-            }
-            return choices[Math.floor(Math.random() * choices.length)];
+        const byTouch = () => matchMedia('(pointer: coarse)').matches;
+
+        function renderHint() {
+            const T = algsT();
+            if (cube) hintEl.textContent = phase === 'done' ? T.cubeNext : phase === 'run' ? (AlgsCube.anyAlgorithm(current) ? T.cubeRun : T.cubeRunExact) : T.cubeStart;
+            else if (byTouch()) hintEl.textContent = { wait: T.tapStart, run: T.tapStop, done: T.tapNext }[phase];
+            else hintEl.textContent = { wait: T.pressSpaceStart, run: T.pressSpaceStop, done: T.pressSpaceNext }[phase];
         }
 
-        function translate(key) {
-            const T = algsT();
-            const map = {
-                practiceHintStart: T.pressSpaceStart,
-                practiceHintStop: T.pressSpaceStop,
-                practiceHintNext: T.pressSpaceNext,
-            };
-            return map[key];
+        // In a mixed practice the case has to be recognized: no name, no algorithm
+        function renderCase() {
+            const T = algsT(), open = mode === 'single' || peeked || phase === 'done';
+            algTextEl.textContent = open ? current.alg : '';
+            caseEl.textContent = open ? `${current.name} · ${current.group}` : '';
+            peekBtn.classList.toggle('hidden', open);
+            diagramEl.classList.toggle('is-secret', !open);
+            setupEl.textContent = cube ? T.cubeSetup : T.setup(AlgsCube.setup(current));
+            renderHint();
+        }
+
+        function showCase() {
+            clearTimeout(nextTimeout);
+            cancelAnimationFrame(rafId);
+            phase = 'wait';
+            peeked = false;
+            cube = SmartDevices.hasCube() ? AlgsCube.follow(current) : null;
+            timerEl.textContent = '0.00';
+            timerEl.classList.remove('running');
+            // Own names of the arrow heads: those of the hidden list are not drawn
+            diagramEl.innerHTML = AlgsDiagram.render(current).replace(/(\bid="|url\(#)/g, '$1drill-');
+            renderCase();
         }
 
         function nextDrillCase() {
-            current = pickCase();
+            current = AlgsMemory.pick(pool, before);
             if (!current) return;
-            algTextEl.textContent = current.alg;
-            caseEl.textContent = current.name + ' · ' + current.group;
-            timerEl.textContent = '0.00';
-            timerEl.classList.remove('running');
-            hintEl.textContent = translate('practiceHintStart');
+            before = [...before, current.id].slice(-3);
+            showCase();
         }
 
         function tick() {
-            const elapsed = (performance.now() - startTs) / 1000;
-            timerEl.textContent = elapsed.toFixed(2);
+            timerEl.textContent = Math.max(0, (performance.now() - startTs) / 1000).toFixed(2);
             rafId = requestAnimationFrame(tick);
         }
 
-        function startTimer() {
-            if (running || !current) return;
-            running = true;
-            startTs = performance.now();
+        function startTimer(at = performance.now()) {
+            if (phase !== 'wait' || !current) return;
+            phase = 'run';
+            startTs = at;
             timerEl.classList.add('running');
-            hintEl.textContent = translate('practiceHintStop');
+            renderHint();
             rafId = requestAnimationFrame(tick);
         }
 
-        function stopTimer() {
-            if (!running) return;
-            running = false;
+        function stopTimer(at = performance.now()) {
+            if (phase !== 'run') return;
+            phase = 'done';
             cancelAnimationFrame(rafId);
-            const elapsed = (performance.now() - startTs) / 1000;
+            const elapsed = Math.max(0, at - startTs) / 1000;
             timerEl.textContent = elapsed.toFixed(2);
             timerEl.classList.remove('running');
-            hintEl.textContent = translate('practiceHintNext');
 
             sessionCount++;
             sessionTotal += elapsed;
             if (sessionBest === null || elapsed < sessionBest) sessionBest = elapsed;
-
-            const stats = getStats();
-            const s = stats[current.id] || { count: 0, total: 0, best: null };
-            s.count++;
-            s.total += elapsed;
-            if (s.best === null || elapsed < s.best) s.best = elapsed;
-            stats[current.id] = s;
-            setStats(stats);
+            AlgsMemory.add(current.id, elapsed, peeked);
+            renderCase();
+            if (cube) nextTimeout = setTimeout(nextDrillCase, 1500);
 
             const learned = getLearned();
-            if (!learned[current.id]) {
+            if (!learned[current.id] && !peeked) {
                 learned[current.id] = true;
                 setLearned(learned);
             }
@@ -455,24 +478,40 @@
 
         function beginDrillSingle(entry) {
             pool = [entry];
+            before = [];
             current = null;
             sessionCount = 0; sessionTotal = 0; sessionBest = null;
             renderStats();
             nextDrillCase();
         }
 
+        // Space or a tap
         function handleTimerToggle() {
             if (!current) return;
-            if (!running) {
-                if (timerEl.textContent !== '0.00' && hintEl.textContent === translate('practiceHintNext')) {
-                    nextDrillCase();
-                } else {
-                    startTimer();
-                }
-            } else {
-                stopTimer();
-            }
+            if (phase === 'done') nextDrillCase();
+            else if (phase === 'wait') { if (!cube) startTimer(); }
+            // A mistake on the smart cube: the same case from the beginning
+            else if (cube && AlgsCube.anyAlgorithm(current)) showCase();
+            else stopTimer();
         }
+
+        const drilling = () => practiceActive && current && !phase2El.classList.contains('hidden');
+
+        window.addEventListener('smartcubeturn', ({ detail: { move, at } }) => {
+            if (!drilling() || !cube || phase === 'done') return;
+            startTimer(at);
+            if (cube.turn(move)) stopTimer(at);
+        });
+        // Connected or lost during the practice
+        window.addEventListener('smartdevicechange', () => {
+            if (drilling() && phase !== 'done' && !!cube !== SmartDevices.hasCube()) showCase();
+        });
+        peekBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            peeked = true;
+            peekBtn.blur();
+            renderCase();
+        });
 
         function onKeyDown(e) {
             if (!practiceActive || e.code !== 'Space') return;
@@ -491,7 +530,7 @@
         // starts/stops the timer, same as Space.
         phase2El?.addEventListener('click', (e) => {
             if (!practiceActive || phase2El.classList.contains('hidden')) return;
-            if (e.target.closest('#algsFinishPractice')) return;
+            if (e.target.closest('button')) return;
             handleTimerToggle();
         });
 
@@ -512,13 +551,14 @@
         }
 
         // Scenario B: mixed pool of checked/selected algorithms — straight to drill, no metronome, no scramble.
-        function start(setName, unlearnedOnly) {
+        function start(setName, unlearnedOnly, weakOnly = false) {
             mode = 'pool';
             const data = SETS[setName].data();
             const learned = getLearned();
-            pool = unlearnedOnly ? data.filter(e => !learned[e.id]) : data.slice();
+            pool = weakOnly ? weakCases(setName) : unlearnedOnly ? data.filter(e => !learned[e.id]) : data.slice();
             if (pool.length === 0) pool = data.slice();
             sessionCount = 0; sessionTotal = 0; sessionBest = null;
+            before = [];
             current = null;
             showPhase(phase2El);
             renderStats();
@@ -526,9 +566,7 @@
         }
 
         finishBtn?.addEventListener('click', () => {
-            running = false;
-            if (rafId) cancelAnimationFrame(rafId);
-            if (metroTimeoutId) clearTimeout(metroTimeoutId);
+            stop();
             const totalMin = mode === 'single' ? formatMinutes(performance.now() - trainingStartTs) : null;
             const T = algsT();
             const avgStr = sessionCount ? (sessionTotal/sessionCount).toFixed(2) : '--';
@@ -545,7 +583,8 @@
         });
 
         function stop() {
-            running = false;
+            current = null;
+            clearTimeout(nextTimeout);
             if (rafId) cancelAnimationFrame(rafId);
             if (metroTimeoutId) clearTimeout(metroTimeoutId);
         }
@@ -563,7 +602,11 @@
         Practice.start(currentSet, unlearnedOnly);
         showStep(5);
     });
-    DOM('algsPracticeUnlearnedOnly')?.addEventListener('change', () => {
+    DOM('algsStartWeak').addEventListener('click', () => {
+        Practice.start(currentSet, false, true);
+        showStep(5);
+    });
+    for (const id of ['algsPracticeUnlearnedOnly', 'algsWeakFirst']) DOM(id).addEventListener('change', () => {
         if (currentSet) renderAlgList(currentSet);
     });
 })();

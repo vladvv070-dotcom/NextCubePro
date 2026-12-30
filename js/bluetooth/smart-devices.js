@@ -94,6 +94,8 @@ const SmartDevices = (() => {
         const at = localTimestamp ?? performance.now();
         const start = ready && !timer.isRunning && !blindfolded() && cubeFits() && free();
         tracker.move(move);
+        // For the algorithm trainer
+        if (tracker.size === 3) window.dispatchEvent(new CustomEvent('smartcubeturn', { detail: { move, at } }));
         // Started by hand counts too, if the scramble was on the cube
         if (!turns && (start || timer.isRunning)) whole = ready;
         if (start) {
@@ -262,6 +264,7 @@ const SmartDevices = (() => {
     }
 
     function render() {
+        window.dispatchEvent(new CustomEvent('smartdevicechange'));
         settingsManager.updateTimerHint();
         document.querySelector('.timer-hint')?.classList.toggle('is-device', hint() !== null);
         paintScramble();
@@ -312,5 +315,8 @@ const SmartDevices = (() => {
         window.addEventListener('languagechange', render);
     });
 
-    return { hint };
+    // A connected 3x3; until it has said its size, it is taken for one
+    const hasCube = () => !!devices.cube && tracker?.size !== 2;
+
+    return { hint, hasCube };
 })();

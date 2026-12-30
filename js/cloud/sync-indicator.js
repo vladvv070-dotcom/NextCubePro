@@ -3,6 +3,8 @@
    Shown only to a signed-in person, and only when this device and the cloud
    really differ (see AppSync.problem). One click synchronizes. It is hidden
    during a solve together with the rest of the page (css/account.css).
+   Without a connection nothing can be done, so nothing is shown: the button
+   comes when the connection is back.
    The same button offers to reload the page when a newer version is published
    (to everybody, signed in or not).
    ============================================================ */
@@ -14,6 +16,9 @@
     const startedAt = Date.now();
     const VERSION_CHECK_MS = 10 * 60 * 1000;
     let newVersion = false, versionCheckedAt = 0;
+    const CONNECTION_CHECK_MS = 4000;
+    // connected: null while nobody knows. missed: there was no connection, and something waits.
+    let connected = null, missed = false, checking = false, connectionCheckedAt = 0, failed = false;
     let button = null, since = 0, doneUntil = 0, clicked = false;
 
     // The published page is the only place where the version is written. If it
@@ -36,6 +41,25 @@
             update();
         } catch (_) { /* no connection: next time */ }
     }
+    // The browser can say "online" without the internet (a router, a VPN), so the
+    // site itself is asked. The worker of the site does not answer HEAD.
+    async function checkConnection() {
+        if (navigator.onLine === false) { connected = false; return; }
+        if (checking || document.visibilityState !== 'visible' || window.timer?.isRunning) return;
+        if (Date.now() - connectionCheckedAt < CONNECTION_CHECK_MS) return;
+        connectionCheckedAt = Date.now();
+        checking = true;
+        const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 6000);
+        let answer = false;
+        try { await fetch(location.pathname, { method: 'HEAD', cache: 'no-store', signal: stop.signal }); answer = true; } catch (_) { /* no connection */ }
+        clearTimeout(limit);
+        checking = false;
+        const back = answer && connected === false;
+        connected = answer && navigator.onLine !== false;
+        // The next planned attempt can be minutes away
+        if (back && connected && window.CubeAuth?.getCurrentUser?.()) window.AppSync?.requestSync?.();
+        update();
+    }
     async function reloadPage() {
         // Solves are already saved in this browser; what has time also goes to the cloud.
         try { await window.AppSync?.flushEverything?.(3000); } catch (_) { /* sent after the reload */ }
@@ -52,7 +76,8 @@
             button.blur(); // otherwise the space bar would press it instead of starting the timer
             if (clicked) return;
             clicked = true;
-            const reload = button.dataset.state === 'update';
+            // Firebase did not load without a connection: only the page itself can do it now
+            const reload = button.dataset.state === 'update' || !window.CubeAuth?.getCurrentUser?.();
             update();
             if (reload) { reloadPage(); return; }
             const unlock = setTimeout(() => { clicked = false; update(); }, 25000);
@@ -80,7 +105,8 @@
         if (state === 'update') return [tr('updateAlertTitle'), tr('updateAlertPress')];
         if (state === 'done') return [tr('syncAlertDone'), ''];
         if (state === 'behind') return [tr('syncAlertBehind'), tr('syncAlertPress')];
-        if (state !== 'paused') return [tr('syncAlertTitle'), tr(state === 'offline' ? 'syncAlertOffline' : 'syncAlertPress')];
+        if (state === 'returned') return [tr('syncAlertReturned'), tr('syncAlertReturnedPress')];
+        if (state !== 'paused') return [tr('syncAlertTitle'), tr('syncAlertPress')];
         const time = new Date(window.AppSync.pausedUntil()).toLocaleTimeString(getLang() === 'ru' ? 'ru-RU' : 'en-US', { hour: '2-digit', minute: '2-digit' });
         return [tr('syncAlertTitle'), tr('syncAlertPaused', { time })];
     }
@@ -89,14 +115,30 @@
         if (!button) return;
         const now = Date.now(), shown = !button.classList.contains('hidden');
         let state = problem();
+        // Everything waits in this browser and goes out later
+        if (navigator.onLine === false) connected = false;
+        else if (state === 'offline') {
+            if (!failed && connected) { connected = null; connectionCheckedAt = 0; } // lost just now?
+            checkConnection();
+        } else if (!state || state === 'behind') connected = true;
+        failed = state === 'offline';
+        if (navigator.onLine === false || (state === 'offline' && !connected)) {
+            if (state && connected === false) missed = true;
+            since = doneUntil = 0;
+            button.classList.add('hidden');
+            return;
+        }
+        if (!state) missed = false;
+        else if (missed && state !== 'paused') state = 'returned';
         // A reload also synchronizes, so it comes first, but not without a connection.
-        if (newVersion && state !== 'offline' && navigator.onLine !== false) {
+        if (newVersion) {
             state = clicked ? 'syncing' : 'update';
         } else if (state) {
             since = since || now;
             doneUntil = 0;
-            if (!shown && now - since < SHOW_AFTER_MS) return;
-            if (clicked || (shown && window.AppSync?.isSyncing?.())) state = 'syncing';
+            if (!shown && state !== 'returned' && now - since < SHOW_AFTER_MS) return;
+            // After a break it syncs by itself too, but the reason stays readable
+            if (clicked || (shown && state !== 'returned' && window.AppSync?.isSyncing?.())) state = 'syncing';
         } else {
             since = 0;
             if (clicked) state = 'syncing';
@@ -118,6 +160,7 @@
     build();
     window.addEventListener('sync-status', () => setTimeout(update, 0));
     window.addEventListener('languagechange', update);
+    for (const name of ['online', 'offline']) window.addEventListener(name, () => { connectionCheckedAt = 0; update(); });
     setInterval(update, 1000);
     setTimeout(checkVersion, 5000);
     setInterval(checkVersion, 60000); // really asks once in VERSION_CHECK_MS

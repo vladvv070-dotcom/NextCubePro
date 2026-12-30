@@ -196,7 +196,7 @@
 .algs-phase-btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .algs-phase-btn-primary:active { transform: translateY(0); }
 .algs-phase-btn-secondary {
-    background: rgba(255,255,255,0.06); color: inherit; border: 1px solid rgba(255,255,255,0.15);
+    background: var(--window-field); color: inherit; border: 1px solid var(--window-line);
     border-radius: 10px; padding: 12px 26px; font-size: 15px; cursor: pointer;
     font-family: var(--font-ui); transition: var(--transition);
 }
@@ -216,6 +216,20 @@
 .algs-metronome-progress { font-size: 14px; opacity: 0.6; }
 
 .algs-finish-btn { margin-top: 10px; }
+
+/* The case in the practice; arrows would tell the answer */
+.algs-practice-diagram { width: min(190px, 26vh); height: min(190px, 26vh); }
+.algs-toolbar-check + .algs-toolbar-check { margin-left: 0; }
+.algs-practice-diagram svg { width: 100%; height: 100%; }
+.algs-practice-diagram.is-secret line { display: none; }
+.algs-practice-setup { max-width: 560px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.algs-practice-answer { display: grid; place-items: center; min-height: 44px; }
+.algs-peek-btn { padding: 9px 18px; font-size: 14px; }
+.algs-alg-card-look { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.algs-alg-card-look b { color: #fb923c; }
+.algs-weak-btn { border-color: rgba(251, 146, 60, 0.45); background: rgba(251, 146, 60, 0.14); color: #fb923c; }
+.algs-weak-btn:hover { background: rgba(251, 146, 60, 0.24); }
+body.light-theme :is(.algs-weak-btn, .algs-alg-card-look b) { color: #b4530a; }
 
 /* ===== F2L: group headers, precondition badge, slot badge ===== */
 .algs-group-header {
@@ -237,4 +251,27 @@
     .algs-alg-card { gap: 12px; padding: 14px; }
     .algs-alg-diagram { width: 112px; height: 112px; }
     .algs-alg-card-footer { flex-wrap: wrap; gap: 10px; }
+    .algs-list-toolbar { flex-wrap: wrap; gap: 10px 14px; }
+    .algs-toolbar-check { margin-left: 0; }
+    .algs-list-count { width: 100%; }
+    .algs-practice-wrap { gap: 10px; padding: 10px; }
+}
+
+/* Low screens: everything of the practice without scrolling */
+@media (max-width: 700px) and (max-height: 580px) {
+    .algs-practice-wrap { gap: 5px; padding: 0; }
+    .algs-practice-diagram { width: 104px; height: 104px; }
+    .algs-practice-setup { font-size: 12px; line-height: 1.35; }
+    .algs-practice-scramble { font-size: 15px; }
+    .algs-practice-timer { font-size: 46px; line-height: 1.05; }
+    .algs-practice-case { font-size: 12px; }
+    .algs-finish-btn { margin-top: 2px; padding: 9px 22px; }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+    .algs-practice-wrap { display: grid; grid-template-rows: repeat(5, auto); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; align-content: center; place-items: center; gap: 4px 24px; width: 100%; padding: 0; }
+    .algs-practice-diagram { grid-row: span 3; width: 116px; height: 116px; }
+    .algs-practice-setup { font-size: 12.5px; line-height: 1.35; }
+    .algs-practice-scramble { font-size: 15px; }
+    .algs-practice-timer { font-size: 56px; line-height: 1.05; }
+    .algs-finish-btn { margin-top: 2px; padding: 9px 22px; }
 }
