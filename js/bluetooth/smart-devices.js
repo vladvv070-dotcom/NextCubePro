@@ -1,0 +1,310 @@
+/* ============================================================
+   Next Cube Pro -- smart cubes and timers (beta)
+   Connects a cube or a timer and lets it run the timer of the site.
+   Cube: shows how much of the scramble is done, the first turn starts
+   the timer, the solved cube stops it. Timer: its own time is saved.
+   The cubes themselves: vendor/smartcube.js, loaded with this window.
+   ============================================================ */
+
+const SmartDevices = (() => {
+    const LIBRARY = 'vendor/smartcube.js';
+    const version = new URL(document.currentScript.src).searchParams.get('v');
+    const possible = !!navigator.bluetooth?.requestDevice;
+
+    // kind -> { name, link, battery } of what is connected
+    const devices = { cube: null, timer: null };
+    let busy = null, message = '', lost = null;
+    let tracker = null, ready = false; // ready: the scramble is on the cube
+    let turns = null;                  // of the solve that is running
+    let asked = 0;
+
+    const session = () => timer.sessions[timer.currentSessionId];
+    const discipline = () => session()?.discipline || '3x3';
+    const blindfolded = () => discipline() === '3x3bld';
+    const withInspection = () => !!settingsManager.settings.inspection && !blindfolded();
+    // The cube takes part only when the session is about such a cube
+    const cubeFits = () => !!tracker && new RegExp(`^${tracker.name}(oh|bld)?$`).test(discipline());
+
+    // A start must not happen behind an open window, except this one: it closes
+    function free() {
+        const top = AppWindows.top();
+        if (top?.id !== 'bluetoothOverlay') return !top;
+        if (busy) return false;
+        AppWindows.close(top);
+        return !AppWindows.isOpen();
+    }
+
+    // ── Cube ──
+
+    function loadLibrary() {
+        if (window.SmartCubeLib) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = `${LIBRARY}?v=${version}`;
+            script.onload = resolve;
+            script.onerror = () => { script.remove(); reject(new Error(tr('btNoLibrary'))); };
+            document.head.append(script);
+        });
+    }
+
+    async function connectCube() {
+        await loadLibrary();
+        const link = await SmartCubeLib.connectSmartCube({
+            enableAddressSearch: true,
+            onStatus: () => {},
+            // Asked once, and only when the browser does not show the address
+            macAddressProvider: (device, last) => last ? askMac(device.name, '') : null
+        });
+        const device = { name: link.deviceName, link, battery: null };
+        devices.cube = device;
+        tracker = null;
+        link.events$.subscribe({
+            next: event => { if (devices.cube === device) onCube(event); },
+            complete: () => { if (devices.cube === device) gone('cube'); }
+        });
+        const { capabilities } = link;
+        if (capabilities.facelets) await link.sendCommand({ type: 'REQUEST_FACELETS' });
+        if (capabilities.battery) await link.sendCommand({ type: 'REQUEST_BATTERY' });
+    }
+
+    function onCube(event) {
+        if (event.type === 'BATTERY') { devices.cube.battery = event.batteryLevel; return render(); }
+        if (event.type === 'DISCONNECT') return gone('cube');
+        if (event.type === 'MOVE') return onTurn(event);
+        if (event.type !== 'FACELETS') return;
+        const size = event.facelets.length === 24 ? 2 : 3;
+        if (tracker?.size !== size) {
+            tracker = new CubeTracker(size);
+            tracker.setScramble(cubeFits() ? timer.currentScramble : null);
+        }
+        // "My cube is solved" was pressed: the reports of the cube are wrong
+        if (tracker.corrected) return;
+        tracker.setFacelets(event.facelets);
+        afterChange();
+    }
+
+    function onTurn({ move, localTimestamp, cubeTimestamp }) {
+        // A cube that has sent no picture of itself is taken as solved
+        if (!tracker) {
+            tracker = new CubeTracker(3);
+            tracker.setScramble(cubeFits() ? timer.currentScramble : null);
+        }
+        KeepAwake.touch();
+        const at = localTimestamp ?? performance.now();
+        const start = ready && !timer.isRunning && !blindfolded() && cubeFits() && free();
+        tracker.move(move);
+        if (start) {
+            ready = false;
+            timer.startTimer(at);
+            turns = [];
+        }
+        if (timer.isRunning && turns) turns.push({ at, own: cubeTimestamp });
+        if (timer.isRunning && !turns) turns = [{ at, own: null }]; // started by hand: only the end counts
+        afterChange();
+        // A 2x2 can not tell the opposite sides apart, so it is asked itself
+        if (tracker.size === 2 && !tracker.corrected && devices.cube?.link.capabilities.facelets) {
+            clearTimeout(asked);
+            asked = setTimeout(() => devices.cube?.link.sendCommand({ type: 'REQUEST_FACELETS' }).catch(() => {}), 120);
+        }
+    }
+
+    // Bluetooth brings the turns late, some later than others, but the cube has
+    // a clock of its own. Its speed is compared with ours over all the turns.
+    function solveMs() {
+        const last = turns[turns.length - 1], byHand = last.at - timer.startTime;
+        const both = turns.filter(turn => Number.isFinite(turn.own));
+        const first = turns[0];
+        if (turns.length < 8 || both.length < turns.length || first.at !== timer.startTime) return byHand;
+        const mean = pick => both.reduce((sum, turn) => sum + pick(turn), 0) / both.length;
+        const mOwn = mean(turn => turn.own), mAt = mean(turn => turn.at);
+        let up = 0, down = 0;
+        for (const turn of both) { up += (turn.own - mOwn) * (turn.at - mAt); down += (turn.own - mOwn) ** 2; }
+        const speed = up / down, ms = speed * (last.own - first.own);
+        // Too different: the clock of this cube is not to be trusted
+        return speed > 0.9 && speed < 1.1 && Math.abs(ms - byHand) < 500 ? ms : byHand;
+    }
+
+    function afterChange() {
+        if (timer.isRunning) {
+            if (turns && cubeFits() && tracker.isSolved) {
+                const ms = solveMs();
+                turns = null;
+                timer.stopTimer(timer.startTime + Math.max(ms, 0));
+            }
+            return;
+        }
+        turns = null;
+        const was = ready;
+        ready = cubeFits() && tracker.isScrambled;
+        if (ready && !was && withInspection() && !timer.isInspecting && free()) timer.startInspection();
+        render();
+    }
+
+    // The scramble on the page has changed (null: a new one is being made)
+    function onScramble() {
+        ready = false;
+        if (!timer.currentScramble) lost = null; // the message was seen long enough
+        tracker?.setScramble(cubeFits() ? timer.currentScramble : null);
+        if (timer.isRunning) return;
+        ready = cubeFits() && tracker.isScrambled;
+        render();
+    }
+
+    // ── Timer ──
+
+    async function connectTimer() {
+        const link = await SmartTimers.connect({ onEvent: onTimer, askMac });
+        devices.timer = { name: link.name, link, battery: null };
+    }
+
+    function onTimer({ state, ms }) {
+        if (state === 'gone') return gone('timer');
+        if (!devices.timer) return; // still greeting
+        if (state === 'stopped') {
+            if (timer.isRunning) timer.stopTimer(ms > 0 ? timer.startTime + ms : performance.now());
+            return;
+        }
+        if (timer.isRunning) return;
+        if (state === 'running') {
+            if (free()) timer.startTimer();
+            return;
+        }
+        const box = timer.timerContainer, digits = timer.timerDisplay;
+        box?.classList.toggle('holding', state === 'hands');
+        box?.classList.toggle('ready', state === 'ready');
+        digits.classList.toggle('ready', state === 'ready');
+        if (state === 'idle' && !timer.isInspecting) digits.textContent = '0.00';
+        // A short touch, or its own inspection button
+        if ((state === 'released' || state === 'inspection') && withInspection() && !timer.isInspecting && free()) timer.startInspection();
+    }
+
+    // ── Common ──
+
+    async function askMac(name, value) {
+        const answer = await AppWindows.prompt(tr('btMacTitle'), value, { text: tr('btMacText', { name }), okText: tr('btConnect') });
+        if (answer === null) throw new DOMException('Cancelled', 'AbortError');
+        const mac = SmartTimers.parseMac(answer);
+        if (!mac) throw new Error(tr('btMacWrong'));
+        return mac.map(byte => byte.toString(16).padStart(2, '0')).join(':').toUpperCase();
+    }
+
+    async function connect(kind) {
+        if (busy) return;
+        busy = kind;
+        message = '';
+        lost = null;
+        render();
+        try {
+            await (kind === 'cube' ? connectCube : connectTimer)();
+        } catch (error) {
+            devices[kind]?.link.disconnect();
+            devices[kind] = null;
+            // The list was closed without a choice
+            if (!['NotFoundError', 'AbortError'].includes(error.name)) {
+                console.warn('Bluetooth:', error);
+                message = tr('btFailed', { error: error.message.replace(/\.$/, '') });
+            }
+        }
+        busy = null;
+        render();
+    }
+
+    function forget(kind) {
+        const device = devices[kind];
+        devices[kind] = null;
+        if (kind === 'cube') { tracker = null; ready = false; turns = null; }
+        timer.timerContainer?.classList.remove('holding', 'ready');
+        return device;
+    }
+
+    function disconnect(kind) {
+        Promise.resolve(forget(kind)?.link.disconnect()).catch(() => {});
+        render();
+    }
+
+    function gone(kind) {
+        if (!devices[kind]) return;
+        lost = forget(kind).name;
+        render();
+    }
+
+    // For the line under the digits; null: the usual text
+    function hint() {
+        if (lost) return tr('btLost', { name: lost });
+        if (devices.cube && cubeFits() && tracker.length) {
+            if (ready) return tr(blindfolded() ? 'btReadyBlind' : 'btReady');
+            if (tracker.done === null) return tr('btSolveFirst');
+            const fix = tracker.fix;
+            if (fix.length) return tr('btFix', { moves: fix.length > 6 ? `${fix.slice(0, 6).join(' ')} …` : fix.join(' ') });
+            return tr('btScramble', { done: tracker.done, all: tracker.length });
+        }
+        return devices.timer ? tr('btTimerHint') : null;
+    }
+
+    // Moves that are done become pale, the next one is marked
+    function paintScramble() {
+        const el = DOM('scrambleText');
+        const scramble = timer.currentScramble;
+        if (!scramble) return;
+        const follow = devices.cube && cubeFits() && tracker.length && tracker.done !== null;
+        if (!follow) {
+            if (el.querySelector('.scramble-move')) el.textContent = scramble;
+            return;
+        }
+        el.innerHTML = `<span>${scramble.split(/\s+/).map((move, i) =>
+            `<span class="scramble-move${i < tracker.done ? ' is-done' : i === tracker.done ? ' is-next' : ''}">${escapeHtml(move)}</span>`).join(' ')}</span>`;
+    }
+
+    function render() {
+        settingsManager.updateTimerHint();
+        document.querySelector('.timer-hint')?.classList.toggle('is-device', hint() !== null);
+        paintScramble();
+        const connected = [devices.cube, devices.timer].filter(Boolean);
+        const chip = DOM('bluetoothChip');
+        chip.classList.toggle('hidden', !connected.length);
+        DOM('bluetoothChipText').textContent = connected.map(({ name, battery }) => name + (battery === null ? '' : ` ${battery}%`)).join(' · ');
+
+        if (!DOM('bluetoothOverlay').classList.contains('visible')) return;
+        for (const kind of ['cube', 'timer']) {
+            const row = document.querySelector(`[data-device="${kind}"]`), device = devices[kind], button = row.querySelector('button');
+            row.classList.toggle('is-on', !!device);
+            row.querySelector('.bt-state').textContent = busy === kind ? tr('btConnecting')
+                : device ? device.name + (device.battery === null ? '' : ` · ${tr('btBattery', { n: device.battery })}`) : tr('btOff');
+            button.textContent = tr(device ? 'btDisconnect' : 'btConnect');
+            button.disabled = !!busy || !possible;
+        }
+        DOM('bluetoothMessage').textContent = possible ? message : tr('btImpossible');
+        DOM('bluetoothMessage').classList.toggle('hidden', possible && !message);
+        DOM('bluetoothCube').classList.toggle('hidden', !devices.cube || !tracker);
+        if (devices.cube && tracker) {
+            const colors = { U: '#ffffff', L: '#ff8a14', F: '#12b04a', R: '#e02330', B: '#1b63e0', D: '#ffdd1c' };
+            DOM('bluetoothCubeNet').innerHTML = ScrambleNet.svgOf(tracker.name, tracker.state.map(face => colors[face]));
+        }
+    }
+
+    window.addEventListener('timer-ready', () => {
+        const open = () => {
+            DOM('bluetoothOverlay').classList.add('visible');
+            render();
+            // Loaded beforehand: the browser shows its list only right after a press
+            if (possible) loadLibrary().catch(() => {});
+        };
+        DOM('fireMenuBluetooth').addEventListener('click', open);
+        DOM('bluetoothChip').addEventListener('click', open);
+        for (const row of document.querySelectorAll('[data-device]')) {
+            const kind = row.dataset.device;
+            row.querySelector('button').addEventListener('click', () => devices[kind] ? disconnect(kind) : connect(kind));
+        }
+        DOM('bluetoothSolved').addEventListener('click', () => {
+            if (!tracker) return;
+            tracker.corrected = true;
+            tracker.reset();
+            if (devices.cube.link.capabilities.reset) devices.cube.link.sendCommand({ type: 'REQUEST_RESET' }).catch(() => {});
+            afterChange();
+        });
+        window.addEventListener('scramblechange', onScramble);
+        window.addEventListener('languagechange', render);
+    });
+
+    return { hint };
+})();

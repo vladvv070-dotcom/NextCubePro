@@ -64,6 +64,9 @@ const ScrambleNet = (() => {
             }, cells)),
             // R, Rw = 2Rw, 3Rw … and the two suffixes
             move(token) {
+                // The whole cube, for the smart cubes
+                const whole = { x: 'R', y: 'U', z: 'F' }[token];
+                if (whole) return { axis: CUBE_FACES[whole].normal, above: -size, angle: Math.PI / 2 };
                 const match = /^(\d*)([URFDLB])(w?)(2?)('?)$/.exec(token);
                 if (!match) return null;
                 const [, count, face, wide, twice, back] = match;
@@ -366,7 +369,13 @@ const ScrambleNet = (() => {
         if (name === 'sq1') return square1(scramble);
         if (name === 'clock') return clock(scramble);
         const colors = colorsAfter(name, scramble);
-        if (!colors) return '';
+        return colors ? svgOf(name, colors) : '';
+    };
+
+    // One move from any position: the values of the stickers in their new places
+    const turned = (name, state, token) => permutation(getPuzzle(name), token)?.map(from => state[from]) ?? null;
+
+    const svgOf = (name, colors) => {
         const { stickers } = getPuzzle(name);
         const all = stickers.flatMap(sticker => sticker.shape);
         const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
@@ -378,6 +387,6 @@ const ScrambleNet = (() => {
         return `<svg class="scramble-net-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${[minX - edge, minY - edge, width + 2 * edge, height + 2 * edge].map(round).join(' ')}" stroke="#10131c" stroke-width="${round(edge)}" stroke-linejoin="round" aria-hidden="true">${shapes}</svg>`;
     };
 
-    return { svg, colorsAfter, clockDials, stickers: name => getPuzzle(name).stickers };
+    return { svg, svgOf, turned, colorsAfter, clockDials, stickers: name => getPuzzle(name).stickers };
 })();
 window.ScrambleNet = ScrambleNet;

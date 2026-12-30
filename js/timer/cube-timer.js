@@ -420,6 +420,7 @@ class CubeTimer {
         this.currentScramble = null;
         if (el) el.textContent = '...';
         this._showScrambleNet(discipline, null);
+        window.dispatchEvent(new CustomEvent('scramblechange'));
         const scramble = await ScrambleGenerator.getScramble(discipline);
         // Ignore stale results if the discipline changed while we were waiting.
         if (requestId !== this._scrambleRequestId) return;
@@ -427,6 +428,7 @@ class CubeTimer {
         // A Square-1 turn like "(1, 0)" stays on one line
         if (el) el.textContent = scramble?.replace(/, /g, ',\u00a0') ?? tr(location.protocol === 'file:' ? 'scrambleOnlySite' : 'scrambleFailed');
         this._showScrambleNet(discipline, scramble);
+        window.dispatchEvent(new CustomEvent('scramblechange'));
     }
 
     // 2D picture of the scrambled puzzle; the old one is dimmed while a new scramble is made.

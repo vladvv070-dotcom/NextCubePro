@@ -230,7 +230,7 @@
 
     .timer-hint {
         font-size: 0.64rem;
-        letter-spacing: 0.2em;
+        letter-spacing: 0.08em;
         text-align: center;
     }
 
@@ -401,6 +401,10 @@
         color: var(--text-primary);
         font: 600 0.8rem/1.25 var(--font-ui);
         white-space: normal;
+    }
+
+    .fire-menu-item {
+        position: relative;
     }
 
     .fire-menu-soon {

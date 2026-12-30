@@ -76,13 +76,14 @@ class SettingsManager {
         window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: lang } }));
     }
 
-    // "Space / Click / Tap to start", depending on how the timer is started
+    // "Hold the space bar / the mouse button / the screen", depending on how the
+    // timer is started; a connected smart cube or timer has its own text
     updateTimerHint() {
         const hint = document.querySelector('.timer-hint');
         if (!hint) return;
         const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
         const key = isTouch ? 'timerHintTouch' : this.settings.mouseStart ? 'timerHintMouse' : 'timerHint';
-        hint.textContent = translations[getLangOf(this.settings)][key];
+        hint.textContent = window.timer?.sessions && SmartDevices.hint() || translations[getLangOf(this.settings)][key];
     }
 
     loadSettings() {

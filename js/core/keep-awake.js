@@ -39,6 +39,12 @@ const KeepAwake = (() => {
     }
 
     return {
+        // Turns of a smart cube count like touches
+        touch() {
+            if (!('wakeLock' in navigator)) return;
+            touchUntil = Date.now() + AFTER_TOUCH_MS;
+            update();
+        },
         solve(running) {
             if (!('wakeLock' in navigator)) return;
             solveUntil = running ? Date.now() + LONGEST_SOLVE_MS : 0;

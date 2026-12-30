@@ -271,7 +271,9 @@ body.light-theme .timer-display.running {
     font-size: 0.72rem;
     font-weight: 700;
     color: var(--text-muted);
-    letter-spacing: 0.28em;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-align: center;
     text-transform: uppercase;
     position: relative;
     z-index: 1;

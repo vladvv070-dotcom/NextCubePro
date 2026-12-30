@@ -880,6 +880,34 @@ body.light-theme .session-item.active {
     .undo-bar { bottom: 3.6rem; }
 }
 
+/* ===== Smart cubes and timers ===== */
+.bt-modal { width: min(94vw, 520px); max-width: none; max-height: 90vh; overflow-y: auto; }
+.bt-beta { padding: 0.15rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent-primary) 18%, transparent); color: var(--accent-primary); font: 700 0.66rem var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle; }
+.bt-device { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.65rem; padding: 0.8rem; border: 1px solid var(--window-line); border-radius: var(--border-radius-sm); background: var(--window-field); }
+.bt-device.is-on { border-color: var(--accent-primary); }
+.bt-device > .ui-icon { flex: none; font-size: 1.5rem; }
+.bt-device .new-session-btn { flex: none; min-width: 7.5rem; min-height: 42px; padding: 0.5rem 0.8rem; }
+.bt-about { display: grid; flex: 1; gap: 0.15rem; min-width: 0; font-family: var(--font-ui); }
+.bt-about strong { color: var(--text-primary); }
+.bt-about small { color: var(--text-muted); line-height: 1.35; }
+.bt-state { color: var(--text-secondary); font-size: 0.85rem; overflow-wrap: anywhere; }
+.is-on .bt-state { color: var(--accent-primary); font-weight: 600; }
+.bt-message { margin: 0.75rem 0 0; color: var(--accent-warning, #f59e0b); font: 500 0.86rem/1.45 var(--font-ui); }
+.bt-cube { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1rem; margin-top: 0.9rem; }
+.bt-cube.hidden { display: none; }
+.bt-net svg { display: block; width: 100%; height: auto; }
+.bt-how { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--window-line); }
+.bt-how p { margin: 0 0 0.6rem; color: var(--text-secondary); font: 400 0.86rem/1.5 var(--font-ui); }
+.bluetooth-chip { position: absolute; z-index: 2; top: 0.7rem; left: 50%; display: inline-flex; align-items: center; gap: 0.35rem; max-width: 70%; padding: 0.25rem 0.7rem; overflow: hidden; transform: translateX(-50%); border: 1px solid var(--window-line, rgba(120, 130, 160, 0.3)); border-radius: 999px; background: color-mix(in srgb, var(--bg-secondary) 70%, transparent); color: var(--text-secondary); font: 600 0.74rem var(--font-ui); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.bluetooth-chip.hidden, .solve-focus-mode .bluetooth-chip { display: none; }
+.timer-hint.is-device { color: var(--accent-primary); letter-spacing: 0.06em; text-transform: none; font-size: 0.86rem; }
+.scramble-move.is-done { opacity: 0.35; }
+.scramble-move.is-next { color: var(--accent-primary); }
+@media (max-width: 480px) {
+    .bt-device { flex-wrap: wrap; }
+    .bt-device .new-session-btn { width: 100%; }
+}
+
 /* ===== Autosave ===== */
 .autosave-row, #autoSaveIosNote + .autoexport-folder-block { margin-top: 0.65rem; }
 .setting-row + .autoexport-folder-block { margin-top: 0.65rem; }
