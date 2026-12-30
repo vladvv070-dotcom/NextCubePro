@@ -4,19 +4,22 @@
 
 extendClass(CubeTimer, class {
     exportData() {
-        const data = {
-            sessions: this.sessions,
-            currentSessionId: this.currentSessionId,
-            exportDate: new Date().toISOString()
-        };
+        const file = this.buildExport('firecube');
+        this._downloadFile(file.name.replace('.json', `-${Date.now()}.json`), file.text, file.mime);
+    }
 
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `next-cube-pro-all-sessions-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+    // The solves of all sessions as a file: { name, text, mime }
+    buildExport(format) {
+        switch (format) {
+            case 'cstimer': return this._buildCstimerFile();
+            case 'cubedesk': return this._buildCubeDeskFile();
+            case 'twistytimer': return this._buildTwistyTimerFile();
+            default: return {
+                name: 'next-cube-pro-all-sessions.json',
+                text: JSON.stringify({ sessions: this.sessions, currentSessionId: this.currentSessionId, exportDate: new Date().toISOString() }),
+                mime: 'application/json'
+            };
+        }
     }
 
     // ════════════════════════════════════════════════════════════
@@ -71,105 +74,16 @@ extendClass(CubeTimer, class {
         input.click();
     }
 
-    // Tries to write directly into the folder the user picked for auto-export
-    // (desktop Chrome/Edge/Opera only — the File System Access API has no
-    // mobile support at all, Android has no matching system picker). Falls
-    // back to a normal browser download everywhere else, which lands in the
-    // Downloads folder like any other file — this is the only option on phones.
-    async _downloadFile(filename, content, mime) {
-        const dirHandle = await this._getAutoExportDirHandle();
-        if (dirHandle) {
-            try {
-                const perm = await dirHandle.queryPermission({ mode: 'readwrite' });
-                if (perm === 'granted') {
-                    const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
-                    const writable = await fileHandle.createWritable();
-                    await writable.write(content);
-                    await writable.close();
-                    return;
-                }
-            } catch (e) {
-                // Fall through to the normal download below (e.g. permission was
-                // revoked, or the folder was moved/deleted since it was picked).
-            }
-        }
-
-        const blob = new Blob([content], { type: mime || 'text/plain' });
-        const url = URL.createObjectURL(blob);
+    // A usual download. Files saved without a question: auto-save.js
+    _downloadFile(filename, content, mime) {
+        const url = URL.createObjectURL(new Blob([content], { type: mime || 'text/plain' }));
         const a = document.createElement('a');
         a.href = url;
         a.download = filename;
+        document.body.append(a);
         a.click();
-        URL.revokeObjectURL(url);
-    }
-
-    // ─── Auto-export folder handle (IndexedDB) ──────────────
-    // FileSystemDirectoryHandle objects can't go in localStorage (not JSON),
-    // but IndexedDB supports storing them directly via structured clone.
-    _autoExportDB() {
-        return new Promise((resolve, reject) => {
-            const req = indexedDB.open('firecube-autoexport', 1);
-            req.onupgradeneeded = () => req.result.createObjectStore('handles');
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => reject(req.error);
-        });
-    }
-
-    async _saveAutoExportDirHandle(handle) {
-        const db = await this._autoExportDB();
-        return new Promise((resolve, reject) => {
-            const tx = db.transaction('handles', 'readwrite');
-            tx.objectStore('handles').put(handle, 'dir');
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-        });
-    }
-
-    async _getAutoExportDirHandle() {
-        if (!window.settingsManager?.settings?.autoExportUseFolder) return null;
-        if (!('indexedDB' in window)) return null;
-        try {
-            const db = await this._autoExportDB();
-            return await new Promise((resolve) => {
-                const tx = db.transaction('handles', 'readonly');
-                const req = tx.objectStore('handles').get('dir');
-                req.onsuccess = () => resolve(req.result || null);
-                req.onerror = () => resolve(null);
-            });
-        } catch (e) {
-            return null;
-        }
-    }
-
-    async _clearAutoExportDirHandle() {
-        if (!('indexedDB' in window)) return;
-        try {
-            const db = await this._autoExportDB();
-            const tx = db.transaction('handles', 'readwrite');
-            tx.objectStore('handles').delete('dir');
-        } catch (e) { /* ignore */ }
-    }
-
-    // ─── Auto-export trigger ──────────────
-    // Called after every solve is saved; fires the configured export once
-    // the current session's solve count is a multiple of the chosen interval.
-    _maybeAutoExport() {
-        const s = window.settingsManager?.settings;
-        if (!s || !s.autoExportEnabled) return;
-
-        const every = parseInt(s.autoExportEvery, 10);
-        if (!every || every <= 0) return;
-
-        const session = this.sessions[this.currentSessionId];
-        if (!session || session.solves.length === 0) return;
-        if (session.solves.length % every !== 0) return;
-
-        switch (s.autoExportFormat) {
-            case 'cstimer': this._exportToCstimerFormat('firecube_autoexport'); break;
-            case 'cubedesk': this._exportToCubeDeskFormat(); break;
-            case 'twistytimer': this._exportToTwistyTimerFormat(); break;
-            default: this.exportData(); break; // 'firecube' / anything unrecognized
-        }
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari reads it later
     }
 
     // Takes generic parsed sessions — [{ name, disciplineRaw, discipline, unmapped, solves }] —
@@ -786,7 +700,7 @@ extendClass(CubeTimer, class {
     }
 
     // Shared by "csTimer" and "Last Cube X" (which also accepts csTimer-format files).
-    _exportToCstimerFormat(filenamePrefix) {
+    _buildCstimerFile() {
         const sessionData = {};
         const out = {};
         let idx = 0;
@@ -812,7 +726,7 @@ extendClass(CubeTimer, class {
         }
 
         out.properties = { sessionData: JSON.stringify(sessionData) };
-        this._downloadFile(`${filenamePrefix}_${Date.now()}.txt`, JSON.stringify(out), 'text/plain');
+        return { name: 'next-cube-pro-cstimer.txt', text: JSON.stringify(out), mime: 'text/plain' };
     }
 
     _disciplineToCubeDeskType(discipline) {
@@ -824,7 +738,7 @@ extendClass(CubeTimer, class {
         return map[discipline] || '333';
     }
 
-    _exportToCubeDeskFormat() {
+    _buildCubeDeskFile() {
         const sessions = [];
         const solves = [];
         let order = 0;
@@ -857,7 +771,7 @@ extendClass(CubeTimer, class {
             }
         }
 
-        this._downloadFile(`firecube_cubedesk_${Date.now()}.txt`, JSON.stringify({ sessions, solves }), 'text/plain');
+        return { name: 'next-cube-pro-cubedesk.txt', text: JSON.stringify({ sessions, solves }), mime: 'text/plain' };
     }
 
     _disciplineToTwistyTimerType(discipline) {
@@ -869,7 +783,7 @@ extendClass(CubeTimer, class {
         return map[discipline] || '333';
     }
 
-    _exportToTwistyTimerFormat() {
+    _buildTwistyTimerFile() {
         let out = 'Puzzle,Category,Time(millis),Date(millis),Scramble,Penalty,Comment\n';
 
         for (const key of Object.keys(this.sessions)) {
@@ -884,7 +798,7 @@ extendClass(CubeTimer, class {
             }
         }
 
-        this._downloadFile(`nextcubepro_twistytimer_${Date.now()}.txt`, out, 'text/plain');
+        return { name: 'next-cube-pro-twistytimer.txt', text: out, mime: 'text/plain' };
     }
 
     // ─── Import/Export menu wiring ──────────────
@@ -916,12 +830,10 @@ extendClass(CubeTimer, class {
 
     _handleExportChoice(source) {
         DOM('importExportOverlay').classList.remove('visible');
-        switch (source) {
-            case 'firecube': this.exportData(); break;
-            case 'cstimer': this._exportToCstimerFormat('firecube_cstimer'); break;
-            case 'lastcubex': this._exportToCstimerFormat('firecube_lastcubex'); break;
-            case 'cubedesk': this._exportToCubeDeskFormat(); break;
-            case 'twistytimer': this._exportToTwistyTimerFormat(); break;
-        }
+        if (source === 'firecube') return this.exportData();
+        // Last Cube X reads files of csTimer
+        const file = this.buildExport(source === 'lastcubex' ? 'cstimer' : source);
+        const name = source === 'lastcubex' ? 'next-cube-pro-lastcubex.txt' : file.name;
+        this._downloadFile(name.replace('.txt', `-${Date.now()}.txt`), file.text, file.mime);
     }
 });

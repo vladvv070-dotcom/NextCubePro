@@ -21,7 +21,7 @@
                 <h3>3. Services and Data Storage</h3>
                 <p>NCP uses Firebase Authentication, Firebase Cloud Firestore, Cloudflare Pages, Cloudflare Workers, Upstash Redis, and Google Sign-In. Source code is stored in GitHub; this does not by itself give GitHub users' solve histories. NCP currently does not use a separate website analytics service. Providers may process data in different countries under their own policies.</p>
                 <h3>4. Local Browser Storage</h3>
-                <p>NCP may store local sessions and solves, interface preferences, synchronization information, and queued operations in your browser. Signing out does not necessarily delete local sessions or solves, so take care on shared devices.</p>
+                <p>NCP may store local sessions and solves, interface preferences, synchronization information, and queued operations in your browser. Recent copies of solves are also kept in the browser for restoring. If you turn on autosave, NCP writes files with your solves to the folder you choose on your device; these files are not sent to us and are not removed with the account. Signing out does not necessarily delete local sessions or solves, so take care on shared devices.</p>
                 <h3>5. How We Use Information</h3>
                 <p>Information is used to authenticate accounts, operate the timer, save solves, calculate statistics, synchronize devices, operate the leaderboard, maintain progress and rewards, protect the Service, diagnose errors, prevent abuse, and carry out user-requested actions. We do not claim to sell user profiles or provide solve histories to advertisers.</p>
                 <h3>6. Account and Data Deletion</h3>
@@ -58,7 +58,7 @@
                 <h3>3. Где хранятся данные</h3>
                 <p>NCP использует Firebase Authentication, Firebase Cloud Firestore, Cloudflare Pages, Cloudflare Workers, Upstash Redis и Google Sign-In. Исходный код хранится в GitHub; это само по себе не передаёт GitHub историю сборок пользователей. В текущей конфигурации отдельный сервис веб-аналитики не используется. Провайдеры могут обрабатывать данные в разных странах по собственным политикам.</p>
                 <h3>4. Локальное хранение в браузере</h3>
-                <p>NCP может хранить в браузере локальные сессии и сборки, настройки интерфейса, сведения синхронизации и очередь неотправленных операций. Выход из аккаунта не обязательно удаляет локальные сессии и сборки, поэтому на общем устройстве нужно самостоятельно защищать эти данные.</p>
+                <p>NCP может хранить в браузере локальные сессии и сборки, настройки интерфейса, сведения синхронизации и очередь неотправленных операций. Выход из аккаунта не обязательно удаляет локальные сессии и сборки, поэтому на общем устройстве нужно самостоятельно защищать эти данные. Для восстановления в браузере также хранятся последние копии сборок. Если включить автосохранение, NCP записывает файлы со сборками в выбранную тобой папку на устройстве; нам эти файлы не отправляются и вместе с аккаунтом не удаляются.</p>
                 <h3>5. Для чего используются данные</h3>
                 <p>Данные нужны для входа, работы таймера, сохранения сборок, расчёта статистики, синхронизации, таблицы лидеров, прогресса и наград, защиты сервиса, диагностики ошибок, предотвращения злоупотреблений и выполнения действий пользователя. Мы не заявляем о продаже профилей или передаче истории сборок рекламодателям.</p>
                 <h3>6. Удаление аккаунта и данных</h3>

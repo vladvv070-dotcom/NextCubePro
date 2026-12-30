@@ -8,7 +8,7 @@ extendClass(CubeTimer, class {
         session.solves.unshift(solve);
         this._registerSolveInHonestMode(session, solve);
         this.saveSessions();
-        this._maybeAutoExport();
+        window.AutoSave?.solveAdded();
         window.AppSync?.pushNewSolve(this.currentSessionId, solve);
         this.refreshSessionsWindow();
     }

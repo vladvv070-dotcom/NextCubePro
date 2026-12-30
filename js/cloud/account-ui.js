@@ -250,6 +250,7 @@ extendClass(CubeTimer, class {
                 'cloudPacksCursor', 'cloudSolvesRev', 'cloudSolvesReadAt',
                 'syncProtocolVersion', 'syncLocalSolveCount', 'leaderboardLastSig'
             ];
+            window.AutoSave?.forget(AppStorage.getRaw('lastSyncedUid')).catch(() => {});
             try {
                 keys.forEach(key => localStorage.removeItem(key));
                 Object.keys(localStorage).filter(key =>

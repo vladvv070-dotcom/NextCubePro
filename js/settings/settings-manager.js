@@ -39,7 +39,6 @@ class SettingsManager {
             autoExportEnabled: false,
             autoExportEvery: 10,      // export every N solves
             autoExportFormat: 'firecube',
-            autoExportUseFolder: false, // desktop only — write straight to a chosen folder
             voiceInspectionEnabled: false, // speaks "8 seconds"/"12 seconds" during inspection, like a WCA judge
             commentaryLanguage: null // null = follow UI language; 'ru'/'en' = pinned independent of it
         };
@@ -680,110 +679,6 @@ class SettingsManager {
                 mouseStartToggle.classList.toggle('active', this.settings.mouseStart);
                 this.saveSettings();
                 if (window.timer) window.timer._applyMouseStartMode();
-            });
-        }
-
-        // ── Auto-Export ──
-        this._initAutoExportUI();
-    }
-
-    // Sets up the Auto-Export settings block: toggle, interval, format, and
-    // (desktop only — File System Access API has no mobile support at all)
-    // the "choose a folder" flow.
-    _initAutoExportUI() {
-        const toggle = document.getElementById('autoExportToggle');
-        const options = document.getElementById('autoExportOptions');
-        const everyInput = document.getElementById('autoExportEveryInput');
-        const formatSelect = document.getElementById('autoExportFormatSelect');
-        const folderRow = document.getElementById('autoExportFolderRow');
-        const chooseFolderBtn = document.getElementById('autoExportChooseFolderBtn');
-        const folderStatus = document.getElementById('autoExportFolderStatus');
-        if (!toggle) return;
-
-        const supportsFolderPicker = typeof window.showDirectoryPicker === 'function';
-        if (folderRow) folderRow.style.display = supportsFolderPicker ? 'block' : 'none';
-
-        // Restore current state into the UI
-        toggle.classList.toggle('active', !!this.settings.autoExportEnabled);
-        if (options) options.style.display = this.settings.autoExportEnabled ? 'block' : 'none';
-        if (everyInput) everyInput.value = this.settings.autoExportEvery || 10;
-        if (formatSelect) formatSelect.value = this.settings.autoExportFormat || 'firecube';
-
-        if (supportsFolderPicker && folderStatus && window.timer) {
-            window.timer._getAutoExportDirHandle().then(handle => {
-                const t = window.timer._ieT ? window.timer._ieT() : {};
-                if (handle) {
-                    folderStatus.textContent = (t.autoExportFolderSet || 'Saving to: {folder}').replace('{folder}', handle.name);
-                    folderStatus.classList.add('is-set');
-                    DOM('autoExportFolderBtnLabel').textContent = tr('autoExportReverifyBtn');
-                } else {
-                    folderStatus.textContent = t.autoExportFolderUnset || 'No folder selected — files will go to Downloads';
-                    folderStatus.classList.remove('is-set');
-                    DOM('autoExportFolderBtnLabel').textContent = tr('autoExportChooseBtn');
-                }
-            });
-        }
-
-        toggle.addEventListener('click', () => {
-            this.settings.autoExportEnabled = !this.settings.autoExportEnabled;
-            toggle.classList.toggle('active', this.settings.autoExportEnabled);
-            if (options) options.style.display = this.settings.autoExportEnabled ? 'block' : 'none';
-            this.saveSettings();
-        });
-
-        if (everyInput) {
-            everyInput.addEventListener('change', () => {
-                const n = parseInt(everyInput.value, 10);
-                this.settings.autoExportEvery = (n && n > 0) ? n : 10;
-                everyInput.value = this.settings.autoExportEvery;
-                this.saveSettings();
-            });
-        }
-
-        if (formatSelect) {
-            formatSelect.addEventListener('change', () => {
-                this.settings.autoExportFormat = formatSelect.value;
-                this.saveSettings();
-            });
-        }
-
-        if (chooseFolderBtn && supportsFolderPicker) {
-            chooseFolderBtn.addEventListener('click', async () => {
-                try {
-                    // If a folder was already picked, try re-confirming write
-                    // access on the SAME handle first. Chrome often resets the
-                    // write-permission grant back to "ask" between browser
-                    // sessions (even though the folder itself is remembered),
-                    // which is why auto-export can silently fall back to the
-                    // browser's normal "where do you want to save" prompt.
-                    // requestPermission() here runs inside a real click, so it's
-                    // allowed to actually show the (much smaller) one-time
-                    // access prompt instead of us needing to pick the folder
-                    // again from scratch.
-                    const existing = window.timer ? await window.timer._getAutoExportDirHandle() : null;
-                    let handle = existing;
-
-                    if (existing) {
-                        const perm = await existing.requestPermission({ mode: 'readwrite' });
-                        if (perm !== 'granted') handle = null; // denied — fall through to picking a new folder
-                    }
-
-                    if (!handle) {
-                        handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-                        if (window.timer) await window.timer._saveAutoExportDirHandle(handle);
-                    }
-
-                    this.settings.autoExportUseFolder = true;
-                    this.saveSettings();
-                    if (folderStatus) {
-                        const t = window.timer?._ieT ? window.timer._ieT() : {};
-                        folderStatus.textContent = (t.autoExportFolderSet || 'Saving to: {folder}').replace('{folder}', handle.name);
-                        folderStatus.classList.add('is-set');
-                        DOM('autoExportFolderBtnLabel').textContent = tr('autoExportReverifyBtn');
-                    }
-                } catch (e) {
-                    // User cancelled the picker/permission prompt — nothing to do.
-                }
             });
         }
     }

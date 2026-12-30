@@ -40,31 +40,31 @@
     <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=2.28.0">
-    <script defer src="vendor/chart.umd.min.js?v=2.28.0"></script>
-    <link rel="stylesheet" href="css/icons.css?v=2.28.0">
-    <link rel="stylesheet" href="css/base.css?v=2.28.0">
-    <link rel="stylesheet" href="css/main-page.css?v=2.28.0">
-    <link rel="stylesheet" href="css/timer.css?v=2.28.0">
-    <link rel="stylesheet" href="css/settings.css?v=2.28.0">
-    <link rel="stylesheet" href="css/controls.css?v=2.28.0">
-    <link rel="stylesheet" href="css/statistics.css?v=2.28.0">
-    <link rel="stylesheet" href="css/sessions.css?v=2.28.0">
-    <link rel="stylesheet" href="css/customization.css?v=2.28.0">
-    <link rel="stylesheet" href="css/dialogs.css?v=2.28.0">
-    <link rel="stylesheet" href="css/algs-trainer.css?v=2.28.0">
-    <link rel="stylesheet" href="css/scramble-net.css?v=2.28.0">
-    <link rel="stylesheet" href="css/mobile.css?v=2.28.0">
-    <link rel="stylesheet" href="css/account.css?v=2.28.0">
-    <link rel="stylesheet" href="css/progression.css?v=2.28.0">
-    <link rel="stylesheet" href="css/skins.css?v=2.28.0">
-    <link rel="stylesheet" href="css/items-shop.css?v=2.28.0">
-    <link rel="stylesheet" href="css/effects.css?v=2.28.0">
-    <link rel="stylesheet" href="css/streak-rewards.css?v=2.28.0">
-    <link rel="stylesheet" href="css/leaderboard.css?v=2.28.0">
-    <link rel="stylesheet" href="css/phone.css?v=2.28.0">
-    <link rel="stylesheet" href="css/layouts.css?v=2.28.0">
-    <link rel="stylesheet" href="css/windows.css?v=2.28.0">
+    <link rel="stylesheet" href="css/fonts.css?v=2.29.0">
+    <script defer src="vendor/chart.umd.min.js?v=2.29.0"></script>
+    <link rel="stylesheet" href="css/icons.css?v=2.29.0">
+    <link rel="stylesheet" href="css/base.css?v=2.29.0">
+    <link rel="stylesheet" href="css/main-page.css?v=2.29.0">
+    <link rel="stylesheet" href="css/timer.css?v=2.29.0">
+    <link rel="stylesheet" href="css/settings.css?v=2.29.0">
+    <link rel="stylesheet" href="css/controls.css?v=2.29.0">
+    <link rel="stylesheet" href="css/statistics.css?v=2.29.0">
+    <link rel="stylesheet" href="css/sessions.css?v=2.29.0">
+    <link rel="stylesheet" href="css/customization.css?v=2.29.0">
+    <link rel="stylesheet" href="css/dialogs.css?v=2.29.0">
+    <link rel="stylesheet" href="css/algs-trainer.css?v=2.29.0">
+    <link rel="stylesheet" href="css/scramble-net.css?v=2.29.0">
+    <link rel="stylesheet" href="css/mobile.css?v=2.29.0">
+    <link rel="stylesheet" href="css/account.css?v=2.29.0">
+    <link rel="stylesheet" href="css/progression.css?v=2.29.0">
+    <link rel="stylesheet" href="css/skins.css?v=2.29.0">
+    <link rel="stylesheet" href="css/items-shop.css?v=2.29.0">
+    <link rel="stylesheet" href="css/effects.css?v=2.29.0">
+    <link rel="stylesheet" href="css/streak-rewards.css?v=2.29.0">
+    <link rel="stylesheet" href="css/leaderboard.css?v=2.29.0">
+    <link rel="stylesheet" href="css/phone.css?v=2.29.0">
+    <link rel="stylesheet" href="css/layouts.css?v=2.29.0">
+    <link rel="stylesheet" href="css/windows.css?v=2.29.0">
 
     <script type="application/ld+json">
     {
@@ -300,7 +300,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.28.0</div>
+            <div class="version-display">2.29.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -707,40 +707,34 @@
 
 <section class="settings-card">
 <h3 class="settings-card-title" data-tr="autoExportLabel"></h3>
-<div class="setting-row">
-                                <div>
-                                    <div class="setting-description" id="st-autoExportDesc" data-tr="autoExportDesc">Automatically export your solves every N attempts</div>
-                                </div>
-                                <div class="toggle-switch toggle-switch--noshrink" id="autoExportToggle">
-                                    <div class="toggle-slider"></div>
+<div class="setting-row" id="autoExportToggleRow">
+                                <div class="setting-info"><div class="setting-label-new" data-tr="autoExportDesc"></div></div>
+                                <div class="toggle-switch toggle-switch--noshrink" id="autoExportToggle"><div class="toggle-slider"></div></div>
+                            </div>
+<p class="setting-description hidden" id="autoSaveIosNote" data-tr="autoSaveIosNote"></p>
+<div id="autoExportFolderRow" class="autoexport-folder-block hidden">
+                                <div class="setting-description" id="autoExportFolderDesc" data-tr="autoExportFolderDesc"></div>
+                                <div class="autoexport-folder-status" id="autoExportFolderStatus" role="status"></div>
+                                <button class="data-btn secondary" id="autoExportChooseFolderBtn"><span class="ui-icon icon-folder-open" aria-hidden="true"></span> <span id="autoExportFolderBtnLabel"></span></button>
+                            </div>
+<div class="setting-row autosave-row">
+                                <div class="setting-info"><label class="setting-label-new" for="autoExportEveryInput" data-tr="autoExportEveryLabel"></label><div class="setting-description" data-tr="autoExportEveryDesc"></div></div>
+                                <input class="new-session-input" type="text" inputmode="numeric" id="autoExportEveryInput" autocomplete="off">
+                            </div>
+<div class="setting-row autosave-row">
+                                <div class="setting-info"><label class="setting-label-new" for="autoExportFormatSelect" data-tr="autoExportFormatLabel"></label><div class="setting-description" data-tr="autoExportFormatDesc"></div></div>
+                                <div class="discipline-select-wrapper discipline-select-wrapper--narrow">
+                                    <select class="discipline-select" id="autoExportFormatSelect">
+                                        <option value="firecube">Next Cube Pro (JSON)</option>
+                                        <option value="cstimer">csTimer</option>
+                                        <option value="cubedesk">CubeDesk</option>
+                                        <option value="twistytimer">Twisty Timer</option>
+                                    </select>
+                                    <span class="discipline-select-arrow">▼</span>
                                 </div>
                             </div>
-<div id="autoExportOptions">
-                                <div class="setting-row setting-row--mb">
-                                    <div class="setting-info"><label class="setting-label-new" for="autoExportEveryInput" id="st-autoExportEveryLabel" data-tr="autoExportEveryLabel">Every N solves</label><div class="setting-description" data-tr="autoExportEveryDesc">After how many solves to save the file</div></div>
-                                    <input class="new-session-input" type="text" id="autoExportEveryInput" autocomplete="off">
-                                </div>
-
-                                <div class="setting-row setting-row--mb">
-                                    <div class="setting-info"><label class="setting-label-new" for="autoExportFormatSelect" id="st-autoExportFormatLabel" data-tr="autoExportFormatLabel">Format</label><div class="setting-description" data-tr="autoExportFormatDesc">Which timer the file is for</div></div>
-                                    <div class="discipline-select-wrapper discipline-select-wrapper--narrow">
-                                        <select class="discipline-select" id="autoExportFormatSelect">
-                                            <option value="firecube">Next Cube Pro (JSON)</option>
-                                            <option value="cstimer">csTimer</option>
-                                            <option value="cubedesk">CubeDesk</option>
-                                            <option value="twistytimer">Twisty Timer</option>
-                                        </select>
-                                        <span class="discipline-select-arrow">▼</span>
-                                    </div>
-                                </div>
-
-                                <!-- Desktop only (File System Access API — no mobile browser supports it) -->
-                                <div id="autoExportFolderRow" class="autoexport-folder-block">
-                                    <div class="setting-description" id="st-autoExportFolderDesc" data-tr="autoExportFolderDesc">Saves straight to a folder, no download prompt</div>
-                                    <div class="autoexport-folder-status" id="autoExportFolderStatus">No folder selected — files will go to Downloads</div>
-                                    <button class="data-btn secondary" id="autoExportChooseFolderBtn"><span class="ui-icon icon-folder-open" aria-hidden="true"></span> <span id="autoExportFolderBtnLabel">Choose Folder</span></button>
-                                </div>
-                            </div>
+<button class="data-btn secondary autosave-row" id="autoSaveNowBtn"><span data-tr="autoSaveNow"></span><small class="setting-description" data-tr="autoSaveNowDesc"></small></button>
+<button class="data-btn secondary" id="autoSaveCopiesBtn"><span data-tr="copiesTitle"></span><small class="setting-description" data-tr="copiesDesc"></small></button>
 </section>
 
 <section class="settings-card">
@@ -1315,6 +1309,12 @@
         </div>
     </div>
 
+    <div class="undo-bar autosave-bar" id="autoSaveBar" role="status">
+        <span id="autoSaveText"></span>
+        <button type="button" id="autoSaveAllow"></button>
+        <button type="button" id="autoSaveLater" data-tr-attr="aria-label:close">×</button>
+    </div>
+
     <div class="undo-bar" id="undoBar" role="status">
         <span id="undoText"></span>
         <button type="button" id="undoButton" data-tr="undo">Undo</button>
@@ -1727,72 +1727,73 @@
         </div>
     </div>
 
-    <script type="module" async src="js/cloud/firebase-init.js?v=2.28.0"></script>
-    <script defer src="js/core/storage.js?v=2.28.0"></script>
-    <script defer src="js/core/extend-class.js?v=2.28.0"></script>
-    <script defer src="js/core/dom-cache.js?v=2.28.0"></script>
-    <script defer src="js/core/lang-utils.js?v=2.28.0"></script>
-    <script defer src="js/core/stats.js?v=2.28.0"></script>
-    <script defer src="js/core/translations.js?v=2.28.0"></script>
-    <script defer src="js/core/windows.js?v=2.28.0"></script>
-    <script defer src="js/cloud/sync.js?v=2.28.0"></script>
-    <script defer src="js/settings/backgrounds-data.js?v=2.28.0"></script>
-    <script defer src="js/settings/settings-manager.js?v=2.28.0"></script>
-    <script defer src="js/settings/settings-appearance.js?v=2.28.0"></script>
-    <script defer src="js/settings/settings-layout.js?v=2.28.0"></script>
-    <script defer src="js/settings/settings-phrases.js?v=2.28.0"></script>
-    <script defer src="js/settings/settings-sounds.js?v=2.28.0"></script>
-    <script defer src="js/settings/privacy-policy.js?v=2.28.0"></script>
-    <script defer src="js/progression/daily-tasks.js?v=2.28.0"></script>
-    <script defer src="js/progression/achievements.js?v=2.28.0"></script>
-    <script defer src="js/progression/progression-data.js?v=2.28.0"></script>
-    <script defer src="js/progression/titles-data.js?v=2.28.0"></script>
-    <script defer src="js/progression/skins-data.js?v=2.28.0"></script>
-    <script defer src="js/progression/legendary-metal-presets.js?v=2.28.0"></script>
-    <script defer src="js/progression/legendary-metal-fx.js?v=2.28.0"></script>
-    <script defer src="js/progression/timer-skin-effects.js?v=2.28.0"></script>
-    <script defer src="js/effects/effects-data.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-engine.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-shaders.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-cube.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-record.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-aura.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-start.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-finish.js?v=2.28.0"></script>
-    <script defer src="js/effects/fx-background.js?v=2.28.0"></script>
-    <script defer src="js/progression/progression-system.js?v=2.28.0"></script>
-    <script defer src="js/progression/progress-window.js?v=2.28.0"></script>
-    <script defer src="js/progression/streak-rewards.js?v=2.28.0"></script>
-    <script defer src="js/progression/skins-shop.js?v=2.28.0"></script>
-    <script defer src="js/progression/items-shop.js?v=2.28.0"></script>
-    <script defer src="js/progression/effects-shop.js?v=2.28.0"></script>
-    <script defer src="js/cloud/leaderboard.js?v=2.28.0"></script>
-    <script defer src="js/timer/commentary-data.js?v=2.28.0"></script>
-    <script defer src="js/timer/commentary-system.js?v=2.28.0"></script>
-    <script defer src="js/timer/scrambles.js?v=2.28.0"></script>
-    <script defer src="js/timer/scramble-net.js?v=2.28.0"></script>
-    <script defer src="js/timer/cube-timer.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-run.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-modes.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-solves.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-sessions.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-history.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-statistics.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-streak.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-share-image.js?v=2.28.0"></script>
-    <script defer src="js/timer/timer-import-export.js?v=2.28.0"></script>
-    <script defer src="js/cloud/account-ui.js?v=2.28.0"></script>
-    <script defer src="js/cloud/sync-indicator.js?v=2.28.0"></script>
-    <script defer src="js/core/hotkeys.js?v=2.28.0"></script>
-    <script defer src="js/algs/cube-engine.js?v=2.28.0"></script>
-    <script defer src="js/algs/algs-database.js?v=2.28.0"></script>
-    <script defer src="js/algs/algs-zz.js?v=2.28.0"></script>
-    <script defer src="js/algs/algs-roux.js?v=2.28.0"></script>
-    <script defer src="js/algs/algs-petrus.js?v=2.28.0"></script>
-    <script defer src="js/algs/algs-i18n.js?v=2.28.0"></script>
-    <script defer src="js/algs/algs-diagram.js?v=2.28.0"></script>
-    <script defer src="js/algs/algs-trainer.js?v=2.28.0"></script>
-    <script defer src="js/core/app.js?v=2.28.0"></script>
+    <script type="module" async src="js/cloud/firebase-init.js?v=2.29.0"></script>
+    <script defer src="js/core/storage.js?v=2.29.0"></script>
+    <script defer src="js/core/extend-class.js?v=2.29.0"></script>
+    <script defer src="js/core/dom-cache.js?v=2.29.0"></script>
+    <script defer src="js/core/lang-utils.js?v=2.29.0"></script>
+    <script defer src="js/core/stats.js?v=2.29.0"></script>
+    <script defer src="js/core/translations.js?v=2.29.0"></script>
+    <script defer src="js/core/windows.js?v=2.29.0"></script>
+    <script defer src="js/cloud/sync.js?v=2.29.0"></script>
+    <script defer src="js/settings/backgrounds-data.js?v=2.29.0"></script>
+    <script defer src="js/settings/settings-manager.js?v=2.29.0"></script>
+    <script defer src="js/settings/settings-appearance.js?v=2.29.0"></script>
+    <script defer src="js/settings/settings-layout.js?v=2.29.0"></script>
+    <script defer src="js/settings/settings-phrases.js?v=2.29.0"></script>
+    <script defer src="js/settings/settings-sounds.js?v=2.29.0"></script>
+    <script defer src="js/settings/privacy-policy.js?v=2.29.0"></script>
+    <script defer src="js/progression/daily-tasks.js?v=2.29.0"></script>
+    <script defer src="js/progression/achievements.js?v=2.29.0"></script>
+    <script defer src="js/progression/progression-data.js?v=2.29.0"></script>
+    <script defer src="js/progression/titles-data.js?v=2.29.0"></script>
+    <script defer src="js/progression/skins-data.js?v=2.29.0"></script>
+    <script defer src="js/progression/legendary-metal-presets.js?v=2.29.0"></script>
+    <script defer src="js/progression/legendary-metal-fx.js?v=2.29.0"></script>
+    <script defer src="js/progression/timer-skin-effects.js?v=2.29.0"></script>
+    <script defer src="js/effects/effects-data.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-engine.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-shaders.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-cube.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-record.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-aura.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-start.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-finish.js?v=2.29.0"></script>
+    <script defer src="js/effects/fx-background.js?v=2.29.0"></script>
+    <script defer src="js/progression/progression-system.js?v=2.29.0"></script>
+    <script defer src="js/progression/progress-window.js?v=2.29.0"></script>
+    <script defer src="js/progression/streak-rewards.js?v=2.29.0"></script>
+    <script defer src="js/progression/skins-shop.js?v=2.29.0"></script>
+    <script defer src="js/progression/items-shop.js?v=2.29.0"></script>
+    <script defer src="js/progression/effects-shop.js?v=2.29.0"></script>
+    <script defer src="js/cloud/leaderboard.js?v=2.29.0"></script>
+    <script defer src="js/timer/commentary-data.js?v=2.29.0"></script>
+    <script defer src="js/timer/commentary-system.js?v=2.29.0"></script>
+    <script defer src="js/timer/scrambles.js?v=2.29.0"></script>
+    <script defer src="js/timer/scramble-net.js?v=2.29.0"></script>
+    <script defer src="js/timer/cube-timer.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-run.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-modes.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-solves.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-sessions.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-history.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-statistics.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-streak.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-share-image.js?v=2.29.0"></script>
+    <script defer src="js/timer/timer-import-export.js?v=2.29.0"></script>
+    <script defer src="js/timer/auto-save.js?v=2.29.0"></script>
+    <script defer src="js/cloud/account-ui.js?v=2.29.0"></script>
+    <script defer src="js/cloud/sync-indicator.js?v=2.29.0"></script>
+    <script defer src="js/core/hotkeys.js?v=2.29.0"></script>
+    <script defer src="js/algs/cube-engine.js?v=2.29.0"></script>
+    <script defer src="js/algs/algs-database.js?v=2.29.0"></script>
+    <script defer src="js/algs/algs-zz.js?v=2.29.0"></script>
+    <script defer src="js/algs/algs-roux.js?v=2.29.0"></script>
+    <script defer src="js/algs/algs-petrus.js?v=2.29.0"></script>
+    <script defer src="js/algs/algs-i18n.js?v=2.29.0"></script>
+    <script defer src="js/algs/algs-diagram.js?v=2.29.0"></script>
+    <script defer src="js/algs/algs-trainer.js?v=2.29.0"></script>
+    <script defer src="js/core/app.js?v=2.29.0"></script>
 <!-- Algs Trainer Modal -->
 <div class="algs-overlay" id="algsOverlay">
     <div class="algs-modal">

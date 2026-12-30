@@ -871,3 +871,18 @@ body.light-theme .session-item.active {
 @media (min-width: 701px) and (min-height: 501px) {
     .undo-bar { bottom: 3.6rem; }
 }
+
+/* ===== Autosave ===== */
+.autosave-row, #autoSaveIosNote + .autoexport-folder-block { margin-top: 0.65rem; }
+.setting-row + .autoexport-folder-block { margin-top: 0.65rem; }
+#autoSaveIosNote { margin: 0 0 0.9rem; }
+#autoExportEveryInput { width: 5rem; flex: none; text-align: center; }
+.autoexport-folder-status.is-problem { color: var(--accent-warning, #f59e0b); }
+.autosave-bar { z-index: 900; } /* under all windows */
+.undo-bar.autosave-bar.visible::after { display: none; }
+#autoSaveLater { padding: 0 0.8rem; background: none; color: var(--text-secondary); font-size: 1.3rem; }
+.autosave-row .discipline-select-wrapper--narrow { flex: none; width: 15rem; max-width: 60%; }
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
+    /* Not over the buttons of the timer and the menu below */
+    .autosave-bar { top: calc(0.5rem + env(safe-area-inset-top, 0px)); bottom: auto; gap: 0.5rem; font-size: 0.82rem; }
+}
