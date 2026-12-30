@@ -13,7 +13,7 @@
    ============================================================ */
 
 // Address of the worker, with the version of this file so that updates reach it.
-const SCRAMBLE_444_WORKER = document.currentScript.src.replace('scrambles.js', 'scramble-444-worker.js');
+const SCRAMBLE_444_WORKER = Later.file('js/timer/scramble-444-worker.js');
 
 const Scramble444 = {
     KEY: 'readyScrambles444',
@@ -91,7 +91,7 @@ const Scramble444 = {
 
 // Prepare them in advance, once the page itself has settled.
 if (location.protocol !== 'file:') {
-    window.addEventListener('load', () => setTimeout(() => Scramble444.fill(), 2000));
+    window.addEventListener('timer-ready', () => setTimeout(() => Scramble444.fill(), 2000));
 }
 
 class ScrambleGenerator {

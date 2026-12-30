@@ -67,6 +67,10 @@ extendClass(CubeTimer, class {
         // The period says nothing about subsessions
         DOM('statsPeriod').disabled = this._statsTab === 'subsessions';
 
+        if (!window.Chart && ['charts', 'subsessions'].includes(this._statsTab)) {
+            Later.load('charts').then(() => this._refreshStatistics(), () => AppWindows.notice(tr('laterFailed')));
+            return;
+        }
         if (this._statsTab === 'overview') {
             this.renderStatSummary();
             this.renderTrend();

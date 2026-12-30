@@ -31,7 +31,7 @@
                 <h3>8. Data Security</h3>
                 <p>HTTPS and secure connections are used where supported. Server-side credentials, including the Upstash Redis token, must remain in server-side secrets and are not included in client-side JavaScript. No method can guarantee absolute security.</p>
                 <h3>9. Cookies and Advertising Technologies</h3>
-                <p>NCP uses browser storage and authentication mechanisms needed to operate the Service. If Google AdSense is enabled, Google and its partners may use cookies and similar technologies subject to applicable settings, consent, and Google's policies. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</p>
+                <p>NCP uses browser storage and authentication mechanisms needed to operate the Service. NCP currently shows no advertising and loads no advertising scripts. If this changes, this policy will be updated first.</p>
                 <h3>10. User Rights</h3>
                 <p>Depending on applicable law, you may request access, correction, deletion, withdrawal of consent where applicable, or lodge a complaint with a data protection authority. Contact us for requests that cannot be handled in the interface.</p>
                 <h3>11. Changes to This Policy</h3>
@@ -68,7 +68,7 @@
                 <h3>8. Защита данных</h3>
                 <p>Для передачи используются HTTPS и защищённые соединения там, где это предусмотрено интеграцией. Серверные секреты, включая токен Upstash Redis, хранятся только на сервере и не включаются в клиентский JavaScript. Абсолютная безопасность не гарантируется.</p>
                 <h3>9. Файлы cookie и реклама</h3>
-                <p>NCP использует браузерное хранилище и аутентификацию, необходимые для работы. При включении Google AdSense Google и партнёры могут применять cookie и аналогичные технологии с учётом настроек и согласия пользователя. Подробнее: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности Google</a>.</p>
+                <p>NCP использует браузерное хранилище и аутентификацию, необходимые для работы. Сейчас NCP не показывает рекламу и не загружает рекламные скрипты. Если это изменится, политика будет обновлена заранее.</p>
                 <h3>10. Права пользователей</h3>
                 <p>В зависимости от закона пользователь может запросить доступ, исправление или удаление данных, отозвать согласие в применимых случаях либо обратиться в компетентный орган. Для остальных запросов свяжитесь с нами.</p>
                 <h3>11. Изменения политики</h3>

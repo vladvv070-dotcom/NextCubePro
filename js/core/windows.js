@@ -226,7 +226,7 @@ const AppWindows = (() => {
     // The page may be closed for good: nothing is left half done.
     window.addEventListener('pagehide', finishUndo);
     document.addEventListener('visibilitychange', () => { if (document.hidden) finishUndo(); });
-    document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('timer-ready', () => {
         DOM('undoButton').addEventListener('click', () => endUndo('onUndo'));
     });
 

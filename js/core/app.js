@@ -36,7 +36,7 @@ function initPrivacyPolicyUI(settingsManager) {
 }
 
 // Initialize
-document.addEventListener('DOMContentLoaded', () => {
+function startApp() {
     const commentary = new CommentarySystem();
     const settingsManager = new SettingsManager();
     // CubeTimer reads the selected language during its constructor.
@@ -55,12 +55,16 @@ document.addEventListener('DOMContentLoaded', () => {
     window.progression = progression;
     progression.init();
     window.dispatchEvent(new Event('timer-ready'));
+    document.body.classList.remove('is-starting');
 
     // Init subsession UI (context menu, modal handlers)
     timer.initSubsessionUI();
     // Init export image UI
     timer.initExportImageUI();
-});
+}
+// All other files are loaded by now, but the page itself may still be on its way
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startApp);
+else startApp();
 
 // ===================== Fire Menu dropdown toggle =====================
 (function() {

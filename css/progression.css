@@ -236,6 +236,8 @@ body.light-theme .streak-legend i[data-level="4"] { background: #c2410c; border-
 /* ===== Achievements & Daily Tasks ===== */
 .progression-modal { width:min(900px,calc(100vw - 2rem));max-width:900px;padding:0;overflow:hidden; }
 #progressionOverlay{display:flex;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
+/* Not shown, not loaded: the pictures wait until the window is opened */
+#progressionOverlay:not(.visible) .economy-icon{display:none}
 #progressionOverlay.visible{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .28s ease,visibility 0s linear 0s}
 #progressionOverlay .progression-modal{opacity:0;transform:translateY(24px) scale(.965);filter:blur(3px);transition:transform .42s cubic-bezier(.2,.85,.2,1),opacity .26s ease,filter .3s ease}
 #progressionOverlay.visible .progression-modal{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}

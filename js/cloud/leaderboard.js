@@ -181,5 +181,5 @@
             return{nickname,titleId:window.progression?.state?.equippedTitle||null,global:{coins:window.progression?.coins||0,streak,totalSolves:stamps.length,trainingTime},puzzles};
         }
     }
-    window.addEventListener('DOMContentLoaded',()=>{window.leaderboard=new LeaderboardClient();window.leaderboard.init();});
+    window.addEventListener('timer-ready',()=>{window.leaderboard=new LeaderboardClient();window.leaderboard.init();});
 })();

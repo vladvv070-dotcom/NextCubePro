@@ -4,11 +4,13 @@
    The version comes with the address: js/core/offline.js registers
    "sw.js?v=2.30.0", so a new version of the site is a new worker with a new
    copy. The page and all its files with "?v=" are saved together or not at
-   all: a page never meets files of another version.
+   all. "?v=" is a print of what is in the file (tools/stamp.js), so a page
+   never meets files of another version, and the files that did not change are
+   taken from the copy of the version before instead of the network.
 
    With a connection the page itself always comes from the server, so an
-   update is seen at once. Nothing else is touched: Firebase data, the
-   leaderboard and advertising go past this file.
+   update is seen at once. Nothing else is touched: Firebase data and
+   the leaderboard go past this file.
    ============================================================ */
 
 const VERSION = new URL(self.location).searchParams.get('v');
@@ -56,14 +58,39 @@ const keepFile = async (cache, url) => {
     await cache.put(url, response);
 };
 
+// Is it really the file that the page asks for? Right after an update the server
+// may still give the old one. The print is counted as in tools/stamp.js.
+async function isGenuine(url, response) {
+    const bytes = new Uint8Array(await response.clone().arrayBuffer());
+    const text = bytes.filter((byte, i) => !(byte === 13 && bytes[i + 1] === 10));
+    const print = new Uint8Array(await crypto.subtle.digest('SHA-256', text));
+    return [...print.slice(0, 5)].map(byte => byte.toString(16).padStart(2, '0')).join('') === new URL(url).searchParams.get('v');
+}
+
+async function keepOwn(cache, url) {
+    for (const mode of ['default', 'reload']) {
+        const response = await fetch(url, { cache: mode });
+        if (response.status === 200 && await isGenuine(url, response)) return cache.put(url, response);
+    }
+    throw new Error(`An old or broken file: ${url}`);
+}
+
 async function savePage() {
     const response = await fetch(HOME, { cache: 'reload' });
     const html = await response.clone().text();
     // Right after an update the server may still give the old page: next visit
-    if (!response.ok || !html.includes(`?v=${VERSION}"`)) throw new Error(`The page is not ${VERSION}`);
-    const own = [...html.matchAll(/(?:src|href)="((?:js|css|vendor)\/[^"]+\?v=[^"]+)"/g)].map(match => match[1]);
+    if (!response.ok || !html.includes(`class="version-display">${VERSION}<`)) throw new Error(`The page is not ${VERSION}`);
+    const own = [...html.matchAll(/ (?:src|href|data-file)="((?:js|css|vendor)\/[^"]+\?v=[^"]+)"/g)].map(match => match[1]);
     const cache = await caches.open(PAGE_CACHE);
-    await cache.addAll([...new Set([...own, `js/timer/scramble-444-worker.js?v=${VERSION}`])]);
+    // The module for smart cubes is big and few need it: kept only when it was used
+    const wanted = [...new Set(own)].filter(path => !path.startsWith('vendor/smartcube.js'));
+    const missing = [];
+    for (const path of own) {
+        const url = new URL(path, HOME).href, saved = await caches.match(url, { ignoreVary: true });
+        if (saved) await cache.put(url, saved);
+        else if (wanted.includes(path)) missing.push(url);
+    }
+    await Promise.all(missing.map(url => keepOwn(cache, url)));
     const files = await caches.open(FILE_CACHE);
     await Promise.all([...LIBRARY, ...LOOK].map(path => keepFile(files, new URL(path, HOME).href)));
     await Promise.allSettled(FIREBASE_FILES.map(url => keepFile(files, url)));
@@ -106,8 +133,11 @@ async function openFile(request, kind) {
     const saved = await cache.match(request, { ignoreVary: true });
     if (saved) return saved;
     const response = await fetch(request);
-    const fits = kind === 'file' || new URL(request.url).searchParams.get('v') === VERSION;
-    if (response.status === 200 && fits) cache.put(request, response.clone()).catch(() => { /* no space */ });
+    if (response.status !== 200) return response;
+    const copy = response.clone();
+    (async () => {
+        if (kind === 'file' || await isGenuine(request.url, copy)) await cache.put(request, copy);
+    })().catch(() => { /* no space */ });
     return response;
 }
 

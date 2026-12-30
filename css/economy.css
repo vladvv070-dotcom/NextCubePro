@@ -1,0 +1,26 @@
+/* ============================================================
+   Next Cube Pro -- economy mode (js/core/economy.js)
+   The rules here have to win over every other style, and they are
+   the choice of the person: hence "!important".
+   ============================================================ */
+
+.economy *,
+.economy *::before,
+.economy *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation-iteration-count: 1 !important;
+}
+
+.economy .timer-container::before,
+.economy .timer-container::after {
+    filter: none;
+    animation: none;
+}
+
+/* These say that something is still going on */
+.economy .sync-alert .sync-alert-dot,
+.economy .auth-sync-status .auth-sync-dot,
+.economy .leaderboard-skeleton::before {
+    animation-iteration-count: infinite !important;
+}

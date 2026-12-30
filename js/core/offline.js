@@ -5,7 +5,7 @@
    ============================================================ */
 
 (() => {
-    const version = new URL(document.currentScript.src).searchParams.get('v');
+    const version = document.querySelector('.version-display').textContent.trim();
     // On the own computer the copy would hide fresh changes of the files.
     // To try it there: localStorage.setItem('offlineTest', '1')
     const own = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -41,5 +41,7 @@
     });
     if (!possible) return;
     navigator.serviceWorker.addEventListener('controllerchange', render);
-    window.addEventListener('load', () => setTimeout(start, 1500));
+    const later = () => setTimeout(start, 1500);
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later);
 })();

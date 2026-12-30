@@ -15,17 +15,19 @@ class CommentarySystem {
             this.currentMood = savedMood;
         }
 
-        // Database of commentaries by mood and category
-        this.moods = COMMENTARY_MOODS; // moved to commentary-data.js
-        this.moodsEn = window.moodsEn; // English phrase banks (commentary-data.js)
         this.customPhrases = this._normalizeCustomPhrases(
             AppStorage.getJSON('customPhrases', {})
         );
 
     } // end of constructor
 
+    // The phrases (commentary-data.js) are loaded after the timer, see later.js
+    static MOODS = ['friend', 'teaser', 'trainer', 'enemy', 'rival'];
+    get moods() { return window.COMMENTARY_MOODS; }
+    get moodsEn() { return window.moodsEn; }
+
     setMood(mood) {
-        if (this.moods[mood]) {
+        if (CommentarySystem.MOODS.includes(mood)) {
             this.currentMood = mood;
             AppStorage.setRaw('timerMood', mood);
         }
@@ -100,7 +102,7 @@ class CommentarySystem {
         if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
 
         for (const [mood, categories] of Object.entries(value)) {
-            if (!this.moods?.[mood] || !categories || typeof categories !== 'object' || Array.isArray(categories)) continue;
+            if (!CommentarySystem.MOODS.includes(mood) || !categories || typeof categories !== 'object' || Array.isArray(categories)) continue;
             for (const [category, phrases] of Object.entries(categories)) {
                 if (!allowedCategories.has(category) || !Array.isArray(phrases)) continue;
                 const clean = [...new Set(phrases
@@ -134,7 +136,7 @@ class CommentarySystem {
             'neutral', 'fast_time', 'slow_time', 'pb_single', 'pb_average',
             'worse_average', 'dnf', 'plus_two', 'delete', 'target_success', 'target_fail'
         ]));
-        if (!cleanPhrase || !this.moods[mood] || !allowedCategories.has(category)) return { ok: false, reason: 'invalid' };
+        if (!cleanPhrase || !CommentarySystem.MOODS.includes(mood) || !allowedCategories.has(category)) return { ok: false, reason: 'invalid' };
 
         const existing = this.customPhrases?.[mood]?.[category] || [];
         if (existing.includes(cleanPhrase)) return { ok: false, reason: 'duplicate' };
@@ -165,6 +167,14 @@ class CommentarySystem {
     }
 
     show(context) {
+        if (!this.moods) {
+            this._waiting = context; // only the last one is worth saying
+            Later.load('phrases').then(() => {
+                if (this._waiting) this.show(this._waiting);
+                this._waiting = null;
+            }, () => {});
+            return;
+        }
         const comment = this.getCommentary(context);
         // [[name]] in a phrase is a picture from icons.css
         const html = escapeHtml(comment).replace(/\n/g, '<br>').replace(/\[\[([a-z-]+)\]\]/g, (_, name) => uiIcon(name));

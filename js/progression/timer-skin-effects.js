@@ -270,7 +270,7 @@
             const { Renderer, Vec2, Geometry, Texture, Program, Mesh, Flowmap } = window.ogl;
             const host = source.parentElement;
             const pointerArea = source.closest('.timer-container, .skin-stage') || host;
-            const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: true, premultipliedAlpha: true });
+            const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, Economy.on ? 1 : 2), alpha: true, premultipliedAlpha: true });
             const gl = renderer.gl, canvas = gl.canvas, mask = document.createElement('canvas');
             canvas.className = 'skin-canvas skin-overlay';
             canvas.setAttribute('aria-hidden', 'true');
@@ -287,7 +287,7 @@
             const geometry = new Geometry(gl, { position: { size: 2, data: new Float32Array([-1, -1, 3, -1, -1, 3]) }, uv: { size: 2, data: new Float32Array([0, 0, 2, 0, 0, 2]) } });
             const mesh = new Mesh(gl, { geometry, program: new Program(gl, { vertex: this.vertex, fragment: this.fragment, uniforms }) });
 
-            let dirty = true, frame = 0;
+            let dirty = true, frame = 0, odd = false;
             const unwatch = watchDigits(source, () => { dirty = true; });
             const measure = () => {
                 const box = placeCanvas(canvas, source);
@@ -316,6 +316,7 @@
                 if (!source.isConnected) { this.detach(source); return; } // the shop was redrawn
                 frame = requestAnimationFrame(draw);
                 if (!isShown(canvas)) return;
+                if (Economy.on && (odd = !odd)) return; // half of the frames
                 if (dirty) measure();
                 if (!velocity.needsUpdate) { mouse.set(-1); velocity.set(0); }
                 velocity.needsUpdate = false;

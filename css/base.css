@@ -136,3 +136,6 @@ body::after {
         scrollbar-color: color-mix(in srgb, var(--custom-accent) 55%, transparent) transparent;
     }
 }
+
+/* Until the code has come: no texts in a wrong language and no example numbers */
+.is-starting :is([data-tr], .scramble-text, .timer-hint, .commentary-text, .session-switch-btn, .auth-profile-btn, .version-display, .control-window button) { visibility: hidden; }

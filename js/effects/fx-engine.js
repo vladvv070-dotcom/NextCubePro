@@ -29,6 +29,7 @@
     // Weak devices get fewer particles and a coarser picture
     let quality = matchMedia('(pointer: coarse)').matches ? 0.65 : (navigator.hardwareConcurrency || 8) <= 4 ? 0.85 : 1;
     let slowFrames = 0;
+    const level = () => Economy.on ? Math.min(quality, 0.4) : quality;
 
     // ── Pictures of light, painted once for every colour ──
     const sprites = new Map();
@@ -99,7 +100,7 @@
         }
 
         // number of particles for this device
-        n(count) { return Math.max(1, Math.round(count * quality)); }
+        n(count) { return Math.max(1, Math.round(count * level())); }
 
         // Light adds up on a dark page; on a light one it would turn white
         add() { this.c.globalCompositeOperation = this.light ? 'source-over' : 'lighter'; }
@@ -279,7 +280,7 @@
 
         // A picture made by the graphics card, see fx-shaders.js
         shader(name, alpha = 1, detail = 0.5) {
-            if (alpha > 0.004) FxShaders.draw(this, name, alpha, detail * (quality < 1 ? 0.75 : 1));
+            if (alpha > 0.004) FxShaders.draw(this, name, alpha, detail * (Economy.on ? 0.5 : quality < 1 ? 0.75 : 1));
         }
     }
 
@@ -310,7 +311,7 @@
 
         measure() {
             const { canvas, view } = this, [w, h] = this.size();
-            const ratio = view === 'back' ? 1 : Math.min(devicePixelRatio || 1, view === 'front' ? 1.5 : 2) * (quality < 1 && view === 'front' ? 0.75 : 1);
+            const ratio = view === 'back' ? 1 : Math.min(devicePixelRatio || 1, Economy.on ? 1 : view === 'front' ? 1.5 : 2) * (quality < 1 && view === 'front' ? 0.75 : 1);
             canvas.width = Math.max(1, Math.round(w * ratio));
             canvas.height = Math.max(1, Math.round(h * ratio));
             this.ratio = ratio;
@@ -438,7 +439,7 @@
         add(id, options, make) { effects.set(id, { id, ...options, make }); },
         get(id) { return effects.get(id); },
         get size() { return effects.size; },
-        get quality() { return quality; },
+        get quality() { return level(); },
         get players() { return players; },
 
         get enabled() {

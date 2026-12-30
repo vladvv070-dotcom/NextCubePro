@@ -7,8 +7,6 @@
    ============================================================ */
 
 const SmartDevices = (() => {
-    const LIBRARY = 'vendor/smartcube.js';
-    const version = new URL(document.currentScript.src).searchParams.get('v');
     const possible = !!navigator.bluetooth?.requestDevice;
 
     // kind -> { name, link, battery } of what is connected
@@ -42,7 +40,7 @@ const SmartDevices = (() => {
         if (window.SmartCubeLib) return Promise.resolve();
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = `${LIBRARY}?v=${version}`;
+            script.src = Later.file('vendor/smartcube.js');
             script.onload = resolve;
             script.onerror = () => { script.remove(); reject(new Error(tr('btNoLibrary'))); };
             document.head.append(script);
