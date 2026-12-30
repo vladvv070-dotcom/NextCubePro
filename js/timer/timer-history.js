@@ -223,6 +223,8 @@ extendClass(CubeTimer, class {
         DOM('solveCardNet').innerHTML = picture;
         DOM('solveCardNet').classList.toggle('hidden', !picture);
 
+        AnalysisWindow.renderCard(solve);
+
         const ss = (session.subsessions || []).find(item => item.solveIds.includes(solve.id));
         const locked = this._isSolveHonestLocked(session, solve);
         DOM('solveCardNote').textContent = locked ? tr('honestModeLocked') : ss ? `${tr('subsessionLabel')}: ${ss.name}` : '';

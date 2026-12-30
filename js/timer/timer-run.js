@@ -84,6 +84,7 @@ extendClass(CubeTimer, class {
         this.timerDisplay.classList.remove('target-met', 'target-missed');
         this.timerDisplay.classList.add('running');
         this.hideNewBestIndicator();
+        AnalysisWindow.forget();
         document.addEventListener('touchstart', this._stopOnAnyTouch, { capture: true, passive: false });
 
         // Reset Target Time beeper state for the new solve
@@ -169,7 +170,8 @@ extendClass(CubeTimer, class {
         this.timerDisplay.classList.remove('inspection-countdown', 'inspection-8', 'inspection-12');
     }
 
-    stopTimer(at = performance.now()) {
+    // turns: what a smart cube has seen, see js/bluetooth/solve-analysis.js
+    stopTimer(at = performance.now(), turns = null) {
         this.isRunning = false;
         KeepAwake.solve(false);
         cancelAnimationFrame(this.animationFrame);
@@ -190,8 +192,9 @@ extendClass(CubeTimer, class {
         this.previousBestAo12 = this.getBestAverage(12);
         this.previousBestAo100 = this.getBestAverage(100);
 
-        const solve = this.saveSolve(this.time, this._startPenalty);
+        const solve = this.saveSolve(this.time, this._startPenalty, turns);
         this._startPenalty = null;
+        if (turns) AnalysisWindow.solved(solve);
 
         // Target Time: flash the timer green (goal met) or red (goal missed)
         this.timerDisplay.classList.remove('target-met', 'target-missed');

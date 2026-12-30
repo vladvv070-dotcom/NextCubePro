@@ -75,6 +75,8 @@ extendClass(CubeTimer, class {
             this.renderHistogram();
             this.renderHeatmap();
             this.renderDisciplinePie();
+        } else if (this._statsTab === 'stages') {
+            AnalysisWindow.renderStats(this._statSolves);
         } else {
             this.renderSubsessionStats();
             this.renderSubsessionPie();

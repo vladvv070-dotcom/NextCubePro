@@ -16,6 +16,7 @@ const SmartDevices = (() => {
     let busy = null, message = '', lost = null;
     let tracker = null, ready = false; // ready: the scramble is on the cube
     let turns = null;                  // of the solve that is running
+    let whole = false;                 // the turns begin with the scramble of the page
     let asked = 0;
 
     const session = () => timer.sessions[timer.currentSessionId];
@@ -93,13 +94,14 @@ const SmartDevices = (() => {
         const at = localTimestamp ?? performance.now();
         const start = ready && !timer.isRunning && !blindfolded() && cubeFits() && free();
         tracker.move(move);
+        // Started by hand counts too, if the scramble was on the cube
+        if (!turns && (start || timer.isRunning)) whole = ready;
         if (start) {
             ready = false;
             timer.startTimer(at);
             turns = [];
         }
-        if (timer.isRunning && turns) turns.push({ at, own: cubeTimestamp });
-        if (timer.isRunning && !turns) turns = [{ at, own: null }]; // started by hand: only the end counts
+        if (timer.isRunning) (turns ||= []).push({ at, own: cubeTimestamp, move });
         afterChange();
         // A 2x2 can not tell the opposite sides apart, so it is asked itself
         if (tracker.size === 2 && !tracker.corrected && devices.cube?.link.capabilities.facelets) {
@@ -110,10 +112,11 @@ const SmartDevices = (() => {
 
     // Bluetooth brings the turns late, some later than others, but the cube has
     // a clock of its own. Its speed is compared with ours over all the turns.
-    function solveMs() {
-        const last = turns[turns.length - 1], byHand = last.at - timer.startTime;
+    // Gives the time of every turn since the start of the timer.
+    function turnTimes() {
+        const byHand = turns.map(turn => Math.max(0, turn.at - timer.startTime));
+        const first = turns[0], last = turns[turns.length - 1];
         const both = turns.filter(turn => Number.isFinite(turn.own));
-        const first = turns[0];
         if (turns.length < 8 || both.length < turns.length || first.at !== timer.startTime) return byHand;
         const mean = pick => both.reduce((sum, turn) => sum + pick(turn), 0) / both.length;
         const mOwn = mean(turn => turn.own), mAt = mean(turn => turn.at);
@@ -121,15 +124,18 @@ const SmartDevices = (() => {
         for (const turn of both) { up += (turn.own - mOwn) * (turn.at - mAt); down += (turn.own - mOwn) ** 2; }
         const speed = up / down, ms = speed * (last.own - first.own);
         // Too different: the clock of this cube is not to be trusted
-        return speed > 0.9 && speed < 1.1 && Math.abs(ms - byHand) < 500 ? ms : byHand;
+        return speed > 0.9 && speed < 1.1 && Math.abs(ms - byHand[byHand.length - 1]) < 500
+            ? turns.map(turn => Math.max(0, speed * (turn.own - first.own))) : byHand;
     }
 
     function afterChange() {
         if (timer.isRunning) {
             if (turns && cubeFits() && tracker.isSolved) {
-                const ms = solveMs();
+                const times = turnTimes();
+                const record = whole && tracker.size === 3 && !blindfolded()
+                    ? SolveAnalysis.pack(turns.map(({ move }, i) => ({ move, ms: times[i] }))) : null;
                 turns = null;
-                timer.stopTimer(timer.startTime + Math.max(ms, 0));
+                timer.stopTimer(timer.startTime + times[times.length - 1], record);
             }
             return;
         }

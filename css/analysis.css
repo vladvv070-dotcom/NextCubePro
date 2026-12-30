@@ -1,0 +1,110 @@
+/* ============================================================
+   Next Cube Pro -- a solve with a smart cube, stage by stage
+   The line above the timer, the window with the replay, the card of
+   a solve and the page "Stages" of the statistics.
+   ============================================================ */
+
+/* ===== The line above the digits: the devices and the last solve ===== */
+.device-line { position: absolute; z-index: 2; top: 0.7rem; right: 0.6rem; left: 0.6rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; pointer-events: none; }
+.device-line .bluetooth-chip { position: static; max-width: 100%; transform: none; pointer-events: auto; }
+.solve-focus-mode .device-line { display: none; }
+.solve-splits { gap: 0.6rem; color: var(--text-secondary); }
+.solve-splits b { color: var(--text-primary); font-family: var(--font-digits); font-variant-numeric: tabular-nums; }
+.solve-splits span:not(.ui-icon)::before,
+.stage-legend span::before { content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.35em; border-radius: 50%; background: var(--stage); vertical-align: 0.08em; }
+
+/* ===== Bar of the stages ===== */
+.stage-bar { position: relative; display: flex; gap: 2px; height: 12px; }
+.stage-bar i { flex: 1 1 0; min-width: 3px; }
+.stage-bar i:first-child { border-radius: 6px 0 0 6px; }
+.stage-bar i:last-of-type { border-radius: 0 6px 6px 0; }
+.stage-bar b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--text-primary); box-shadow: 0 0 0 2px var(--bg-secondary); }
+.stage-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.9rem; margin: 0.6rem 0 0.8rem; color: var(--text-secondary); font: 500 0.84rem var(--font-ui); }
+.stage-legend b { color: var(--text-primary); font-family: var(--font-digits); }
+.stage-advice { margin: 0.9rem 0 0; color: var(--text-secondary); font: 500 0.88rem/1.5 var(--font-ui); }
+.stage-advice:empty { display: none; }
+
+.solve-card-stages { margin-top: 1rem; }
+.solve-card-stages .new-session-btn { width: 100%; }
+.bt-sample { width: 100%; margin-top: 0.9rem; }
+
+/* ===== Window ===== */
+#analysisOverlay { z-index: 10015; } /* above the card of a solve and the statistics */
+.analysis-modal { width: min(95vw, 960px); max-width: none; max-height: 92vh; overflow-y: auto; }
+.analysis-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.6rem; }
+.analysis-side { position: sticky; top: 0; align-self: start; min-width: 0; }
+.analysis-about { margin: 0.2rem 0 0; color: var(--text-muted); font: 500 0.84rem/1.4 var(--font-ui); text-align: center; }
+.analysis-cube { display: block; width: 100%; max-width: 280px; aspect-ratio: 1; margin: 0 auto; cursor: grab; touch-action: none; }
+.analysis-cube:active { cursor: grabbing; }
+.analysis-player { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 1rem; }
+.analysis-player .window-icon-btn { width: 44px; height: 44px; font-size: 1.05rem; }
+#analysisSpeed { width: auto; min-width: 52px; padding: 0 0.5rem; font: 600 0.9rem var(--font-digits); }
+#analysisPlay { border-color: var(--accent-primary); color: var(--accent-primary); }
+#analysisClock { min-width: 6.6em; color: var(--text-secondary); font: 600 0.86rem var(--font-digits); font-variant-numeric: tabular-nums; text-align: right; }
+#analysisSeek { display: block; width: 100%; margin: 0.8rem 0 0; }
+
+.analysis-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.9rem; }
+.analysis-numbers .stat-card { display: flex; flex-direction: column; justify-content: space-between; padding: 0.7rem 0.4rem; }
+.analysis-numbers .stat-card-label { font-size: 0.64rem; letter-spacing: 0.03em; }
+.stage-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.8rem; width: 100%; margin-top: 0.5rem; padding: 0.65rem 0.85rem; border: 1px solid var(--window-line); border-left: 4px solid var(--stage); border-radius: var(--border-radius-sm); background: var(--window-field); color: var(--text-primary); font-family: var(--font-ui); text-align: left; cursor: pointer; }
+.stage-row:hover { background: var(--window-field-hover); }
+.stage-row.is-inner { width: calc(100% - 1.2rem); margin: 0.3rem 0 0 1.2rem; padding-block: 0.5rem; border-left-width: 2px; }
+.stage-name { font-weight: 700; }
+.stage-time { font: 700 1.05rem var(--font-digits); font-variant-numeric: tabular-nums; }
+.is-inner :is(.stage-name, .stage-time) { font-size: 0.92rem; }
+.stage-parts { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.stage-moves { grid-column: 1 / -1; color: var(--text-secondary); font: 600 0.9rem/1.7 var(--font-digits); word-spacing: 0.2em; }
+.stage-moves i { font-style: normal; }
+.stage-moves i:hover { text-decoration: underline; }
+.stage-moves i.is-done { color: var(--stage); }
+body.light-theme .stage-moves i.is-done { color: color-mix(in srgb, var(--stage) 60%, #000); }
+
+/* ===== Statistics ===== */
+#stagesEmpty .new-session-btn { margin-top: 1rem; padding-inline: 1.4rem; }
+#stagesBody > .stats-block { margin-bottom: 1rem; }
+.stage-scroll { overflow-x: auto; }
+.stage-table { width: 100%; margin-top: 0.8rem; border-collapse: collapse; color: var(--text-primary); font: 500 0.9rem var(--font-ui); font-variant-numeric: tabular-nums; }
+.additional-stats .stage-table { margin-top: 0; }
+.stage-table :is(th, td) { padding: 0.5rem 0.45rem; border-bottom: 1px solid var(--window-line); text-align: right; white-space: nowrap; }
+.stage-table th:first-child { text-align: left; }
+.stage-table thead th { color: var(--text-muted); font-size: 0.74rem; font-weight: 600; }
+.stage-table thead th::first-letter { text-transform: uppercase; }
+.stage-table tbody th { box-shadow: inset 3px 0 var(--stage); padding-left: 0.75rem; font-weight: 700; }
+.stage-table tbody tr:last-child > * { border-bottom: 0; }
+
+@media (max-width: 760px) {
+    .analysis-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .analysis-side { position: static; }
+    .analysis-cube { max-width: 230px; }
+    .analysis-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .solve-splits { gap: 0.45rem; font-size: 0.7rem; }
+    .stage-table { font-size: 0.82rem; }
+    .stage-table :is(th, td) { padding-inline: 0.3rem; }
+}
+
+/* A phone: the name of the cube makes room for the stages */
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
+    .device-line { top: 0.35rem; }
+    .device-line:has(.solve-splits:not(.hidden)) #bluetoothChip { display: none; }
+    .window-tabs:has([data-stats-tab="stages"]) .window-tab { padding-inline: 0.4rem; }
+}
+@media (max-width: 1000px) and (max-height: 500px) and (min-width: 761px) {
+    .analysis-grid { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); }
+    .analysis-side { position: static; }
+    .analysis-cube { max-width: 200px; }
+}
+
+/* Narrow: the table without the share, which the bar shows already */
+@media (max-width: 480px) {
+    #stagesTable :is(th, td):nth-child(3) { display: none; }
+}
+@media (max-width: 360px) {
+    #stagesTable :is(th, td):nth-child(6) { display: none; }
+    .analysis-player { gap: 0.3rem; }
+    .analysis-player .window-icon-btn { width: 40px; height: 40px; }
+    #analysisSpeed { min-width: 44px; padding: 0 0.3rem; }
+    #analysisClock { min-width: 0; font-size: 0.76rem; }
+}
+@media (max-width: 700px) and (max-height: 580px) {
+    #timerBox:has(.solve-splits:not(.hidden)) { padding-top: 1.9rem; }
+}

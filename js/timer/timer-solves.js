@@ -13,13 +13,13 @@ extendClass(CubeTimer, class {
         this.refreshSessionsWindow();
     }
 
-    saveSolve(time, penalty = null) {
+    saveSolve(time, penalty = null, turns = null) {
         const s = window.settingsManager?.settings;
         const targetMet = (s && s.targetTimeEnabled && s.targetTime > 0)
             ? (time + (penalty || 0) <= s.targetTime)
             : null; // null = Target Time wasn't active for this solve
 
-        const solve = this._newSolve({ time, penalty, targetMet });
+        const solve = this._newSolve({ time, penalty, targetMet, ...(turns && { turns }) });
         this._storeSolve(solve);
         this.updateUI();
         this.checkNewRecords(time);

@@ -289,6 +289,7 @@ extendClass(CubeTimer, class {
         const dnf = pen === -1;
         const penalty = (!dnf && pen > 0) ? pen / 1000 : null;
         const note = this._importNote(raw[2]);
+        const turns = Array.isArray(raw[4]) ? SolveAnalysis.fromCstimer(raw[4][0]) : ''; // of a smart cube
 
         return {
             id: `s_cst_${ts}_${Math.random().toString(36).slice(2, 7)}`,
@@ -297,7 +298,8 @@ extendClass(CubeTimer, class {
             scramble,
             penalty,
             dnf,
-            ...note
+            ...note,
+            ...(turns && { turns })
         };
     }
 
@@ -778,7 +780,8 @@ extendClass(CubeTimer, class {
                     [penalty, Math.round(s.time * 1000)],
                     s.scramble || '',
                     s.note || '',
-                    Math.round((s.timestamp || Date.now()) / 1000)
+                    Math.round((s.timestamp || Date.now()) / 1000),
+                    ...(s.turns ? [[SolveAnalysis.toCstimer(s.turns), '333']] : [])
                 ];
             });
         }
