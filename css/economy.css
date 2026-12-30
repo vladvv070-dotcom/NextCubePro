@@ -21,6 +21,7 @@
 /* These say that something is still going on */
 .economy .sync-alert .sync-alert-dot,
 .economy .auth-sync-status .auth-sync-dot,
+.economy .bt-pulse i,
 .economy .leaderboard-skeleton::before {
     animation-iteration-count: infinite !important;
 }

@@ -5778,7 +5778,9 @@ async function connectSmartCube(
         deviceName: opts.deviceName,
     });
     opts.onStatus?.('Select your cube…');
-    const device = await navigator.bluetooth.requestDevice(requestOptions);
+    // Changed for Next Cube Pro: a device chosen before needs no list; onDevice tells which one it is
+    const device = opts.device ?? await navigator.bluetooth.requestDevice(requestOptions);
+    opts.onDevice?.(device);
     opts.onStatus?.('Reading advertisements…');
     const advertisementManufacturerData = await waitForManufacturerData(
         device,

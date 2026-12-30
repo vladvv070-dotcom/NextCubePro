@@ -12,6 +12,11 @@ const SmartDevices = (() => {
     // kind -> { name, link, battery } of what is connected
     const devices = { cube: null, timer: null };
     let busy = null, message = '', lost = null;
+    // Devices that were allowed before: connected again without the list of the browser
+    const KNOWN = 'bluetooth_known', AGAIN_MS = 25000;
+    const known = { cube: null, timer: null };
+    let attempt = 0, late = 0;
+    let step = null; // of the connecting window: { kind, state, name }
     let tracker = null, ready = false; // ready: the scramble is on the cube
     let turns = null;                  // of the solve that is running
     let whole = false;                 // the turns begin with the scramble of the page
@@ -28,9 +33,9 @@ const SmartDevices = (() => {
     function free() {
         const top = AppWindows.top();
         if (top?.id === 'liveCubeOverlay') return LiveCube.allowsSolve();
-        if (top?.id !== 'bluetoothOverlay') return !top;
+        if (!['bluetoothOverlay', 'bluetoothPickOverlay'].includes(top?.id)) return !top;
         if (busy) return false;
-        AppWindows.close(top);
+        for (const id of ['bluetoothPickOverlay', 'bluetoothOverlay']) if (DOM(id).classList.contains('visible')) AppWindows.close(DOM(id));
         return !AppWindows.isOpen();
     }
 
@@ -47,14 +52,25 @@ const SmartDevices = (() => {
         });
     }
 
-    async function connectCube() {
+    // An attempt that was given up must not connect later on its own
+    function stillWanted(own, link) {
+        if (own === attempt) return;
+        link.disconnect();
+        throw new DOMException('Given up', 'AbortError');
+    }
+
+    async function connectCube(chosen, onDevice) {
+        const own = attempt;
         await loadLibrary();
         const link = await SmartCubeLib.connectSmartCube({
             enableAddressSearch: true,
+            device: chosen ?? undefined,
+            onDevice,
             onStatus: () => {},
             // Asked once, and only when the browser does not show the address
             macAddressProvider: (device, last) => last ? askMac(device.name, '') : null
         });
+        stillWanted(own, link);
         const device = { name: link.deviceName, link, battery: null };
         devices.cube = device;
         tracker = null;
@@ -161,8 +177,10 @@ const SmartDevices = (() => {
 
     // ── Timer ──
 
-    async function connectTimer() {
-        const link = await SmartTimers.connect({ onEvent: onTimer, askMac });
+    async function connectTimer(chosen, onDevice) {
+        const own = attempt;
+        const link = await SmartTimers.connect({ onEvent: onTimer, askMac, device: chosen, onDevice });
+        stillWanted(own, link);
         devices.timer = { name: link.name, link, battery: null };
     }
 
@@ -190,6 +208,7 @@ const SmartDevices = (() => {
     // ── Common ──
 
     async function askMac(name, value) {
+        clearTimeout(late); // the person may write slowly
         const answer = await AppWindows.prompt(tr('btMacTitle'), value, { text: tr('btMacText', { name }), okText: tr('btConnect') });
         if (answer === null) throw new DOMException('Cancelled', 'AbortError');
         const mac = SmartTimers.parseMac(answer);
@@ -197,25 +216,88 @@ const SmartDevices = (() => {
         return mac.map(byte => byte.toString(16).padStart(2, '0')).join(':').toUpperCase();
     }
 
-    async function connect(kind) {
+    // chosen: a device from before; without it the browser shows its list
+    async function connect(kind, chosen = null) {
         if (busy) return;
         busy = kind;
         message = '';
         lost = null;
+        attempt++;
+        let device = chosen;
+        DOM('bluetoothPickOverlay').classList.add('visible');
+        showStep(kind, chosen ? 'connecting' : 'picking', chosen?.name);
         render();
         try {
-            await (kind === 'cube' ? connectCube : connectTimer)();
+            const work = (kind === 'cube' ? connectCube : connectTimer)(chosen, found => {
+                device = found;
+                showStep(kind, 'connecting', found?.name);
+            });
+            // A known device that is asleep or far away would be waited for too long
+            await (chosen ? Promise.race([work, new Promise((_, reject) => {
+                late = setTimeout(() => reject(new Error(tr('btNoAnswer'))), AGAIN_MS);
+            })]) : work);
+            if (device) {
+                known[kind] = device;
+                AppStorage.setJSON(KNOWN, { ...AppStorage.getJSON(KNOWN), [kind]: device.name });
+            }
+            showStep(kind, 'done', devices[kind]?.name);
+            const own = step;
+            setTimeout(() => { if (step === own && DOM('bluetoothPickOverlay').classList.contains('visible')) AppWindows.close(DOM('bluetoothPickOverlay')); }, 1300);
         } catch (error) {
+            attempt++;
             devices[kind]?.link.disconnect();
             devices[kind] = null;
+            if (chosen) chosen.gatt?.disconnect();
             // The list was closed without a choice
-            if (!['NotFoundError', 'AbortError'].includes(error.name)) {
+            if (['NotFoundError', 'AbortError'].includes(error.name)) showStep(kind, 'closed');
+            else {
                 console.warn('Bluetooth:', error);
                 message = tr('btFailed', { error: error.message.replace(/\.$/, '') });
+                showStep(kind, 'failed', device?.name, error.message.replace(/\.$/, ''));
             }
         }
+        clearTimeout(late);
         busy = null;
         render();
+    }
+
+    // ── The connecting window ──
+    // The list of devices belongs to the browser and can not be changed by a site.
+    // On a phone it covers the upper half, so this window stands below it.
+
+    function showStep(kind, state, name = '', error = '') {
+        step = { kind, state, name, error };
+        renderStep();
+    }
+
+    function renderStep() {
+        if (!step) return;
+        const { kind, state, name, error } = step, overlay = DOM('bluetoothPickOverlay');
+        overlay.dataset.state = state;
+        DOM('btPickIcon').className = `ui-icon ${state === 'done' ? 'icon-check-circle' : state === 'failed' ? 'icon-warning' : kind === 'cube' ? 'icon-cube' : 'icon-timer'}`;
+        DOM('btPickTitle').textContent = tr({ known: 'btPickKnown', picking: 'btPickTitle', connecting: 'btConnecting', done: 'btPickDone', failed: 'btPickFailed', closed: 'btPickClosed' }[state]);
+        DOM('btPickName').textContent = state === 'known' ? known[kind].name : name || '';
+        DOM('btPickText').textContent = state === 'failed' ? tr('btPickError', { error })
+            : state === 'picking' ? tr(kind === 'cube' ? 'btPickCube' : 'btPickTimer')
+                : state === 'connecting' ? tr('btPickWait') : '';
+        DOM('btPickTips').classList.toggle('hidden', !['closed', 'failed'].includes(state));
+        DOM('btPickWake').textContent = tr(kind === 'cube' ? 'btTipCube' : 'btTipTimer');
+        const again = DOM('btPickAgain'), list = DOM('btPickList');
+        const canAgain = !!known[kind] && ['known', 'failed', 'closed'].includes(state);
+        again.classList.toggle('hidden', !canAgain);
+        if (canAgain) again.textContent = tr('btConnectTo', { name: known[kind].name });
+        list.classList.toggle('hidden', !['known', 'failed', 'closed'].includes(state));
+        list.classList.toggle('create', !canAgain);
+        list.classList.toggle('cancel', canAgain);
+        list.textContent = tr(canAgain ? 'btPickOther' : 'btPickShow');
+    }
+
+    // Some browsers remember the permission after the page is closed
+    async function recall() {
+        const names = AppStorage.getJSON(KNOWN);
+        if (!names || !navigator.bluetooth.getDevices) return;
+        const list = await navigator.bluetooth.getDevices();
+        for (const kind of ['cube', 'timer']) known[kind] ||= list.find(({ name }) => name && name === names[kind]) || null;
     }
 
     function forget(kind) {
@@ -237,7 +319,7 @@ const SmartDevices = (() => {
         render();
     }
 
-    const LONG_FIX = 20; // then it is easier to solve the cube and begin again
+    const LONG_FIX = 12; // more do not fit under the digits; all of them stand in the place of the scramble
 
     // For the line under the digits; null: the usual text
     function hint() {
@@ -246,7 +328,7 @@ const SmartDevices = (() => {
             if (ready) return tr(blindfolded() ? 'btReadyBlind' : 'btReady');
             if (tracker.done === null) return tr('btSolveFirst');
             const fix = tracker.fix;
-            if (fix.length) return tr(fix.length > LONG_FIX ? 'btFixLong' : 'btFix', { n: fix.length });
+            if (fix.length) return tr(fix.length > LONG_FIX ? 'btFixLong' : 'btFix', { n: fix.length, moves: fix.slice(0, fix.length > LONG_FIX ? 8 : LONG_FIX).join('\u00a0 ') });
             return tr('btScramble', { done: tracker.done, all: tracker.length });
         }
         return devices.timer ? tr('btTimerHint') : null;
@@ -261,15 +343,15 @@ const SmartDevices = (() => {
         const fix = follow ? tracker.fix : [];
         // Wrong turns: in the place of the scramble stand the moves that lead back to it
         const box = document.querySelector('.scramble-section');
-        box.classList.toggle('is-fixing', fix.length > 0);
-        box.dataset.length = (fix.length ? fix.length > 28 : scramble.length > 100) ? (scramble.length > 230 && !fix.length) || fix.length > 60 ? 'huge' : 'long' : 'short';
+        document.body.classList.toggle('is-fixing', fix.length > 0);
+        box.dataset.length = (fix.length ? fix.length > LONG_FIX : scramble.length > 100) ? (scramble.length > 230 && !fix.length) || fix.length > 60 ? 'huge' : 'long' : 'short';
         if (!follow) {
             if (el.querySelector('.scramble-move')) el.textContent = scramble;
             return;
         }
         const moves = fix.length ? fix : scramble.split(/\s+/);
         const next = fix.length ? 0 : tracker.done;
-        el.innerHTML = `${fix.length ? `<b class="scramble-fix-title">${escapeHtml(tr('btFixTitle'))}</b>` : ''}<span>${moves.map((move, i) =>
+        el.innerHTML = `${fix.length ? `<b class="scramble-fix-title">${escapeHtml(tr(fix.length > LONG_FIX ? 'btFixTitleLong' : 'btFixTitle'))}</b>` : ''}<span>${moves.map((move, i) =>
             `<span class="scramble-move${i < next ? ' is-done' : i === next ? ' is-next' : ''}">${escapeHtml(i === next && !fix.length && tracker.rest || move)}</span>`).join(' ')}</span>`;
     }
 
@@ -307,14 +389,25 @@ const SmartDevices = (() => {
             DOM('bluetoothOverlay').classList.add('visible');
             render();
             // Loaded beforehand: the browser shows its list only right after a press
-            if (possible) loadLibrary().catch(() => {});
+            if (!possible) return;
+            loadLibrary().catch(() => {});
+            recall().catch(() => {});
         };
         DOM('fireMenuBluetooth').addEventListener('click', open);
         DOM('bluetoothChip').addEventListener('click', open);
         for (const row of document.querySelectorAll('[data-device]')) {
             const kind = row.dataset.device;
-            row.querySelector('button').addEventListener('click', () => devices[kind] ? disconnect(kind) : connect(kind));
+            row.querySelector('button').addEventListener('click', () => {
+                if (devices[kind]) disconnect(kind);
+                else if (known[kind]) {
+                    DOM('bluetoothPickOverlay').classList.add('visible');
+                    showStep(kind, 'known');
+                }
+                else connect(kind);
+            });
         }
+        DOM('btPickAgain').addEventListener('click', () => connect(step.kind, known[step.kind]));
+        DOM('btPickList').addEventListener('click', () => connect(step.kind));
         DOM('bluetoothSolved').addEventListener('click', () => {
             if (!tracker) return;
             tracker.corrected = true;
@@ -324,7 +417,7 @@ const SmartDevices = (() => {
             afterChange();
         });
         window.addEventListener('scramblechange', onScramble);
-        window.addEventListener('languagechange', render);
+        window.addEventListener('languagechange', () => { render(); renderStep(); });
     });
 
     // A connected 3x3; until it has said its size, it is taken for one

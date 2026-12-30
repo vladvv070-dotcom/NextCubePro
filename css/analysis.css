@@ -187,6 +187,16 @@ body.light-theme .stage-moves i.is-done { color: color-mix(in srgb, var(--stage)
 }
 
 /* ===== The scramble went wrong: the moves back ===== */
+.is-fixing .scramble-section .scramble-text { padding: 0.5rem 0.8rem; border: 1px solid #fb923c; border-radius: var(--border-radius-sm); background: color-mix(in srgb, #fb923c 12%, transparent); }
+.is-fixing .scramble-section[data-length="short"] .scramble-text { font-size: 1.3rem; font-weight: 700; }
+.is-fixing .scramble-section .scramble-fix-title { font-size: 0.85rem; }
+.is-fixing .timer-hint.is-device { color: #fb923c; font-size: 1.1rem; font-weight: 700; line-height: 1.4; text-wrap: balance; }
+body.light-theme.is-fixing .timer-hint.is-device { color: #c2410c; }
+@media (max-width: 1000px) and (max-height: 500px), (max-width: 700px) and (max-height: 700px) {
+    .is-fixing .scramble-section[data-length="short"] .scramble-text { font-size: 1.05rem; }
+    .is-fixing .scramble-section .scramble-text { padding: 0.3rem 0.5rem; }
+    .is-fixing .timer-hint.is-device { font-size: 0.95rem; }
+}
 .scramble-fix-title { display: block; width: 100%; color: #fb923c; font: 700 0.8em/1.4 var(--font-ui); letter-spacing: 0; }
 .is-fixing .scramble-move.is-next, .live-cube-scramble:has(.scramble-fix-title) .scramble-move.is-next { color: #fb923c; font-weight: 800; }
 body.light-theme :is(.scramble-fix-title, .is-fixing .scramble-move.is-next, .live-cube-scramble:has(.scramble-fix-title) .scramble-move.is-next) { color: #c2410c; }

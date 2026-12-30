@@ -202,13 +202,13 @@ const SmartTimers = (() => {
     }
 
     // Shows the list of the browser and connects the chosen timer
-    async function connect({ onEvent, onChosen, askMac }) {
-        const device = await navigator.bluetooth.requestDevice({
+    async function connect({ onEvent, onDevice, askMac, device: known }) {
+        const device = known ?? await navigator.bluetooth.requestDevice({
             filters: ['GAN', 'gan', 'Gan', 'QY-Timer', 'QY-Adapter'].map(namePrefix => ({ namePrefix })),
             optionalServices: [GAN.service, QIYI.service],
             optionalManufacturerData: [QIYI.company]
         });
-        onChosen?.();
+        onDevice?.(device);
         let open = true;
         const emit = event => { if (open) onEvent(event); };
         const gone = () => { emit({ state: 'gone' }); open = false; };

@@ -59,12 +59,12 @@
     <link rel="stylesheet" href="css/leaderboard.css?v=abc2a031fe">
     <link rel="stylesheet" href="css/phone.css?v=4cad388369">
     <link rel="stylesheet" href="css/layouts.css?v=1b88c8bbf5">
-    <link rel="stylesheet" href="css/windows.css?v=951b381701">
+    <link rel="stylesheet" href="css/windows.css?v=39221880a2">
     <link rel="stylesheet" href="css/tablet.css?v=6551b8ea0f">
-    <link rel="stylesheet" href="css/analysis.css?v=1342a26dd5">
+    <link rel="stylesheet" href="css/analysis.css?v=91413cda6c">
     <link rel="stylesheet" href="css/live-cube.css?v=d585398ba2">
     <link rel="stylesheet" href="css/competition.css?v=901a6b7cf5">
-    <link rel="stylesheet" href="css/economy.css?v=2350ab4e84">
+    <link rel="stylesheet" href="css/economy.css?v=a7910387e1">
 
     <script type="application/ld+json">
     {
@@ -308,7 +308,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.38.0</div>
+            <div class="version-display">2.38.1</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -1619,6 +1619,24 @@
         </div>
     </div>
 
+    <!-- Around the list of the browser: js/bluetooth/smart-devices.js -->
+    <div class="new-session-overlay bt-pick" id="bluetoothPickOverlay">
+        <div class="new-session-modal bt-pick-modal" role="dialog" aria-modal="true" aria-labelledby="btPickTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="bt-pulse" aria-hidden="true"><i></i><i></i><span class="ui-icon icon-cube" id="btPickIcon"></span></div>
+            <div class="bt-pick-title" id="btPickTitle" role="status"></div>
+            <div class="bt-pick-name" id="btPickName"></div>
+            <p class="bt-pick-text" id="btPickText"></p>
+            <ul class="bt-pick-tips" id="btPickTips">
+                <li id="btPickWake"></li>
+                <li data-tr="btTipApps"></li>
+                <li data-tr="btTipPhone"></li>
+            </ul>
+            <button class="new-session-btn create" id="btPickAgain" type="button"></button>
+            <button class="new-session-btn create" id="btPickList" type="button"></button>
+        </div>
+    </div>
+
     <div class="new-session-overlay" id="importExportOverlay">
         <div class="new-session-modal ie-modal">
             <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
@@ -1968,17 +1986,17 @@
     <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
     <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
     <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
-    <script type="text/plain" data-start src="js/core/translations.js?v=1c01d11bfa"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=344bd3501c"></script>
     <script type="text/plain" data-start src="js/core/windows.js?v=53a057b0af"></script>
     <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
     <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
     <script type="text/plain" data-start src="js/bluetooth/cube-tracker.js?v=1365e63c55"></script>
-    <script type="text/plain" data-start src="js/bluetooth/smart-timers.js?v=9c3f440c4e"></script>
+    <script type="text/plain" data-start src="js/bluetooth/smart-timers.js?v=d6c7695e74"></script>
     <script type="text/plain" data-start src="js/bluetooth/solve-analysis.js?v=53c30fa53d"></script>
     <script type="text/plain" data-start src="js/bluetooth/solve-replay.js?v=8724d7a122"></script>
     <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
     <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=e87193ff28"></script>
-    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=a66cee8586"></script>
+    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=1483963c75"></script>
     <script type="text/plain" data-start src="js/cloud/sync.js?v=fad5d60688"></script>
     <script type="text/plain" data-start src="js/settings/backgrounds-data.js?v=447326c34e"></script>
     <script type="text/plain" data-start src="js/settings/settings-manager.js?v=a168f0c58c"></script>
@@ -2046,7 +2064,7 @@
     <script type="text/plain" data-later="charts" src="vendor/chart.umd.min.js?v=089cbc3fd4"></script>
     <!-- Taken by the code when they are needed -->
     <script type="text/plain" data-file="js/timer/scramble-444-worker.js?v=8fc2bd9368"></script>
-    <script type="text/plain" data-file="vendor/smartcube.js?v=0fcc9bd44a"></script>
+    <script type="text/plain" data-file="vendor/smartcube.js?v=277a9f6711"></script>
 <!-- Algs Trainer Modal -->
 <div class="algs-overlay" id="algsOverlay">
     <div class="algs-modal">
