@@ -114,8 +114,23 @@ const AnalysisWindow = (() => {
 
     // ── Statistics ──
 
-    function renderStats(solves) {
-        const all = solves.filter(solve => !solve.dnf && solve.turns).map(SolveAnalysis.of).filter(Boolean);
+    // A long history is counted in portions, so the page does not freeze
+    let counting = 0;
+    async function renderStats(solves) {
+        const own = ++counting, all = [];
+        let since = performance.now();
+        for (const solve of solves) {
+            if (solve.dnf || !solve.turns) continue;
+            const result = SolveAnalysis.brief(solve);
+            if (result) all.push(result);
+            if (performance.now() - since < 30) continue;
+            for (const id of ['stagesEmpty', 'stagesBody']) DOM(id).classList.add('hidden');
+            DOM('stagesCounting').classList.remove('hidden');
+            await new Promise(resolve => setTimeout(resolve));
+            if (own !== counting) return; // another period or session is open
+            since = performance.now();
+        }
+        DOM('stagesCounting').classList.add('hidden');
         // One method at a time: the one used most
         const count = {};
         for (const { method } of all) count[method] = (count[method] || 0) + 1;
@@ -133,7 +148,7 @@ const AnalysisWindow = (() => {
         }));
         const total = mean(item => item.ms), think = stages.reduce((sum, part) => sum + part.think, 0);
         DOM('stagesNumbers').innerHTML = [
-            [tr('saSolves'), list.length], [tr('saMean'), seconds(total)], [tr('saMoves'), mean(item => item.moves.length).toFixed(0)],
+            [tr('saSolves'), list.length], [tr('saMean'), seconds(total)], [tr('saMoves'), mean(item => item.moves).toFixed(0)],
             [tr('saSpeed'), mean(item => item.tps).toFixed(1)], [tr('saThink'), seconds(think)], [tr('saAct'), seconds(total - think)]
         ].map(([label, value]) => `<div class="stat-card"><div class="stat-card-label">${escapeHtml(label)}</div><div class="stat-card-value">${value}</div></div>`).join('');
         DOM('stagesBar').innerHTML = bar(stages, total);

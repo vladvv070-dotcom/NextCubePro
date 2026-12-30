@@ -153,37 +153,47 @@ const SolveAnalysis = (() => {
     }
 
     // Blocks of Roux move together with the middle layer, so they are looked for
-    // after every common turn of both sides.
-    function roux(states) {
-        const { edges, corners } = getPieces();
-        let best = null;
+    // after every common turn of both sides. The turns are not made on every
+    // position: it is known beforehand where each sticker would come from.
+    let rouxWays = null;
+    function getRouxWays() {
+        if (rouxWays) return rouxWays;
+        const { edges, corners } = getPieces(), ways = [];
+        const after = (from, token) => permutation(token).map(i => from[i]);
+        const check = (list, from) => list.flatMap(piece => piece.stickers).map(i => [from[i], SOLVED[i]]);
         for (const left of ['L', 'U', 'F']) {
-            const right = OPPOSITE[left];
-            const turned = states.map(state => {
-                const list = [state];
-                for (let i = 1; i < 4; i++) list.push(apply(apply(list[i - 1], left), `${right}'`));
-                return list;
-            });
+            const right = OPPOSITE[left], turned = [places];
+            for (let i = 1; i < 4; i++) turned.push(after(after(turned[i - 1], left), `${right}'`));
             for (const bottom of FACES) {
                 if (bottom === left || bottom === right) continue;
                 const block = side => [...edges, ...corners].filter(piece => has(piece, side) && !has(piece, OPPOSITE[bottom]));
-                const blocks = { [left]: block(left), [right]: block(right) };
-                const second = firstIndex(states.length, i => turned[i].some(state => areHome(state, blocks[left]) && areHome(state, blocks[right])));
-                if (second < 0) continue;
-                const firsts = [left, right].map(side => ({ side, at: firstIndex(states.length, i => turned[i].some(state => areHome(state, blocks[side]))) }));
-                const first = firsts[0].at <= firsts[1].at ? firsts[0] : firsts[1];
-                const cmll = firstIndex(states.length, i => turned[i].some(state => {
-                    if (!areHome(state, blocks[left]) || !areHome(state, blocks[right])) return false;
-                    for (let count = 0; count < 4; count++) {
-                        if (areHome(state, corners)) return true;
-                        state = apply(state, OPPOSITE[bottom]);
-                    }
-                    return false;
-                }), second);
-                // Blocks can come together by chance: the right ones lead to CMLL first
-                if (cmll < 0 || (best && (cmll > best.cmll || (cmll === best.cmll && second >= best.second)))) continue;
-                best = { bottom, side: first.side, first: first.at, second, cmll };
+                ways.push({
+                    left, right, bottom,
+                    turned: turned.map(from => {
+                        const tops = [from];
+                        for (let i = 1; i < 4; i++) tops.push(after(tops[i - 1], OPPOSITE[bottom]));
+                        return { [left]: check(block(left), from), [right]: check(block(right), from), corners: tops.map(top => check(corners, top)) };
+                    })
+                });
             }
+        }
+        return rouxWays = ways;
+    }
+
+    // Only positions before `limit` matter: later it is not Roux any more
+    function roux(states, limit) {
+        const fits = (state, list) => { for (const [i, color] of list) if (state[i] !== color) return false; return true; };
+        let best = null;
+        for (const { left, right, bottom, turned } of getRouxWays()) {
+            const both = i => turned.filter(way => fits(states[i], way[left]) && fits(states[i], way[right]));
+            const second = firstIndex(limit, i => both(i).length > 0);
+            if (second < 0) continue;
+            const cmll = firstIndex(limit, i => both(i).some(way => way.corners.some(list => fits(states[i], list))), second);
+            // Blocks can come together by chance: the right ones lead to CMLL first
+            if (cmll < 0 || (best && (cmll > best.cmll || (cmll === best.cmll && second >= best.second)))) continue;
+            const firsts = [left, right].map(side => ({ side, at: firstIndex(limit, i => turned.some(way => fits(states[i], way[side]))) }));
+            const first = firsts[0].at <= firsts[1].at ? firsts[0] : firsts[1];
+            best = { bottom, side: first.side, first: first.at, second, cmll };
         }
         return best;
     }
@@ -217,9 +227,9 @@ const SolveAnalysis = (() => {
         const late = ({ marks }) => marks[0] > marks[4] * 0.6 && marks[4] > 0;
         const rank = item => item.marks[4] + (late(item) ? 3 : 0);
         const best = [...FACES].map(face => cfop(states, face)).reduce((a, b) => rank(b) < rank(a) ? b : a);
-        const blocks = roux(states);
+        const blocks = roux(states, best.marks[4]);
         let method = 'cfop', way, plan;
-        if (blocks && blocks.cmll < best.marks[4]) {
+        if (blocks) {
             method = 'roux';
             way = holdWith({ [blocks.bottom]: 'D', [blocks.side]: 'L' });
             plan = [['fb', blocks.first], ['sb', blocks.second], ['cmll', blocks.cmll], ['lse', end]];
@@ -281,7 +291,7 @@ const SolveAnalysis = (() => {
         if (!solve?.turns || !solve.scramble) return null;
         const key = `${solve.scramble}|${solve.turns}`;
         if (!known.has(key)) {
-            if (known.size > 3000) known.clear();
+            if (known.size > 300) known.clear();
             let result = null;
             try { result = calculate(solve.scramble, solve.turns); }
             catch (error) { console.warn('Solve analysis:', error); }
@@ -290,6 +300,19 @@ const SolveAnalysis = (() => {
         return known.get(key);
     }
 
-    return { pack, unpack, toCstimer, fromCstimer, of, getNames };
+    // Only what the statistics need: a long history of whole results is too big
+    const short = new Map();
+    function brief(solve) {
+        const saved = short.get(solve.turns);
+        if (saved?.scramble === solve.scramble) return saved.result;
+        const full = of(solve), result = full && {
+            method: full.method, ms: full.ms, tps: full.tps, moves: full.moves.length,
+            stages: full.stages.map(({ key, name, ms, think, act, moves }) => ({ key, name, ms, think, act, moves }))
+        };
+        short.set(solve.turns, { scramble: solve.scramble, result });
+        return result;
+    }
+
+    return { pack, unpack, toCstimer, fromCstimer, of, brief, getNames };
 })();
 window.SolveAnalysis = SolveAnalysis;

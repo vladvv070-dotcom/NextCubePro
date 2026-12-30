@@ -309,6 +309,7 @@ extendClass(CubeTimer, class {
             this.saveSessions();
             this.updateUI();
             this.refreshSessionsWindow();
+            Competition.changed(); // at once: the event comes only when "Undo" is gone
         };
 
         session.solves.splice(index, 1);

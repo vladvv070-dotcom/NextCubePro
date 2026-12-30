@@ -12,6 +12,7 @@ const Competition = (() => {
 
     let shown = null;    // id of the finished round in the window
     let opening = null;
+    let finished = null; // the round finished last: { id, sessionId }
 
     // ── Counting ──
 
@@ -96,14 +97,24 @@ const Competition = (() => {
 
     async function stop() {
         if (!await AppWindows.confirm(tr('compStopAsk'))) return;
+        finished = null;
         AppStorage.setJSON(STORE, null);
         renderChip();
         render();
     }
 
     function changed() {
+        // An attempt of the round just finished was deleted: the round goes on
+        if (finished && !AppStorage.getJSON(STORE)?.id) {
+            const solves = timer.sessions[finished.sessionId]?.solves.filter(solve => solve.round === finished.id).length;
+            if (solves && solves < COUNT[finished.id.split('_')[2]]) {
+                AppStorage.setJSON(STORE, finished);
+                clearTimeout(opening);
+            }
+        }
         const round = current();
         if (round?.done) {
+            finished = { id: round.id, sessionId: timer.currentSessionId };
             AppStorage.setJSON(STORE, null);
             shown = round.id;
             clearTimeout(opening);
@@ -251,6 +262,6 @@ const Competition = (() => {
         renderChip();
     });
 
-    return { active, tag, count };
+    return { active, tag, count, changed };
 })();
 window.Competition = Competition;
