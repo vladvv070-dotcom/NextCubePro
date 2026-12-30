@@ -249,6 +249,10 @@ class CubeTimer {
             });
         }
 
+        this._initSessionsUI();
+
+        this._initSolveCard();
+
         this._initTargetTimeUI();
 
         this._initHonestModeUI();
@@ -256,11 +260,7 @@ class CubeTimer {
 
     // True while any window (settings, shop, dialogs...) covers the timer.
     static isOverlayOpen() {
-        if (document.querySelector('.settings-overlay.visible, .statistics-overlay.visible, .sessions-overlay.visible, .new-session-overlay.visible, .algs-overlay.visible')) return true;
-        return ['subsessionOverlay', 'exportImgOverlay'].some(id => {
-            const el = DOM(id);
-            return !!el && !el.classList.contains('hidden');
-        });
+        return AppWindows.isOpen();
     }
 
     formatTime(seconds) {
@@ -272,8 +272,8 @@ class CubeTimer {
         return (hundredths / 100).toFixed(2);
     }
 
-    getBestTime() {
-        return CubeStats.min(this.solves.map(CubeStats.result));
+    getBestTime(solves = this.solves) {
+        return CubeStats.min(solves.map(CubeStats.result));
     }
 
     // After a language switch: everything the timer draws itself.
@@ -326,6 +326,7 @@ class CubeTimer {
         }
 
         this.solvesList.innerHTML = solvesHTML.join('');
+        this._updateSessionSwitchBtn();
         this.updateActivityStreakButton();
 
         // Calculate and update averages and best times
@@ -373,8 +374,8 @@ class CubeTimer {
         if (bestAo100Value) bestAo100Value.textContent = bestAo100 !== null ? this.formatTime(bestAo100) : '--';
     }
 
-    getBestAverage(count) {
-        return CubeStats.min(CubeStats.rolling(this._countedSolves().map(CubeStats.result), count));
+    getBestAverage(count, solves = this._countedSolves()) {
+        return CubeStats.min(CubeStats.rolling(solves.map(CubeStats.result), count));
     }
 
     // Solves that take part in the averages (without excluded subsessions).
@@ -384,8 +385,7 @@ class CubeTimer {
     }
 
     // Returns Set of solve IDs that are excluded from session averages
-    _getExcludedSolveIds() {
-        const session = this.sessions[this.currentSessionId];
+    _getExcludedSolveIds(session = this.sessions[this.currentSessionId]) {
         const excluded = new Set();
         (session?.subsessions || []).forEach(ss => {
             if (ss.excludeFromAvg) ss.solveIds.forEach(id => excluded.add(id));

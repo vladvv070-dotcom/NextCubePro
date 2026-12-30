@@ -3,7 +3,7 @@
    ============================================================ */
 
 function initPrivacyPolicyUI(settingsManager) {
-    const button = document.getElementById('fireMenuPrivacy');
+    const button = document.getElementById('openPrivacyPolicy');
     const overlay = document.getElementById('privacyPolicyOverlay');
     const closeButton = document.getElementById('privacyPolicyCloseBtn');
     const title = document.getElementById('privacyPolicyTitle');
@@ -31,12 +31,6 @@ function initPrivacyPolicyUI(settingsManager) {
 
     button.addEventListener('click', open);
     closeButton.addEventListener('click', close);
-    overlay.addEventListener('click', (event) => {
-        if (event.target === overlay) close();
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && overlay.classList.contains('visible')) close();
-    });
     window.addEventListener('languagechange', render);
     render();
 }

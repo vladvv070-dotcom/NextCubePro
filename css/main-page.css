@@ -158,7 +158,7 @@ body.light-theme .record-title {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Anybody', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.95rem;
     font-weight: 500;
     color: var(--text-secondary);
@@ -181,7 +181,7 @@ body.light-theme .record-title {
     border-radius: var(--border-radius-sm);
     color: var(--text-primary);
     padding: 0.6rem 1.2rem;
-    font-family: 'Anybody', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.95rem;
     cursor: pointer;
     transition: var(--transition);
@@ -218,7 +218,7 @@ body.light-theme .record-title {
 }
 
 .scramble-text {
-    font-family: 'Anybody', sans-serif;
+    font-family: var(--font-ui);
     font-size: 1.1rem;
     color: var(--text-primary);
     letter-spacing: 0.05em;
@@ -231,7 +231,7 @@ body.light-theme .record-title {
     color: var(--text-secondary);
     padding: 0.6rem 1.5rem;
     border-radius: var(--border-radius-sm);
-    font-family: 'Anybody', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.9rem;
     cursor: pointer;
     transition: var(--transition);
@@ -345,7 +345,7 @@ body.light-theme .record-title {
 /* Commentary Block */
 
 .commentary-text {
-    font-family: 'Anybody', sans-serif;
+    font-family: var(--font-ui);
     font-size: 1.25rem;
     line-height: 1.5;
     color: var(--text-secondary);

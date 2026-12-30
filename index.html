@@ -40,30 +40,31 @@
     <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=2.27.1">
-    <script defer src="vendor/chart.umd.min.js?v=2.27.1"></script>
-    <link rel="stylesheet" href="css/icons.css?v=2.27.1">
-    <link rel="stylesheet" href="css/base.css?v=2.27.1">
-    <link rel="stylesheet" href="css/main-page.css?v=2.27.1">
-    <link rel="stylesheet" href="css/timer.css?v=2.27.1">
-    <link rel="stylesheet" href="css/settings.css?v=2.27.1">
-    <link rel="stylesheet" href="css/controls.css?v=2.27.1">
-    <link rel="stylesheet" href="css/statistics.css?v=2.27.1">
-    <link rel="stylesheet" href="css/sessions.css?v=2.27.1">
-    <link rel="stylesheet" href="css/customization.css?v=2.27.1">
-    <link rel="stylesheet" href="css/dialogs.css?v=2.27.1">
-    <link rel="stylesheet" href="css/algs-trainer.css?v=2.27.1">
-    <link rel="stylesheet" href="css/scramble-net.css?v=2.27.1">
-    <link rel="stylesheet" href="css/mobile.css?v=2.27.1">
-    <link rel="stylesheet" href="css/account.css?v=2.27.1">
-    <link rel="stylesheet" href="css/progression.css?v=2.27.1">
-    <link rel="stylesheet" href="css/skins.css?v=2.27.1">
-    <link rel="stylesheet" href="css/items-shop.css?v=2.27.1">
-    <link rel="stylesheet" href="css/effects.css?v=2.27.1">
-    <link rel="stylesheet" href="css/streak-rewards.css?v=2.27.1">
-    <link rel="stylesheet" href="css/leaderboard.css?v=2.27.1">
-    <link rel="stylesheet" href="css/phone.css?v=2.27.1">
-    <link rel="stylesheet" href="css/layouts.css?v=2.27.1">
+    <link rel="stylesheet" href="css/fonts.css?v=2.28.0">
+    <script defer src="vendor/chart.umd.min.js?v=2.28.0"></script>
+    <link rel="stylesheet" href="css/icons.css?v=2.28.0">
+    <link rel="stylesheet" href="css/base.css?v=2.28.0">
+    <link rel="stylesheet" href="css/main-page.css?v=2.28.0">
+    <link rel="stylesheet" href="css/timer.css?v=2.28.0">
+    <link rel="stylesheet" href="css/settings.css?v=2.28.0">
+    <link rel="stylesheet" href="css/controls.css?v=2.28.0">
+    <link rel="stylesheet" href="css/statistics.css?v=2.28.0">
+    <link rel="stylesheet" href="css/sessions.css?v=2.28.0">
+    <link rel="stylesheet" href="css/customization.css?v=2.28.0">
+    <link rel="stylesheet" href="css/dialogs.css?v=2.28.0">
+    <link rel="stylesheet" href="css/algs-trainer.css?v=2.28.0">
+    <link rel="stylesheet" href="css/scramble-net.css?v=2.28.0">
+    <link rel="stylesheet" href="css/mobile.css?v=2.28.0">
+    <link rel="stylesheet" href="css/account.css?v=2.28.0">
+    <link rel="stylesheet" href="css/progression.css?v=2.28.0">
+    <link rel="stylesheet" href="css/skins.css?v=2.28.0">
+    <link rel="stylesheet" href="css/items-shop.css?v=2.28.0">
+    <link rel="stylesheet" href="css/effects.css?v=2.28.0">
+    <link rel="stylesheet" href="css/streak-rewards.css?v=2.28.0">
+    <link rel="stylesheet" href="css/leaderboard.css?v=2.28.0">
+    <link rel="stylesheet" href="css/phone.css?v=2.28.0">
+    <link rel="stylesheet" href="css/layouts.css?v=2.28.0">
+    <link rel="stylesheet" href="css/windows.css?v=2.28.0">
 
     <script type="application/ld+json">
     {
@@ -143,12 +144,17 @@
                             <span class="ui-icon icon-dots-three" aria-hidden="true"></span>
                         </button>
                         <div class="fire-menu-dropdown" id="fireMenuDropdown">
+                            <div class="fire-menu-title" data-tr="menuTraining"></div>
                             <button class="fire-menu-item target-time-btn" id="targetTimeBtn">
                                 <span class="ui-icon icon-target" aria-hidden="true"></span><span id="targetTimeBtnLabel">Target Time</span>
                             </button>
                             <button class="fire-menu-item honest-mode-btn" id="honestModeBtn">
                                 <span class="ui-icon icon-seal-check" aria-hidden="true"></span><span id="honestModeBtnLabel">Honest Mode</span>
                             </button>
+                            <button class="fire-menu-item" id="fireMenuAlgsTrainer">
+                                <span class="ui-icon icon-puzzle-piece" aria-hidden="true"></span><span data-tr="algsTrainer">Algs Trainer</span>
+                            </button>
+                            <div class="fire-menu-title" data-tr="menuGame"></div>
                             <button class="fire-menu-item" id="fireMenuAchievements">
                                 <span class="ui-icon icon-trophy" aria-hidden="true"></span><span data-tr="achievementsMenu">Achievements</span>
                             </button>
@@ -158,20 +164,13 @@
                             <button class="fire-menu-item" id="fireMenuLeaderboard">
                                 <span class="ui-icon icon-ranking" aria-hidden="true"></span><span id="leaderboardMenuLabel">Leaderboard</span>
                             </button>
-                            <div class="fire-menu-divider"></div>
-                            <button class="fire-menu-item" id="fireMenuAlgsTrainer">
-                                <span class="ui-icon icon-puzzle-piece" aria-hidden="true"></span><span data-tr="algsTrainer">Algs Trainer</span>
-                            </button>
                             <button class="fire-menu-item fire-menu-item-disabled" disabled>
                                 <span class="ui-icon icon-users-three" aria-hidden="true"></span><span data-tr="multiplayer">Multiplayer</span>
                                 <span class="fire-menu-soon" data-tr="soon">Soon</span>
                             </button>
-                            <div class="fire-menu-divider"></div>
+                            <div class="fire-menu-title" data-tr="menuService"></div>
                             <button class="fire-menu-item" id="fireMenuImportExport">
                                 <span class="ui-icon icon-arrows-down-up" aria-hidden="true"></span><span data-tr="importExport">Import / Export</span>
-                            </button>
-                            <button class="fire-menu-item" id="fireMenuPrivacy">
-                                <span class="ui-icon icon-shield-check" aria-hidden="true"></span><span data-tr="privacyPolicy">Privacy Policy</span>
                             </button>
                         </div>
                     </div>
@@ -220,6 +219,9 @@
             <!-- Center Column - Timer -->
             <div class="center-column">
                 <div class="scramble-section" data-length="short">
+                    <button class="session-switch-btn" id="sessionSwitchBtn" type="button" aria-haspopup="true" aria-expanded="false" data-tr-attr="title:switchSession">
+                        <span class="ui-icon icon-folders" aria-hidden="true"></span><span class="session-switch-name" id="sessionSwitchName">No Session</span><span class="session-switch-puzzle" id="sessionSwitchPuzzle">3x3</span><span class="ui-icon icon-caret-down" aria-hidden="true"></span>
+                    </button>
                     <div class="scramble-text" id="scrambleText">L' U' R' F2 D' L2 U R' B2 D' R2 U'</div>
                     <!-- Phones and narrow windows; on a computer the picture is in the lower right corner -->
                     <div class="scramble-net" role="img" data-tr-attr="aria-label:scrambleNet"></div>
@@ -298,19 +300,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.27.1</div>
-        </div>
-
-        <!-- Privacy policy -->
-        <div class="new-session-overlay privacy-policy-overlay" id="privacyPolicyOverlay" aria-hidden="true">
-            <div class="new-session-modal privacy-policy-modal" role="dialog" aria-modal="true" aria-labelledby="privacyPolicyTitle">
-                <div class="new-session-title" id="privacyPolicyTitle">Privacy Policy</div>
-                <div class="privacy-policy-meta" id="privacyPolicyMeta"></div>
-                <article class="privacy-policy-content" id="privacyPolicyContent"></article>
-                <div class="new-session-actions">
-                    <button class="new-session-btn cancel" id="privacyPolicyCloseBtn" type="button">Close</button>
-                </div>
-            </div>
+            <div class="version-display">2.28.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -333,6 +323,19 @@
     </div>
 
     <!-- Settings Modal -->
+    <!-- Privacy policy -->
+    <div class="new-session-overlay privacy-policy-overlay" id="privacyPolicyOverlay" aria-hidden="true">
+        <div class="new-session-modal privacy-policy-modal" role="dialog" aria-modal="true" aria-labelledby="privacyPolicyTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="privacyPolicyTitle">Privacy Policy</div>
+            <div class="privacy-policy-meta" id="privacyPolicyMeta"></div>
+            <article class="privacy-policy-content" id="privacyPolicyContent"></article>
+            <div class="new-session-actions">
+                <button class="new-session-btn cancel" id="privacyPolicyCloseBtn" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
     <div class="settings-overlay" id="settingsOverlay">
         <div class="settings-modal-new">
             <div class="settings-header-new">
@@ -343,51 +346,24 @@
             <div class="settings-body">
                 <!-- Sidebar -->
                 <div class="settings-sidebar">
-                    <button class="settings-nav-item active" data-section="timer" data-tr="sidebarTimer">Timer</button>
-                    <button class="settings-nav-item" data-section="theme" data-tr="sidebarTheme">Theme</button>
-                    <button class="settings-nav-item" data-section="layout" data-tr="sidebarLayout">Interface</button>
-                    <button class="settings-nav-item" data-section="sound" data-tr="sidebarSound">Sound Effects</button>
-                    <button class="settings-nav-item" data-section="language" data-tr="sidebarLanguage">Language</button>
-                    <button class="settings-nav-item" data-section="display" data-tr="sidebarDisplay">Display Options</button>
-                    <button class="settings-nav-item" data-section="mood" data-tr="sidebarMood">Timer Mood</button>
-                    <button class="settings-nav-item" data-section="analytics" data-tr="sidebarAnalyticsLabel">Heatmap</button>
-                    <button class="settings-nav-item" data-section="data" data-tr="sidebarData">Data</button>
+                    <button class="settings-nav-item active" data-section="timer"><span class="ui-icon icon-timer" aria-hidden="true"></span><span data-tr="sidebarTimer">Timer</span></button>
+                    <button class="settings-nav-item" data-section="look"><span class="ui-icon icon-sparkle" aria-hidden="true"></span><span data-tr="sidebarLook">Look</span></button>
+                    <button class="settings-nav-item" data-section="mood"><span class="ui-icon icon-megaphone-simple" aria-hidden="true"></span><span data-tr="sidebarMood">Commentator</span></button>
+                    <button class="settings-nav-item" data-section="general"><span class="ui-icon icon-gear-six" aria-hidden="true"></span><span data-tr="sidebarGeneral">General</span></button>
+                    <button class="settings-nav-item" data-section="data"><span class="ui-icon icon-arrows-down-up" aria-hidden="true"></span><span data-tr="sidebarData">Data</span></button>
                 </div>
 
-                <!-- Content Area -->
+                <!-- Content Area: settings.css, windows.css -->
                 <div class="settings-content-area">
-                    
-                    <!-- Timer Section -->
-                    <div class="settings-section-content active" id="section-timer">
-                        <h3 class="section-title" id="st-timer" data-tr="timerSettingsDelay">Timer Settings & Delay</h3>
-                        <div class="setting-group">
-                            <div class="slider-container">
+<div class="settings-section-content active" id="section-timer">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="sidebarTimer"></h3>
+<div class="setting-group"><div class="slider-container">
                                 <div class="slider-value" id="holdDelayValue">Hold delay: 600 ms</div>
                         <p class="setting-description" data-tr="holdDelayDesc">How long to hold Space or your finger before the timer is ready to start</p>
                                 <input type="range" min="300" max="1500" step="100" value="600" class="slider" id="holdDelaySlider">
-                            </div>
-                        </div>
-
-                        <div class="custom-divider custom-divider--tight"></div>
-
-                        <!-- Hide UI during solve -->
-                        <div class="setting-group">
-                            <div class="setting-row">
-                                <div>
-                                    <div class="slider-value" id="st-hideUiLabel" data-tr="hideUiLabel">Hide UI During Solve</div>
-                                    <div class="setting-description" id="st-hideUiDesc" data-tr="hideUiDesc">Hides everything except the timer while solving</div>
-                                </div>
-                                <div class="toggle-switch toggle-switch--noshrink" id="hideUiToggle">
-                                    <div class="toggle-slider"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="custom-divider custom-divider--tight"></div>
-
-                        <!-- Mouse start -->
-                        <div class="setting-group">
-                            <div class="setting-row">
+                            </div></div>
+<div class="setting-row">
                                 <div>
                                     <div class="slider-value" id="st-mouseStartLabel" data-tr="mouseStartLabel">Mouse Start</div>
                                     <div class="setting-description" id="st-mouseStartDesc" data-tr="mouseStartDesc">Start and stop the timer with mouse click instead of spacebar</div>
@@ -396,15 +372,61 @@
                                     <div class="toggle-slider"></div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+<div class="setting-row">
+                                <div>
+                                    <div class="slider-value" id="st-hideUiLabel" data-tr="hideUiLabel">Hide UI During Solve</div>
+                                    <div class="setting-description" id="st-hideUiDesc" data-tr="hideUiDesc">Hides everything except the timer while solving</div>
+                                </div>
+                                <div class="toggle-switch toggle-switch--noshrink" id="hideUiToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+</section>
 
-                    <!-- Theme Section -->
-                    <div class="settings-section-content" id="section-theme">
-                        <h3 class="section-title" id="st-theme" data-tr="interfaceTheme">Interface Theme</h3>
-                        <p class="setting-description" data-tr="interfaceThemeDesc">A light or dark look for the whole site. Changing it resets the background, accent colour and font</p>
-                        <div class="setting-group">
-                            <div class="theme-buttons">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="inspection"></h3>
+<div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" id="inspectionLabel" data-tr="inspection">Inspection (15s)</div>
+                                    <div class="setting-description" id="inspectionDesc" data-tr="inspectionDesc">Tap Space to start 15-second inspection before solve</div>
+                                </div>
+                                <div class="toggle-switch" id="inspectionToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+<div class="inspection-mode-group" id="inspectionModeGroup">
+                                <div class="inspection-mode-label" id="inspectionModeLabel" data-tr="inspectionMode">Inspection Mode</div>
+                        <p class="setting-description" data-tr="inspectionModeDesc">What happens when the 15 seconds run out</p>
+                                <div class="segmented-control">
+                                    <button class="segmented-btn active" id="inspModeWca" data-imode="wca">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title">WCA</span>
+                                        <span class="seg-desc" id="inspModeWcaDesc" data-tr="inspectionModeWca">DNF after inspection</span>
+                                    </button>
+                                    <button class="segmented-btn" id="inspModeTraining" data-imode="training">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title" id="inspModeTrainingTitle" data-tr="inspectionModeTraining">Training</span>
+                                        <span class="seg-desc" id="inspModeTrainingDesc" data-tr="inspectionModeTrainingDesc">auto-start after inspection</span>
+                                    </button>
+                                </div>
+                            </div>
+<div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" id="voiceInspectionLabel" data-tr="voiceInspectionLabel">Voice Warnings</div>
+                                    <div class="setting-description" id="voiceInspectionDesc" data-tr="voiceInspectionDesc">Announces "8 seconds" and "12 seconds" during inspection, like a WCA judge</div>
+                                </div>
+                                <div class="toggle-switch" id="voiceInspectionToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+</section>
+</div>
+
+<div class="settings-section-content" id="section-look">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="interfaceTheme"></h3>
+<p class="setting-description" data-tr="interfaceThemeDesc"></p>
+<div class="theme-buttons">
                                 <button class="theme-btn" data-theme="light">
                                     <span class="theme-icon"><span class="ui-icon icon-sun" aria-hidden="true"></span></span>
                                     <span class="theme-label" data-tr="lightTheme">Light</span>
@@ -414,36 +436,71 @@
                                     <span class="theme-label" data-tr="darkTheme">Dark</span>
                                 </button>
                             </div>
+</section>
+
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="layoutTitle"></h3>
+<p class="setting-description" data-tr="layoutHint"></p>
+<div class="layout-options" id="layoutOptions">
+                            <!-- populated by settings-layout.js -->
                         </div>
+</section>
 
-                        <!-- ── Advanced Customization ── -->
-                        <div class="custom-divider"></div>
-                        <h3 class="section-title" id="st-theme-custom" data-tr="advancedCustomization">Advanced Customization</h3>
-                        <p class="setting-description" data-tr="advancedCustomizationDesc">Fine-tune the look of the theme you picked</p>
-
-                        <!-- 1. Background -->
-                        <div class="setting-group">
-                            <div class="slider-value" data-tr="background">Background</div>
-                        <p class="setting-description" data-tr="backgroundDesc">The picture behind the whole site</p>
-                            <div class="bg-options" id="bgOptions">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="colours"></h3>
+<div class="setting-group">
+<div class="slider-value" data-tr="background"></div>
+<p class="setting-description" data-tr="backgroundDesc"></p>
+<div class="bg-options" id="bgOptions">
                                 <!-- populated dynamically by JS based on current theme -->
                             </div>
-                        </div>
-
-                        <!-- 2. Accent Color -->
-                        <div class="setting-group setting-group--mt">
-                            <div class="slider-value" data-tr="accentColor">Accent Color</div>
-                        <p class="setting-description" data-tr="accentColorDesc">The colour of buttons, links and selected items</p>
-                            <div class="accent-palette" id="accentPalette">
+</div>
+<div class="setting-group">
+<div class="slider-value" data-tr="accentColor"></div>
+<p class="setting-description" data-tr="accentColorDesc"></p>
+<div class="accent-palette" id="accentPalette">
                                 <!-- populated by JS -->
                             </div>
-                        </div>
+</div>
+<div class="setting-group">
+<div class="slider-value" data-tr="runningTimerColor"></div>
+<p class="setting-description" data-tr="runningTimerColorDesc"></p>
+<div class="color-picker-new" id="colorPicker">
+                                <div class="color-option-new selected" data-color="#e8edf4" data-tr-attr="title:colorWhite" title="White"></div>
+                                <div class="color-option-new" data-color="#4ade80" data-tr-attr="title:colorGreen" title="Green"></div>
+                                <div class="color-option-new" data-color="#60a5fa" data-tr-attr="title:colorBlue" title="Blue"></div>
+                                <div class="color-option-new" data-color="#fbbf24" data-tr-attr="title:colorYellow" title="Yellow"></div>
+                                <div class="color-option-new" data-color="#fb923c" data-tr-attr="title:colorOrange" title="Orange"></div>
+                                <div class="color-option-new" data-color="#f87171" data-tr-attr="title:colorRed" title="Red"></div>
+                                <div class="color-option-new" data-color="#a78bfa" data-tr-attr="title:colorPurple" title="Purple"></div>
+                                <div class="color-option-new" data-color="#9ca3af" data-tr-attr="title:colorGray" title="Gray"></div>
+                            </div>
+</div>
+</section>
 
-                        <!-- 3. Font -->
-                        <div class="setting-group setting-group--mt">
-                            <div class="slider-value" data-tr="font">Font</div>
-                        <p class="setting-description" data-tr="fontDesc">The typeface of the text and the timer digits</p>
-                            <div class="font-options" id="fontOptions">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="displayOptions"></h3>
+<p class="setting-description" data-tr="displayOptionsDesc"></p>
+<div class="checkbox-group">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="showAo5Checkbox" checked>
+                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo5">Show Ao5</span><small class="setting-description" data-tr="showAo5Desc">Average of the last 5 solves, without the best and the worst</small></span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="showAo12Checkbox" checked>
+                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo12">Show Ao12</span><small class="setting-description" data-tr="showAo12Desc">Average of the last 12 solves, without the best and the worst</small></span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="showAo100Checkbox">
+                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo100">Show Ao100</span><small class="setting-description" data-tr="showAo100Desc">Average of the last 100 solves, shows your real level</small></span>
+                                </label>
+                            </div>
+</section>
+
+<details class="settings-card settings-fold">
+<summary><span><span class="settings-card-title" data-tr="font"></span><small class="setting-description" data-tr="fontDesc"></small></span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+<div class="settings-fold-body">
+<div class="font-options" id="fontOptions">
                                 <button class="font-btn active" data-font="default">
                                     <div class="font-btn-name" data-tr="fontDefault">Default</div>
                                     <div class="font-btn-preview">Aa 012</div>
@@ -477,162 +534,30 @@
                                     <div class="font-btn-preview">Aa 012</div>
                                 </button>
                             </div>
-                        </div>
+</div>
+</details>
 
-                        <!-- 4. Running Timer Color -->
-                        <div class="custom-divider"></div>
-                        <h3 class="section-title" id="st-theme-timercolor" data-tr="runningTimerColor">Running Timer Color</h3>
-                        <p class="setting-description" data-tr="runningTimerColorDesc">The colour of the digits while you are solving</p>
-                        <div class="setting-group">
-                            <div class="color-picker-new" id="colorPicker">
-                                <div class="color-option-new selected" data-color="#e8edf4" data-tr-attr="title:colorWhite" title="White"></div>
-                                <div class="color-option-new" data-color="#4ade80" data-tr-attr="title:colorGreen" title="Green"></div>
-                                <div class="color-option-new" data-color="#60a5fa" data-tr-attr="title:colorBlue" title="Blue"></div>
-                                <div class="color-option-new" data-color="#fbbf24" data-tr-attr="title:colorYellow" title="Yellow"></div>
-                                <div class="color-option-new" data-color="#fb923c" data-tr-attr="title:colorOrange" title="Orange"></div>
-                                <div class="color-option-new" data-color="#f87171" data-tr-attr="title:colorRed" title="Red"></div>
-                                <div class="color-option-new" data-color="#a78bfa" data-tr-attr="title:colorPurple" title="Purple"></div>
-                                <div class="color-option-new" data-color="#9ca3af" data-tr-attr="title:colorGray" title="Gray"></div>
-                            </div>
-                        </div>
-
-                        <!-- 5. Time Display Format -->
-                        <div class="custom-divider"></div>
-                        <h3 class="section-title" id="st-theme-timeformat" data-tr="timeDisplayFormat">Time Display Format</h3>
-                        <p class="setting-description" data-tr="timeDisplayFormatDesc">How to show solves longer than a minute</p>
-                        <div class="setting-group">
-                            <div class="segmented-control segmented-control--mt-xs">
-                                <button class="segmented-btn active" id="timeFormatSeconds" data-fmt="seconds">
-                                    <span class="seg-dot"></span>
-                                    <span class="seg-title" data-tr="formatSeconds">Seconds</span>
-                                    <span class="seg-desc">65.89</span>
-                                </button>
-                                <button class="segmented-btn" id="timeFormatMinutes" data-fmt="minutes">
-                                    <span class="seg-dot"></span>
-                                    <span class="seg-title" data-tr="formatMinutes">Minutes</span>
-                                    <span class="seg-desc">1:05.89</span>
-                                </button>
-                            </div>
-                            <div class="time-format-preview">
-                                <span class="time-format-preview-label" data-tr="exampleLabel">Example:</span>
-                                <span class="time-format-preview-value" id="timeFormatPreview">65.89</span>
-                            </div>
-                        </div>
-
-                        <!-- Theme Generator -->
-                        <div class="custom-divider"></div>
-                        <h3 class="section-title"><span class="ui-icon icon-sparkle" aria-hidden="true"></span> <span data-tr="themeGenerator">Theme Generator</span></h3>
-                        <p class="setting-description" data-tr="themeGeneratorDesc">Describe the look in words and pick one of the ready options</p>
-                        <div class="setting-group">
-                            <div class="theme-gen-wrap">
+<details class="settings-card settings-fold">
+<summary><span><span class="settings-card-title" data-tr="themeGenerator"></span><small class="setting-description" data-tr="themeGeneratorDesc"></small></span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+<div class="settings-fold-body">
+<div class="theme-gen-wrap">
                                 <input type="text" id="themeGenInput" data-tr-attr="placeholder:themeGenPlaceholder" class="theme-gen-input"
                                     placeholder="e.g. minimalist blue futuristic gradient...">
                                 <button class="theme-gen-btn" id="themeGenBtn" data-tr="generate">Generate</button>
                             </div>
-                            <div class="theme-gen-results" id="themeGenResults"></div>
-                        </div>
+<div class="theme-gen-results" id="themeGenResults"></div>
+</div>
+</details>
 
-                        <!-- Reset customization -->
-                        <button class="custom-reset-btn" id="resetCustomBtn"><span class="ui-icon icon-arrow-counter-clockwise" aria-hidden="true"></span> <span data-tr="resetCustom">Reset to base theme</span></button>
-                        <p class="setting-description setting-description--under" data-tr="resetCustomDesc">Brings back the default background, accent colour and font</p>
-                    </div>
+<div class="settings-foot"><button class="custom-reset-btn" id="resetCustomBtn"><span class="ui-icon icon-arrow-counter-clockwise" aria-hidden="true"></span> <span data-tr="resetCustom">Reset to base theme</span></button>
+<p class="setting-description setting-description--under" data-tr="resetCustomDesc"></p></div>
+</div>
 
-                    <!-- Interface Section: where everything stands on the main screen -->
-                    <div class="settings-section-content" id="section-layout">
-                        <h3 class="section-title" data-tr="layoutTitle">Interface</h3>
-                        <p class="setting-hint layout-hint" data-tr="layoutHint">Colours, background and font are set in the Theme tab.</p>
-                        <div class="layout-options" id="layoutOptions">
-                            <!-- populated by settings-layout.js -->
-                        </div>
-                    </div>
-
-                    <!-- Sound Effects Section -->
-                    <div class="settings-section-content" id="section-sound">
-                        <h3 class="section-title" id="st-sound" data-tr="enableSoundEffects">Enable Sound Effects</h3>
-                        <div class="setting-group">
-                            <div class="setting-row">
-                                <div class="setting-info"><div class="setting-label-new" data-tr="soundEffects">Sound Effects</div><div class="setting-description" data-tr="soundEffectsDesc">Beeps when the timer starts and stops, and the target time signal</div></div>
-                                <div class="toggle-switch" id="soundsToggle">
-                                    <div class="toggle-slider"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="custom-divider custom-divider--tight"></div>
-
-                        <h4 class="section-title" id="st-soundInspection" data-tr="inspection">Inspection</h4>
-                        <div class="setting-group">
-                            <div class="setting-row">
-                                <div class="setting-info">
-                                    <div class="setting-label-new" id="voiceInspectionLabel" data-tr="voiceInspectionLabel">Voice Warnings</div>
-                                    <div class="setting-description" id="voiceInspectionDesc" data-tr="voiceInspectionDesc">Announces "8 seconds" and "12 seconds" during inspection, like a WCA judge</div>
-                                </div>
-                                <div class="toggle-switch" id="voiceInspectionToggle">
-                                    <div class="toggle-slider"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Language Section -->
-                    <div class="settings-section-content" id="section-language">
-                        <h3 class="section-title" id="st-language" data-tr="language">Language</h3>
-                        <p class="setting-description" data-tr="languageDesc">The language of the menus, buttons and hints. The commentary language is set in the Timer Mood tab</p>
-                        <div class="setting-group">
-                            <div class="language-buttons">
-                                <button class="lang-btn-new active" data-lang="en">
-                                    <span class="lang-label-new">English</span>
-                                </button>
-                                <button class="lang-btn-new" data-lang="ru">
-                                    <span class="lang-label-new">Русский</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Display Options Section -->
-                    <div class="settings-section-content" id="section-display">
-                        <h3 class="section-title" id="st-display" data-tr="displayOptions">Display Options</h3>
-                        <p class="setting-description" data-tr="displayOptionsDesc">Which averages to show on the main screen</p>
-                        <div class="setting-group">
-                            <div class="checkbox-group">
-                                <label class="checkbox-item">
-                                    <input type="checkbox" id="showAo5Checkbox" checked>
-                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo5">Show Ao5</span><small class="setting-description" data-tr="showAo5Desc">Average of the last 5 solves, without the best and the worst</small></span>
-                                </label>
-                                <label class="checkbox-item">
-                                    <input type="checkbox" id="showAo12Checkbox" checked>
-                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo12">Show Ao12</span><small class="setting-description" data-tr="showAo12Desc">Average of the last 12 solves, without the best and the worst</small></span>
-                                </label>
-                                <label class="checkbox-item">
-                                    <input type="checkbox" id="showAo100Checkbox">
-                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo100">Show Ao100</span><small class="setting-description" data-tr="showAo100Desc">Average of the last 100 solves, shows your real level</small></span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Timer Mood Section -->
-                    <div class="settings-section-content" id="section-mood">
-                        <h3 class="section-title" id="st-mood" data-tr="timerMood">Timer Mood</h3>
-                        <p class="setting-description" data-tr="timerMoodDesc">How the commentator under the timer talks to you</p>
-
-                        <!-- Commentary Language — independent from the UI language -->
-                        <div class="setting-group setting-group--mb-sm">
-                            <div class="inspection-mode-label" id="commentaryLangLabel" data-tr="commentaryLangLabel">Commentary Language</div>
-                        <p class="setting-description" data-tr="commentaryLangDesc">The language of the phrases under the timer, separate from the site language</p>
-                            <div class="segmented-control">
-                                <button class="segmented-btn active" id="commentaryLangRu" data-clang="ru">
-                                    <span class="seg-title">Русский</span>
-                                </button>
-                                <button class="segmented-btn" id="commentaryLangEn" data-clang="en">
-                                    <span class="seg-title">English</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="setting-group">
-                            <div class="mood-grid">
+<div class="settings-section-content" id="section-mood">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="timerMood"></h3>
+<p class="setting-description" data-tr="timerMoodDesc"></p>
+<div class="mood-grid">
                                 <button class="mood-card active" data-mood="friend">
                                     <span class="mood-card-icon"><span class="ui-icon icon-handshake" aria-hidden="true"></span></span>
                                     <span class="mood-card-label" data-tr="moodFriend">Friend</span><small class="mood-card-desc" data-tr="moodFriendDesc">Supports and praises</small>
@@ -654,7 +579,22 @@
                                     <span class="mood-card-label" data-tr="moodRival">Rival</span><small class="mood-card-desc" data-tr="moodRivalDesc">Competes with you</small>
                                 </button>
                             </div>
-                            <button class="custom-phrases-open-btn" id="openCustomPhrases" type="button">
+</section>
+
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="commentaryLangLabel"></h3>
+<p class="setting-description" data-tr="commentaryLangDesc"></p>
+<div class="segmented-control">
+                                <button class="segmented-btn active" id="commentaryLangRu" data-clang="ru">
+                                    <span class="seg-title">Русский</span>
+                                </button>
+                                <button class="segmented-btn" id="commentaryLangEn" data-clang="en">
+                                    <span class="seg-title">English</span>
+                                </button>
+                            </div>
+</section>
+
+<button class="custom-phrases-open-btn" id="openCustomPhrases" type="button">
                                 <span class="custom-phrases-open-icon"><span class="ui-icon icon-pencil-line" aria-hidden="true"></span></span>
                                 <span>
                                     <strong id="customPhrasesOpenTitle">Add your own phrases</strong>
@@ -662,52 +602,59 @@
                                 </span>
                                 <span class="custom-phrases-open-arrow">→</span>
                             </button>
-                        </div>
-                        
-                        <!-- Inspection Setting -->
-                        <div class="setting-group setting-group--mt-lg">
-                            <div class="setting-row">
-                                <div class="setting-info">
-                                    <div class="setting-label-new" id="inspectionLabel" data-tr="inspection">Inspection (15s)</div>
-                                    <div class="setting-description" id="inspectionDesc" data-tr="inspectionDesc">Tap Space to start 15-second inspection before solve</div>
-                                </div>
-                                <div class="toggle-switch" id="inspectionToggle">
+</div>
+
+<div class="settings-section-content" id="section-general">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="sidebarLanguage"></h3>
+<p class="setting-description" data-tr="languageDesc"></p>
+<div class="language-buttons">
+                                <button class="lang-btn-new active" data-lang="en">
+                                    <span class="lang-label-new">English</span>
+                                </button>
+                                <button class="lang-btn-new" data-lang="ru">
+                                    <span class="lang-label-new">Русский</span>
+                                </button>
+                            </div>
+</section>
+
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="sidebarSound"></h3>
+<div class="setting-row">
+                                <div class="setting-info"><div class="setting-label-new" data-tr="soundEffects">Sound Effects</div><div class="setting-description" data-tr="soundEffectsDesc">Beeps when the timer starts and stops, and the target time signal</div></div>
+                                <div class="toggle-switch" id="soundsToggle">
                                     <div class="toggle-slider"></div>
                                 </div>
                             </div>
+</section>
 
-                            <!-- Inspection Mode Segmented Control -->
-                            <div class="inspection-mode-group" id="inspectionModeGroup">
-                                <div class="inspection-mode-label" id="inspectionModeLabel" data-tr="inspectionMode">Inspection Mode</div>
-                        <p class="setting-description" data-tr="inspectionModeDesc">What happens when the 15 seconds run out</p>
-                                <div class="segmented-control">
-                                    <button class="segmented-btn active" id="inspModeWca" data-imode="wca">
-                                        <span class="seg-dot"></span>
-                                        <span class="seg-title">WCA</span>
-                                        <span class="seg-desc" id="inspModeWcaDesc" data-tr="inspectionModeWca">DNF after inspection</span>
-                                    </button>
-                                    <button class="segmented-btn" id="inspModeTraining" data-imode="training">
-                                        <span class="seg-dot"></span>
-                                        <span class="seg-title" id="inspModeTrainingTitle" data-tr="inspectionModeTraining">Training</span>
-                                        <span class="seg-desc" id="inspModeTrainingDesc" data-tr="inspectionModeTrainingDesc">auto-start after inspection</span>
-                                    </button>
-                                </div>
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="timeDisplayFormat"></h3>
+<p class="setting-description" data-tr="timeDisplayFormatDesc"></p>
+<div class="segmented-control segmented-control--mt-xs">
+                                <button class="segmented-btn active" id="timeFormatSeconds" data-fmt="seconds">
+                                    <span class="seg-dot"></span>
+                                    <span class="seg-title" data-tr="formatSeconds">Seconds</span>
+                                    <span class="seg-desc">65.89</span>
+                                </button>
+                                <button class="segmented-btn" id="timeFormatMinutes" data-fmt="minutes">
+                                    <span class="seg-dot"></span>
+                                    <span class="seg-title" data-tr="formatMinutes">Minutes</span>
+                                    <span class="seg-desc">1:05.89</span>
+                                </button>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Data Section -->
-                    <!-- Analytics Section -->
-                    <div class="settings-section-content" id="section-analytics">
-                        <h3 class="section-title" data-tr="analyticsTitle">Analytics</h3>
-                        <p class="setting-description" data-tr="analyticsDesc">Time settings for the heatmap and the activity calendar</p>
-
-                        <!-- Time format -->
-                        <div class="setting-group">
-                            <div class="setting-row">
-                                <div class="setting-info"><div class="setting-label-new" id="st-analytics-clockformat" data-tr="clockFormat">Clock Format</div><div class="setting-description" data-tr="clockFormatDesc">How to show the hours in the heatmap</div></div>
+<div class="time-format-preview">
+                                <span class="time-format-preview-label" data-tr="exampleLabel">Example:</span>
+                                <span class="time-format-preview-value" id="timeFormatPreview">65.89</span>
                             </div>
-                            <div class="segmented-control segmented-control--mt-sm">
+</section>
+
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="clockAndCalendar"></h3>
+<div class="setting-group">
+<div class="slider-value" data-tr="clockFormat"></div>
+<p class="setting-description" data-tr="clockFormatDesc"></p>
+<div class="segmented-control segmented-control--mt-sm">
                                 <button class="segmented-btn active" id="clockFormat24" data-clockfmt="24">
                                     <span class="seg-dot"></span>
                                     <span class="seg-title">24h</span>
@@ -719,16 +666,11 @@
                                     <span class="seg-desc">1:00 PM</span>
                                 </button>
                             </div>
-                        </div>
-
-                        <div class="custom-divider"></div>
-
-                        <!-- Streak calendar week start -->
-                        <div class="setting-group">
-                            <div class="setting-row">
-                                <div class="setting-info"><div class="setting-label-new" id="st-analytics-weekstart" data-tr="weekStartLabel">Week starts on</div><div class="setting-description" data-tr="weekStartDesc">Which day comes first in the activity calendar</div></div>
-                            </div>
-                            <div class="segmented-control segmented-control--mt-sm">
+</div>
+<div class="setting-group">
+<div class="slider-value" data-tr="weekStartLabel"></div>
+<p class="setting-description" data-tr="weekStartDesc"></p>
+<div class="segmented-control segmented-control--mt-sm">
                                 <button class="segmented-btn active" id="weekStartMonday" data-weekstart="monday">
                                     <span class="seg-dot"></span>
                                     <span class="seg-title" id="st-weekstart-monday" data-tr="weekStartMonday">Monday</span>
@@ -738,51 +680,42 @@
                                     <span class="seg-title" id="st-weekstart-sunday" data-tr="weekStartSunday">Sunday</span>
                                 </button>
                             </div>
-                        </div>
+</div>
+</section>
 
-                        <div class="custom-divider"></div>
-
-                        <!-- Manual time offset -->
-                        <h3 class="section-title" id="st-analytics-currenttime" data-tr="currentTime">Current Time</h3>
-                        <div class="setting-group">
-                            <p class="setting-hint" id="st-analytics-hint" data-tr="timeOffsetHint">If your device clock is correct, leave this as-is. The heatmap uses your system time automatically.</p>
-                            <div class="setting-row setting-row--spaced">
-                                <div class="setting-info"><div class="setting-label-new" id="st-analytics-offset-label" data-tr="timeOffsetLabel">Time offset (hours)</div><div class="setting-description" data-tr="timeOffsetDesc">Shifts the heatmap time forwards or backwards</div></div>
-                                <div class="analytics-offset-controls">
+<details class="settings-card settings-fold">
+<summary><span><span class="settings-card-title" data-tr="timeOffsetLabel"></span><small class="setting-description" data-tr="timeOffsetDesc"></small></span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+<div class="settings-fold-body">
+<p class="setting-hint" id="st-analytics-hint" data-tr="timeOffsetHint"></p>
+<div class="setting-row setting-row--spaced"><div class="analytics-time-preview" id="analyticsTimePreview">Current: 00:00</div><div class="analytics-offset-controls">
                                     <button class="analytics-offset-btn" id="offsetMinus">−</button>
                                     <span class="analytics-offset-value" id="analyticsOffsetValue">0</span>
                                     <button class="analytics-offset-btn" id="offsetPlus">+</button>
-                                </div>
-                            </div>
-                            <div class="analytics-time-preview" id="analyticsTimePreview">Current: 00:00</div>
-                        </div>
-                    </div>
+                                </div></div>
+</div>
+</details>
+</div>
 
-                    <div class="settings-section-content" id="section-data">
-                        <h3 class="section-title" id="st-data" data-tr="dataManagement">Data Management</h3>
-                        <p class="setting-description" data-tr="dataManagementDesc">Save your solves to a file or bring them from another timer</p>
-                        <div class="setting-group">
-                            <button class="data-btn secondary" id="exportCsvBtn"><span data-tr="exportCSV">Export to CSV</span><small class="setting-description" data-tr="exportCSVDesc">Solves of the current session as a table for Excel</small></button>
-                            <button class="data-btn secondary" id="exportJsonBtn"><span data-tr="exportJSON">Export to JSON</span><small class="setting-description" data-tr="exportJSONDesc">All sessions in one file, a full backup of your solves</small></button>
-                            <button class="data-btn secondary" id="importExportDataBtn"><span data-tr="importExport">Import / Export</span><small class="setting-description" data-tr="importExportDesc">Move solves from csTimer and other timers, or to them</small></button>
-                            <button class="data-btn danger" id="resetDataBtn"><span data-tr="resetSession">Reset Current Session</span><small class="setting-description" data-tr="resetSessionDesc">Deletes all solves of the current session, this cannot be undone</small></button>
-                        </div>
+<div class="settings-section-content" id="section-data">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="dataManagement"></h3>
+<p class="setting-description" data-tr="dataManagementDesc"></p>
+<button class="data-btn secondary" id="importExportDataBtn"><span data-tr="importExport">Import / Export</span><small class="setting-description" data-tr="importExportDesc">Move solves from csTimer and other timers, or to them</small></button>
+<button class="data-btn secondary" id="exportJsonBtn"><span data-tr="exportJSON">Export to JSON</span><small class="setting-description" data-tr="exportJSONDesc">All sessions in one file, a full backup of your solves</small></button>
+<button class="data-btn secondary" id="exportCsvBtn"><span data-tr="exportCSV">Export to CSV</span><small class="setting-description" data-tr="exportCSVDesc">Solves of the current session as a table for Excel</small></button>
+</section>
 
-                        <div class="custom-divider custom-divider--tight"></div>
-
-                        <!-- Auto-Export -->
-                        <div class="setting-group">
-                            <div class="setting-row">
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="autoExportLabel"></h3>
+<div class="setting-row">
                                 <div>
-                                    <div class="slider-value" id="st-autoExportLabel" data-tr="autoExportLabel">Auto-Export</div>
                                     <div class="setting-description" id="st-autoExportDesc" data-tr="autoExportDesc">Automatically export your solves every N attempts</div>
                                 </div>
                                 <div class="toggle-switch toggle-switch--noshrink" id="autoExportToggle">
                                     <div class="toggle-slider"></div>
                                 </div>
                             </div>
-
-                            <div id="autoExportOptions">
+<div id="autoExportOptions">
                                 <div class="setting-row setting-row--mb">
                                     <div class="setting-info"><label class="setting-label-new" for="autoExportEveryInput" id="st-autoExportEveryLabel" data-tr="autoExportEveryLabel">Every N solves</label><div class="setting-description" data-tr="autoExportEveryDesc">After how many solves to save the file</div></div>
                                     <input class="new-session-input" type="text" id="autoExportEveryInput" autocomplete="off">
@@ -808,9 +741,13 @@
                                     <button class="data-btn secondary" id="autoExportChooseFolderBtn"><span class="ui-icon icon-folder-open" aria-hidden="true"></span> <span id="autoExportFolderBtnLabel">Choose Folder</span></button>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+</section>
 
+<section class="settings-card">
+<h3 class="settings-card-title" data-tr="aboutApp"></h3>
+<button class="data-btn secondary" id="openPrivacyPolicy"><span class="ui-icon icon-shield-check" aria-hidden="true"></span> <span data-tr="privacyPolicy">Privacy Policy</span></button>
+</section>
+</div>
                 </div>
             </div>
 
@@ -1085,8 +1022,26 @@
                 </div>
             </div>
             
+            <div class="stats-toolbar">
+                <div class="window-tabs" role="tablist" id="statsTabs">
+                    <button type="button" role="tab" class="window-tab active" data-stats-tab="overview" data-tr="statsOverview">Overview</button>
+                    <button type="button" role="tab" class="window-tab" data-stats-tab="charts" data-tr="statsCharts">Charts</button>
+                    <button type="button" role="tab" class="window-tab" data-stats-tab="subsessions" data-tr="subsessionsTitle">Subsessions</button>
+                </div>
+                <div class="stats-filters">
+                    <select class="window-select" id="statsSession" data-tr-attr="aria-label:exportSessionLabel"></select>
+                    <select class="window-select" id="statsPeriod" data-tr-attr="aria-label:statsPeriod">
+                        <option value="all" data-tr="periodAll">All time</option>
+                        <option value="today" data-tr="periodToday">Today</option>
+                        <option value="7" data-tr="periodWeek">7 days</option>
+                        <option value="30" data-tr="periodMonth">30 days</option>
+                        <option value="365" data-tr="periodYear">Year</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="statistics-content">
-                <!-- Summary Cards -->
+                <div class="stats-page" data-stats-page="overview">
                 <div class="stats-summary">
                     <div class="stat-card">
                         <div class="stat-card-label" data-tr="bestSingle">Best Single</div>
@@ -1113,8 +1068,45 @@
                         <div class="stat-card-value" id="statTotalSolves">0</div>
                     </div>
                 </div>
+                <div class="additional-stats">
+                <div class="stats-block" id="trendBlock">
+                        <div class="stats-block-title" id="st-stat-trend" data-tr="trendTitle">Progress Trend</div>
+                        <div class="trend-container" id="trendContainer">
+                            <div class="trend-arrow-wrap" id="trendArrowWrap">
+                                <span class="trend-arrow" id="trendArrow">→</span>
+                            </div>
+                            <div class="trend-info">
+                                <div class="trend-percent" id="trendPercent">—</div>
+                                <div class="trend-label" id="trendLabel">Not enough data</div>
+                            </div>
+                            <div class="trend-comparison">
+                                <div class="trend-compare-item">
+                                    <span class="trend-compare-label">First 10 avg</span>
+                                    <span class="trend-compare-value" id="trendFirst">—</span>
+                                </div>
+                                <div class="trend-compare-item">
+                                    <span class="trend-compare-label">Last 10 avg</span>
+                                    <span class="trend-compare-value" id="trendLast">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <div class="stats-block">
+                    <div class="stats-block-title" data-tr="sessionDetails">Session Details</div>
+                    <div class="stats-row"><span class="stats-row-label" data-tr="worstSolve"></span><span class="stats-row-value" id="detailWorstSolve">--</span></div>
+                    <div class="stats-row"><span class="stats-row-label" data-tr="stdDev"></span><span class="stats-row-value" id="detailStdDev">--</span></div>
+                    <!-- Clean / +2 / DNF: one line instead of a pie -->
+                    <div class="penalty-bar" id="penaltyBar"><i data-part="clean"></i><i data-part="plusTwo"></i><i data-part="dnf"></i></div>
+                    <div class="penalty-legend">
+                        <span data-part="clean"><span data-tr="pieClean">Clean</span> <b id="detailClean">0</b></span>
+                        <span data-part="plusTwo">+2 <b id="detailPenalties">0</b></span>
+                        <span data-part="dnf">DNF <b id="detailDNFs">0</b></span>
+                    </div>
+                </div>
+                </div>
+                </div>
 
-                <!-- Main Chart -->
+                <div class="stats-page hidden" data-stats-page="charts">
                 <div class="chart-section">
                     <div class="chart-section-header">
                         <div class="chart-section-title" data-tr="progressChart">Session Progress</div>
@@ -1147,69 +1139,38 @@
                         <canvas id="progressChartCanvas"></canvas>
                     </div>
                 </div>
-
-                <!-- Additional Statistics -->
                 <div class="additional-stats">
-                    <!-- Histogram -->
-                    <div class="stats-block">
+                <div class="stats-block">
                         <div class="stats-block-title" id="st-stat-distribution" data-tr="timeDistribution">Time Distribution</div>
                         <div class="histogram-container">
                             <canvas id="histogramCanvas"></canvas>
                         </div>
                     </div>
-
-                    <!-- Details -->
-                    <div class="stats-block">
-                        <div class="stats-block-title" id="st-stat-details" data-tr="sessionDetails">Session Details</div>
-                        <div class="stats-row">
-                            <span class="stats-row-label" data-tr="bestSolve">Best Solve</span>
-                            <span class="stats-row-value" id="detailBestSolve">--</span>
+                <div class="stats-block" id="heatmapBlock">
+                        <div class="stats-block-title" id="st-stat-heatmap" data-tr="heatmapTitle">Time of Day Heatmap</div>
+                        <div class="heatmap-container" id="heatmapContainer">
+                            <canvas id="heatmapCanvas"></canvas>
                         </div>
-                        <div class="stats-row">
-                            <span class="stats-row-label" data-tr="worstSolve">Worst Solve</span>
-                            <span class="stats-row-value" id="detailWorstSolve">--</span>
-                        </div>
-                        <div class="stats-row">
-                            <span class="stats-row-label" data-tr="dnfs">DNFs</span>
-                            <span class="stats-row-value" id="detailDNFs">0</span>
-                        </div>
-                        <div class="stats-row">
-                            <span class="stats-row-label" data-tr="penalties">+2 Penalties</span>
-                            <span class="stats-row-value" id="detailPenalties">0</span>
-                        </div>
-                        <div class="stats-row">
-                            <span class="stats-row-label" data-tr="mean">Mean</span>
-                            <span class="stats-row-value" id="detailMean">--</span>
-                        </div>
-                        <div class="stats-row">
-                            <span class="stats-row-label" data-tr="stdDev">Standard Deviation</span>
-                            <span class="stats-row-value" id="detailStdDev">--</span>
-                        </div>
+                        <div class="heatmap-hint" id="heatmapHint" data-tr="heatmapHint">Shows your average solve time by hour of day</div>
                     </div>
-                </div>
-
-                <!-- Pie charts -->
-                <div class="additional-stats">
-                    <!-- Clean / +2 / DNF split -->
-                    <div class="stats-block">
-                        <div class="stats-block-title" id="st-stat-penalty-pie" data-tr="penaltyPieTitle">Clean vs Penalties</div>
-                        <div class="pie-chart-container">
-                            <canvas id="penaltyPieCanvas"></canvas>
-                        </div>
-                        <div class="pie-chart-legend" id="penaltyPieLegend"></div>
-                    </div>
-
-                    <!-- Solves by discipline -->
-                    <div class="stats-block" id="disciplinePieBlock">
+                <div class="stats-block" id="disciplinePieBlock">
                         <div class="stats-block-title" id="st-stat-discipline-pie" data-tr="disciplinePieTitle">Solves by Puzzle</div>
                         <div class="pie-chart-container">
                             <canvas id="disciplinePieCanvas"></canvas>
                         </div>
                         <div class="pie-chart-legend" id="disciplinePieLegend"></div>
                     </div>
+                </div>
+                </div>
 
-                    <!-- Solves by subsession -->
-                    <div class="stats-block" id="subsessionPieBlock">
+                <div class="stats-page hidden" data-stats-page="subsessions">
+                <p class="window-empty" id="subsessionsEmpty" data-tr="subsessionsEmpty"></p>
+                <div class="additional-stats">
+                <div class="stats-block" id="subsessionsBlock">
+                        <div class="stats-block-title" id="st-stat-subsessions" data-tr="subsessionsTitle">Subsessions</div>
+                        <div id="subsessionsList" class="subsessions-stats-list"></div>
+                    </div>
+                <div class="stats-block" id="subsessionPieBlock">
                         <div class="stats-block-title" id="st-stat-subsession-pie" data-tr="subsessionPieTitle">Solves by Subsession</div>
                         <div class="pie-chart-container">
                             <canvas id="subsessionPieCanvas"></canvas>
@@ -1217,51 +1178,11 @@
                         <div class="pie-chart-legend" id="subsessionPieLegend"></div>
                     </div>
                 </div>
-
-                <!-- Trend & Heatmap blocks -->
-                <div class="additional-stats">
-                    <!-- Subsessions stats block -->
-                    <div class="stats-block" id="subsessionsBlock">
-                        <div class="stats-block-title" id="st-stat-subsessions" data-tr="subsessionsTitle">Subsessions</div>
-                        <div id="subsessionsList" class="subsessions-stats-list"></div>
-                    </div>
-
-                    <!-- Trend block -->
-                    <div class="stats-block" id="trendBlock">
-                        <div class="stats-block-title" id="st-stat-trend" data-tr="trendTitle">Progress Trend</div>
-                        <div class="trend-container" id="trendContainer">
-                            <div class="trend-arrow-wrap" id="trendArrowWrap">
-                                <span class="trend-arrow" id="trendArrow">→</span>
-                            </div>
-                            <div class="trend-info">
-                                <div class="trend-percent" id="trendPercent">—</div>
-                                <div class="trend-label" id="trendLabel">Not enough data</div>
-                            </div>
-                            <div class="trend-comparison">
-                                <div class="trend-compare-item">
-                                    <span class="trend-compare-label">First 10 avg</span>
-                                    <span class="trend-compare-value" id="trendFirst">—</span>
-                                </div>
-                                <div class="trend-compare-item">
-                                    <span class="trend-compare-label">Last 10 avg</span>
-                                    <span class="trend-compare-value" id="trendLast">—</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Heatmap block -->
-                    <div class="stats-block" id="heatmapBlock">
-                        <div class="stats-block-title" id="st-stat-heatmap" data-tr="heatmapTitle">Time of Day Heatmap</div>
-                        <div class="heatmap-container" id="heatmapContainer">
-                            <canvas id="heatmapCanvas"></canvas>
-                        </div>
-                        <div class="heatmap-hint" id="heatmapHint" data-tr="heatmapHint">Shows your average solve time by hour of day</div>
-                    </div>
                 </div>
             </div>
         </div>
     </div>
+
     <div class="sessions-overlay" id="sessionsOverlay">
         <div class="sessions-modal">
             <div class="sessions-header">
@@ -1270,15 +1191,23 @@
             </div>
             
             <div class="sessions-content">
-                <!-- Sessions List -->
-                <div class="sessions-list" id="sessionsList">
-                    <!-- Will be populated dynamically -->
-                </div>
+                <aside class="sessions-side">
+                    <button class="session-action-btn primary" id="newSessionBtn"><span class="ui-icon icon-plus" aria-hidden="true"></span> <span data-tr="newSession">New session</span></button>
+                    <div class="sessions-list" id="sessionsList">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </aside>
 
-                <!-- Session Details -->
+                <!-- The chosen session -->
                 <div class="session-details">
-                    <div class="session-details-title" id="sessionDetailsTitle">No Session</div>
-                    <div class="session-details-subtitle" id="sessionDetailsSubtitle">Default session</div>
+                    <div class="session-details-head">
+                        <button class="window-icon-btn sessions-back-btn" id="sessionsBackBtn" type="button" data-tr-attr="aria-label:allSessions">‹</button>
+                        <div class="session-details-names">
+                            <div class="session-details-title" id="sessionDetailsTitle">No Session</div>
+                            <div class="session-details-subtitle" id="sessionDetailsSubtitle"></div>
+                        </div>
+                        <button class="window-icon-btn" id="sessionMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" data-tr-attr="title:more;aria-label:more"><span class="ui-icon icon-dots-three" aria-hidden="true"></span></button>
+                    </div>
 
                     <div class="session-stats-grid">
                         <div class="session-stat-card">
@@ -1307,11 +1236,10 @@
                         </div>
                     </div>
 
-                    <!-- Solve History -->
-                    <div class="solve-history-section hidden" id="solveHistorySection">
+                    <div class="solve-history-section" id="solveHistorySection">
                         <div class="solve-history-header">
                             <h3 class="solve-history-title" data-tr="solveHistory">Solve History</h3>
-                            <button class="solve-history-close" id="closeSolveHistory" data-tr-attr="aria-label:close">×</button>
+                            <button class="window-link-btn" id="solveSelectBtn" type="button">Select</button>
                         </div>
                         <div class="solve-history-table-container">
                             <table class="solve-history-table">
@@ -1330,21 +1258,37 @@
                                 </tbody>
                             </table>
                         </div>
-                    </div>
-
-                    <div class="session-actions">
-                        <button class="session-action-btn primary" id="newSessionBtn" data-tr="newSession">+ New Session</button>
-                        <button class="session-action-btn secondary" id="renameSessionBtn" data-tr="rename">Rename</button>
-                        <button class="session-action-btn secondary" id="resetSessionBtn" data-tr="resetSession">Reset Session</button>
-                        <button class="session-action-btn danger" id="deleteSessionBtn" data-tr="deleteSession">Delete Session</button>
-                        <button class="session-action-btn secondary" id="exportSessionBtn" data-tr="exportSession">Export CSV</button>
+                        <p class="window-empty hidden" id="solveHistoryEmpty" data-tr="historyEmpty"></p>
+                        <div class="solve-select-bar hidden" id="solveSelectBar">
+                            <span id="solveSelectCount"></span>
+                            <button class="session-action-btn secondary" id="solveSelectDone" type="button" data-tr="cancel">Cancel</button>
+                            <button class="session-action-btn primary" id="solveSelectSubsession" type="button" data-tr="makeSubsession">Make a subsession</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Hotkey Hint Bar -->
+    <!-- Everything about one solve -->
+    <div class="new-session-overlay" id="solveCardOverlay">
+        <div class="new-session-modal solve-card" role="dialog" aria-modal="true" aria-labelledby="solveCardTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="solveCardTitle">Solve</div>
+            <div class="solve-card-time" id="solveCardTime">0.00</div>
+            <div class="solve-card-date" id="solveCardDate"></div>
+            <div class="solve-card-scramble" id="solveCardScramble"></div>
+            <div class="solve-card-net" id="solveCardNet"></div>
+            <p class="solve-card-note hidden" id="solveCardNote"></p>
+            <div class="solve-card-actions">
+                <button class="new-session-btn cancel" type="button" data-card-action="penalty">+2</button>
+                <button class="new-session-btn cancel" type="button" data-card-action="dnf">DNF</button>
+                <button class="new-session-btn cancel" type="button" data-card-action="edit" data-tr="hotkeyEdit">Edit</button>
+                <button class="new-session-btn danger" type="button" data-card-action="delete" data-tr="delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
     <div class="hotkey-hint" id="hotkeyHint">
         <kbd>S</kbd> <span id="hotkeySessionsLabel" data-tr="hotkeySessions">Sessions</span> &nbsp;·&nbsp;
         <kbd>N</kbd> <span id="hotkeyAchievementsLabel" data-tr="hotkeyAchievements">Achievements</span> &nbsp;·&nbsp;
@@ -1357,8 +1301,28 @@
     </div>
 
     <!-- New Session Modal -->
+    <div class="new-session-overlay ask-overlay" id="askOverlay">
+        <div class="new-session-modal ask-modal" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
+            <div class="new-session-title" id="askTitle"></div>
+            <p class="ask-text" id="askText"></p>
+            <div class="new-session-field" id="askField">
+                <input class="new-session-input" type="text" id="askInput" autocomplete="off">
+            </div>
+            <div class="new-session-actions">
+                <button class="new-session-btn cancel" id="askCancel" type="button">Cancel</button>
+                <button class="new-session-btn primary" id="askOk" type="button">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="undo-bar" id="undoBar" role="status">
+        <span id="undoText"></span>
+        <button type="button" id="undoButton" data-tr="undo">Undo</button>
+    </div>
+
     <div class="new-session-overlay" id="newSessionOverlay">
         <div class="new-session-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div class="new-session-title" data-tr="newSessionTitle">New Session</div>
 
             <div class="new-session-field">
@@ -1394,6 +1358,7 @@
     <!-- Import Results (generic, used for every source timer) -->
     <div class="new-session-overlay" id="importResultOverlay">
         <div class="new-session-modal cst-import-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div class="new-session-title" id="importResultTitle">Import Complete</div>
 
             <div class="cst-import-bar-track">
@@ -1423,6 +1388,7 @@
     <!-- Import / Export menu -->
     <div class="new-session-overlay" id="importExportOverlay">
         <div class="new-session-modal ie-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div class="new-session-title" id="ieModalTitle" data-tr="importExport">Import / Export</div>
 
             <div class="ie-section">
@@ -1456,56 +1422,63 @@
     <!-- Auth: login + register, UI only for now -->
     <div class="new-session-overlay" id="authOverlay">
         <div class="new-session-modal auth-modal">
-            <div class="new-session-title" id="authRegisterTitle" data-tr="authRegisterTitle">Регистрация</div>
-
-            <div class="new-session-field">
-                <label class="new-session-label" for="authRegNickname" id="authNicknameLabel" data-tr="authNicknameLabel">Ник</label>
-                <input class="new-session-input" type="text" id="authRegNickname" autocomplete="off">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" data-tr="authTitle">Account</div>
+            <div class="window-tabs auth-tabs" role="tablist" id="authTabs">
+                <button type="button" role="tab" class="window-tab active" data-auth-tab="login" data-tr="authTabLogin">Log in</button>
+                <button type="button" role="tab" class="window-tab" data-auth-tab="register" data-tr="authTabRegister">Sign up</button>
             </div>
-            <div class="new-session-field">
-                <label class="new-session-label" for="authRegEmail" id="authRegEmailLabel" data-tr="authRegEmailLabel">Почта</label>
-                <input class="new-session-input" type="email" id="authRegEmail" autocomplete="off">
-            </div>
-            <div class="new-session-field">
-                <label class="new-session-label" for="authRegPassword" id="authRegPasswordLabel" data-tr="authRegPasswordLabel">Пароль</label>
-                <input class="new-session-input" type="password" id="authRegPassword" autocomplete="off">
-            </div>
-            <div class="new-session-field">
-                <label class="new-session-label" for="authRegPasswordRepeat" id="authRegPasswordRepeatLabel" data-tr="authRegPasswordRepeatLabel">Повторите пароль</label>
-                <input class="new-session-input" type="password" id="authRegPasswordRepeat" autocomplete="off">
-            </div>
-
-            <div class="new-session-actions">
-                <button class="new-session-btn primary" id="authRegisterBtn" data-tr="authRegisterBtn">Зарегистрироваться</button>
-            </div>
-            <p class="auth-error" id="authRegError"></p>
 
             <div class="auth-social-row">
-                <button class="auth-social-btn" id="authGoogleBtn"><span class="auth-social-icon">G</span> Google</button>
+                <button class="auth-social-btn" id="authGoogleBtn"><span class="auth-social-icon">G</span> <span data-tr="authWithGoogle">Continue with Google</span></button>
             </div>
+            <p class="auth-error" id="authGoogleError"></p>
+            <div class="auth-divider" data-tr="authByEmail">or by email</div>
 
-            <div class="auth-divider" id="authDividerText" data-tr="authDividerText">или войдите</div>
-
-            <div class="new-session-field">
+            <div data-auth-page="login">
+                <div class="new-session-field">
                 <label class="new-session-label" for="authLoginId" id="authLoginIdLabel" data-tr="authLoginIdLabel">Почта</label>
                 <input class="new-session-input" type="email" id="authLoginId" autocomplete="email">
             </div>
-            <div class="new-session-field">
+                <div class="new-session-field">
                 <label class="new-session-label" for="authLoginPassword" id="authLoginPasswordLabel" data-tr="authLoginPasswordLabel">Пароль</label>
-                <input class="new-session-input" type="password" id="authLoginPassword" autocomplete="off">
+                <input class="new-session-input" type="password" id="authLoginPassword" autocomplete="current-password">
+            </div>
+                <p class="auth-error" id="authLoginError"></p>
+                <div class="new-session-actions">
+                    <button class="new-session-btn primary" id="authLoginBtn" data-tr="authLoginBtn">Войти</button>
+                </div>
             </div>
 
-            <div class="new-session-actions">
-                <button class="new-session-btn cancel" id="authCloseBtn" data-tr="authCloseBtn">Закрыть</button>
-                <button class="new-session-btn primary" id="authLoginBtn" data-tr="authLoginBtn">Войти</button>
+            <div class="hidden" data-auth-page="register">
+                <div class="new-session-field">
+                <label class="new-session-label" for="authRegNickname" id="authNicknameLabel" data-tr="authNicknameLabel">Ник</label>
+                <input class="new-session-input" type="text" id="authRegNickname" autocomplete="off">
             </div>
-            <p class="auth-error" id="authLoginError"></p>
+                <div class="new-session-field">
+                <label class="new-session-label" for="authRegEmail" id="authRegEmailLabel" data-tr="authRegEmailLabel">Почта</label>
+                <input class="new-session-input" type="email" id="authRegEmail" autocomplete="email">
+            </div>
+                <div class="new-session-field">
+                <label class="new-session-label" for="authRegPassword" id="authRegPasswordLabel" data-tr="authRegPasswordLabel">Пароль</label>
+                <input class="new-session-input" type="password" id="authRegPassword" autocomplete="new-password">
+            </div>
+                <div class="new-session-field">
+                <label class="new-session-label" for="authRegPasswordRepeat" id="authRegPasswordRepeatLabel" data-tr="authRegPasswordRepeatLabel">Повторите пароль</label>
+                <input class="new-session-input" type="password" id="authRegPasswordRepeat" autocomplete="new-password">
+            </div>
+                <p class="auth-error" id="authRegError"></p>
+                <div class="new-session-actions">
+                    <button class="new-session-btn primary" id="authRegisterBtn" data-tr="authRegisterBtn">Зарегистрироваться</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Auth: account status + logout, shown when authBtn is clicked while logged in -->
     <div class="new-session-overlay" id="authAccountOverlay">
         <div class="new-session-modal auth-warning-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div id="authAccountView">
                 <div class="auth-account-identity">
                     <div class="new-session-title" id="authAccountTitle">Ник</div>
@@ -1565,6 +1538,7 @@
     <!-- Auth: "you're not logged in" warning, shown on load until real auth is wired up -->
     <div class="new-session-overlay" id="authWarningOverlay">
         <div class="new-session-modal auth-warning-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div class="new-session-title" id="authWarningTitle" data-tr="authWarningTitle">Вы не вошли в аккаунт</div>
             <p class="auth-warning-text" id="authWarningText" data-tr="authWarningText">
                 Вы ещё не зарегистрировались или не выполнили вход. Данные хранятся только локально в этом браузере
@@ -1582,6 +1556,7 @@
     <!-- Target Time Settings -->
     <div class="new-session-overlay" id="targetTimeOverlay">
         <div class="new-session-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div class="new-session-title" id="ttModalTitle" data-tr="ttModalTitle">Target Time</div>
 
             <div class="new-session-field">
@@ -1608,6 +1583,7 @@
     <!-- Honest Mode -->
     <div class="new-session-overlay" id="honestModeOverlay">
         <div class="new-session-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div class="new-session-title" id="hmModalTitle" data-tr="hmModalTitle">Honest Mode</div>
 
             <!-- Idle state: pick a duration and start -->
@@ -1751,71 +1727,72 @@
         </div>
     </div>
 
-    <script type="module" async src="js/cloud/firebase-init.js?v=2.27.1"></script>
-    <script defer src="js/core/storage.js?v=2.27.1"></script>
-    <script defer src="js/core/extend-class.js?v=2.27.1"></script>
-    <script defer src="js/core/dom-cache.js?v=2.27.1"></script>
-    <script defer src="js/core/lang-utils.js?v=2.27.1"></script>
-    <script defer src="js/core/stats.js?v=2.27.1"></script>
-    <script defer src="js/core/translations.js?v=2.27.1"></script>
-    <script defer src="js/cloud/sync.js?v=2.27.1"></script>
-    <script defer src="js/settings/backgrounds-data.js?v=2.27.1"></script>
-    <script defer src="js/settings/settings-manager.js?v=2.27.1"></script>
-    <script defer src="js/settings/settings-appearance.js?v=2.27.1"></script>
-    <script defer src="js/settings/settings-layout.js?v=2.27.1"></script>
-    <script defer src="js/settings/settings-phrases.js?v=2.27.1"></script>
-    <script defer src="js/settings/settings-sounds.js?v=2.27.1"></script>
-    <script defer src="js/settings/privacy-policy.js?v=2.27.1"></script>
-    <script defer src="js/progression/daily-tasks.js?v=2.27.1"></script>
-    <script defer src="js/progression/achievements.js?v=2.27.1"></script>
-    <script defer src="js/progression/progression-data.js?v=2.27.1"></script>
-    <script defer src="js/progression/titles-data.js?v=2.27.1"></script>
-    <script defer src="js/progression/skins-data.js?v=2.27.1"></script>
-    <script defer src="js/progression/legendary-metal-presets.js?v=2.27.1"></script>
-    <script defer src="js/progression/legendary-metal-fx.js?v=2.27.1"></script>
-    <script defer src="js/progression/timer-skin-effects.js?v=2.27.1"></script>
-    <script defer src="js/effects/effects-data.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-engine.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-shaders.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-cube.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-record.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-aura.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-start.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-finish.js?v=2.27.1"></script>
-    <script defer src="js/effects/fx-background.js?v=2.27.1"></script>
-    <script defer src="js/progression/progression-system.js?v=2.27.1"></script>
-    <script defer src="js/progression/progress-window.js?v=2.27.1"></script>
-    <script defer src="js/progression/streak-rewards.js?v=2.27.1"></script>
-    <script defer src="js/progression/skins-shop.js?v=2.27.1"></script>
-    <script defer src="js/progression/items-shop.js?v=2.27.1"></script>
-    <script defer src="js/progression/effects-shop.js?v=2.27.1"></script>
-    <script defer src="js/cloud/leaderboard.js?v=2.27.1"></script>
-    <script defer src="js/timer/commentary-data.js?v=2.27.1"></script>
-    <script defer src="js/timer/commentary-system.js?v=2.27.1"></script>
-    <script defer src="js/timer/scrambles.js?v=2.27.1"></script>
-    <script defer src="js/timer/scramble-net.js?v=2.27.1"></script>
-    <script defer src="js/timer/cube-timer.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-run.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-modes.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-solves.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-sessions.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-history.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-statistics.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-streak.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-share-image.js?v=2.27.1"></script>
-    <script defer src="js/timer/timer-import-export.js?v=2.27.1"></script>
-    <script defer src="js/cloud/account-ui.js?v=2.27.1"></script>
-    <script defer src="js/cloud/sync-indicator.js?v=2.27.1"></script>
-    <script defer src="js/core/hotkeys.js?v=2.27.1"></script>
-    <script defer src="js/algs/cube-engine.js?v=2.27.1"></script>
-    <script defer src="js/algs/algs-database.js?v=2.27.1"></script>
-    <script defer src="js/algs/algs-zz.js?v=2.27.1"></script>
-    <script defer src="js/algs/algs-roux.js?v=2.27.1"></script>
-    <script defer src="js/algs/algs-petrus.js?v=2.27.1"></script>
-    <script defer src="js/algs/algs-i18n.js?v=2.27.1"></script>
-    <script defer src="js/algs/algs-diagram.js?v=2.27.1"></script>
-    <script defer src="js/algs/algs-trainer.js?v=2.27.1"></script>
-    <script defer src="js/core/app.js?v=2.27.1"></script>
+    <script type="module" async src="js/cloud/firebase-init.js?v=2.28.0"></script>
+    <script defer src="js/core/storage.js?v=2.28.0"></script>
+    <script defer src="js/core/extend-class.js?v=2.28.0"></script>
+    <script defer src="js/core/dom-cache.js?v=2.28.0"></script>
+    <script defer src="js/core/lang-utils.js?v=2.28.0"></script>
+    <script defer src="js/core/stats.js?v=2.28.0"></script>
+    <script defer src="js/core/translations.js?v=2.28.0"></script>
+    <script defer src="js/core/windows.js?v=2.28.0"></script>
+    <script defer src="js/cloud/sync.js?v=2.28.0"></script>
+    <script defer src="js/settings/backgrounds-data.js?v=2.28.0"></script>
+    <script defer src="js/settings/settings-manager.js?v=2.28.0"></script>
+    <script defer src="js/settings/settings-appearance.js?v=2.28.0"></script>
+    <script defer src="js/settings/settings-layout.js?v=2.28.0"></script>
+    <script defer src="js/settings/settings-phrases.js?v=2.28.0"></script>
+    <script defer src="js/settings/settings-sounds.js?v=2.28.0"></script>
+    <script defer src="js/settings/privacy-policy.js?v=2.28.0"></script>
+    <script defer src="js/progression/daily-tasks.js?v=2.28.0"></script>
+    <script defer src="js/progression/achievements.js?v=2.28.0"></script>
+    <script defer src="js/progression/progression-data.js?v=2.28.0"></script>
+    <script defer src="js/progression/titles-data.js?v=2.28.0"></script>
+    <script defer src="js/progression/skins-data.js?v=2.28.0"></script>
+    <script defer src="js/progression/legendary-metal-presets.js?v=2.28.0"></script>
+    <script defer src="js/progression/legendary-metal-fx.js?v=2.28.0"></script>
+    <script defer src="js/progression/timer-skin-effects.js?v=2.28.0"></script>
+    <script defer src="js/effects/effects-data.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-engine.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-shaders.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-cube.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-record.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-aura.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-start.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-finish.js?v=2.28.0"></script>
+    <script defer src="js/effects/fx-background.js?v=2.28.0"></script>
+    <script defer src="js/progression/progression-system.js?v=2.28.0"></script>
+    <script defer src="js/progression/progress-window.js?v=2.28.0"></script>
+    <script defer src="js/progression/streak-rewards.js?v=2.28.0"></script>
+    <script defer src="js/progression/skins-shop.js?v=2.28.0"></script>
+    <script defer src="js/progression/items-shop.js?v=2.28.0"></script>
+    <script defer src="js/progression/effects-shop.js?v=2.28.0"></script>
+    <script defer src="js/cloud/leaderboard.js?v=2.28.0"></script>
+    <script defer src="js/timer/commentary-data.js?v=2.28.0"></script>
+    <script defer src="js/timer/commentary-system.js?v=2.28.0"></script>
+    <script defer src="js/timer/scrambles.js?v=2.28.0"></script>
+    <script defer src="js/timer/scramble-net.js?v=2.28.0"></script>
+    <script defer src="js/timer/cube-timer.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-run.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-modes.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-solves.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-sessions.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-history.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-statistics.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-streak.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-share-image.js?v=2.28.0"></script>
+    <script defer src="js/timer/timer-import-export.js?v=2.28.0"></script>
+    <script defer src="js/cloud/account-ui.js?v=2.28.0"></script>
+    <script defer src="js/cloud/sync-indicator.js?v=2.28.0"></script>
+    <script defer src="js/core/hotkeys.js?v=2.28.0"></script>
+    <script defer src="js/algs/cube-engine.js?v=2.28.0"></script>
+    <script defer src="js/algs/algs-database.js?v=2.28.0"></script>
+    <script defer src="js/algs/algs-zz.js?v=2.28.0"></script>
+    <script defer src="js/algs/algs-roux.js?v=2.28.0"></script>
+    <script defer src="js/algs/algs-petrus.js?v=2.28.0"></script>
+    <script defer src="js/algs/algs-i18n.js?v=2.28.0"></script>
+    <script defer src="js/algs/algs-diagram.js?v=2.28.0"></script>
+    <script defer src="js/algs/algs-trainer.js?v=2.28.0"></script>
+    <script defer src="js/core/app.js?v=2.28.0"></script>
 <!-- Algs Trainer Modal -->
 <div class="algs-overlay" id="algsOverlay">
     <div class="algs-modal">

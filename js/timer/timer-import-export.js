@@ -177,7 +177,7 @@ extendClass(CubeTimer, class {
     // `timerLabel` is used both for the modal title and to prefix session names.
     _finishImport(timerLabel, parsedSessions) {
         if (!parsedSessions || parsedSessions.length === 0) {
-            alert(tr('importNothingFound', { timer: timerLabel }));
+            AppWindows.notice(tr('importNothingFound', { timer: timerLabel }));
             return;
         }
 
@@ -228,13 +228,11 @@ extendClass(CubeTimer, class {
         }
 
         if (newSessionIds.length === 0) {
-            alert(tr('importNothingFound', { timer: timerLabel }));
+            AppWindows.notice(tr('importNothingFound', { timer: timerLabel }));
             return;
         }
 
-        this.currentSessionId = newSessionIds[0];
-        this.saveSessions();
-        this.updateUI();
+        this.switchSession(newSessionIds[0]);
         window.AppSync?.pushImportedSessions?.(newSessionIds.map(id => ({ sessionId: id, solves: this.sessions[id].solves })));
 
         this._showImportResult({ timerLabel, imported: importedSolves, skipped, sessions: sessionBreakdown, warnings });
@@ -911,7 +909,7 @@ extendClass(CubeTimer, class {
                 const parsedSessions = entry.parse(text, fileName);
                 this._finishImport(entry.label, parsedSessions);
             } catch (error) {
-                alert(tr('importFailed', { timer: entry.label, error: error.message }));
+                AppWindows.notice(tr('importFailed', { timer: entry.label, error: error.message }));
             }
         });
     }

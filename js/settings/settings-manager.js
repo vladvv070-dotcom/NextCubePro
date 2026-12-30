@@ -322,69 +322,14 @@ class SettingsManager {
             DOM('settingsOverlay').classList.remove('visible');
         });
 
-        DOM('settingsOverlay').addEventListener('click', (e) => {
-            if (e.target.id === 'settingsOverlay') {
-                DOM('settingsOverlay').classList.remove('visible');
-            }
-        });
-
         // Close Statistics (open is handled after timer init)
         document.getElementById('closeStatistics').addEventListener('click', () => {
             DOM('statisticsOverlay').classList.remove('visible');
         });
 
-        DOM('statisticsOverlay').addEventListener('click', (e) => {
-            if (e.target.id === 'statisticsOverlay') {
-                DOM('statisticsOverlay').classList.remove('visible');
-            }
-        });
-
         // Close Sessions (open is handled after timer init)
         document.getElementById('closeSessions').addEventListener('click', () => {
             DOM('sessionsOverlay').classList.remove('visible');
-        });
-
-        DOM('sessionsOverlay').addEventListener('click', (e) => {
-            if (e.target.id === 'sessionsOverlay') {
-                DOM('sessionsOverlay').classList.remove('visible');
-            }
-        });
-
-        // ESC key to close
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (DOM('shopConfirmOverlay')?.classList.contains('visible')) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    window.progression?.cancelPurchaseConfirmation?.();
-                    return;
-                }
-                if (DOM('streakPrizeOverlay').classList.contains('visible')) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    window.progression?.closeStreakPrize();
-                    return;
-                }
-                if (DOM('metalFxOverlay').classList.contains('visible')) { // it lies over the shop
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    if (window.progression?.metalFxDraft) window.progression.backToMetalLibrary();
-                    else window.progression?.closeLegendaryMetal();
-                    return;
-                }
-                if (DOM('customPhrasesLayer')?.classList.contains('visible')) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    this._closeCustomPhrases?.();
-                    return;
-                }
-                DOM('settingsOverlay').classList.remove('visible');
-                DOM('statisticsOverlay').classList.remove('visible');
-                DOM('sessionsOverlay').classList.remove('visible');
-                DOM('shopOverlay')?.classList.remove('visible');
-                DOM('progressionOverlay')?.classList.remove('visible');
-                DOM('streakOverlay')?.classList.remove('visible');
-            }
         });
 
         // NEW: Settings Sidebar Navigation
@@ -404,6 +349,7 @@ class SettingsManager {
                 // Show selected section
                 const sectionId = 'section-' + navItem.dataset.section;
                 document.getElementById(sectionId).classList.add('active');
+                document.querySelector('#settingsOverlay .settings-content-area').scrollTop = 0;
             });
         });
 
@@ -445,7 +391,7 @@ class SettingsManager {
         // Advanced Customization: build palette on first open of Theme section
         document.querySelectorAll('#settingsOverlay .settings-nav-item').forEach(navItem => {
             navItem.addEventListener('click', () => {
-                if (navItem.dataset.section === 'theme') {
+                if (navItem.dataset.section === 'look') {
                     setTimeout(() => { this.buildAccentPalette(); this.buildBgOptions(); }, 30);
                 }
                 // Always sync inspection mode group on any section switch
@@ -455,12 +401,6 @@ class SettingsManager {
                 }
             });
         });
-        // Also build immediately if theme section is already active on load
-        if (document.getElementById('section-theme')?.classList.contains('active')) {
-            this.buildAccentPalette();
-            this.buildBgOptions();
-        }
-
         // Font buttons
         document.querySelectorAll('.font-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -531,8 +471,7 @@ class SettingsManager {
 
                 if (this.settings.voiceInspectionEnabled) {
                     if (!('speechSynthesis' in window)) {
-                        const t = translations[this.settings.language] || translations.en;
-                        alert(tr('voiceInspectionUnsupported'));
+                        AppWindows.notice(tr('voiceInspectionUnsupported'));
                     } else {
                         // Say a quick test phrase right away, so the person doesn't
                         // have to wait for a real inspection to find out it's silent.
@@ -659,16 +598,6 @@ class SettingsManager {
                 if (window.timer) window.timer.openImportExportModal();
             });
         }
-
-        // Reset Data
-        document.getElementById('resetDataBtn').addEventListener('click', () => {
-            const t = translations[getLang()];
-            if (confirm(t.resetConfirm)) {
-                if (window.timer) {
-                    window.timer.resetSession();
-                }
-            }
-        });
 
         // ── Analytics Section ──
         window.addEventListener('languagechange', () => updateOffsetPreview());

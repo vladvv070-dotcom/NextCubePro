@@ -36,29 +36,24 @@ class HotkeyManager {
         return window.timer && (window.timer.isRunning || window.timer.isInspecting || window.timer.isHolding);
     }
 
-    _overlayVisible(id) {
-        return document.getElementById(id)?.classList.contains('visible');
+    _closeWindow(id, event) {
+        event.preventDefault();
+        DOM(id).classList.remove('visible');
+        document.activeElement?.blur?.();
+        this.windowClosed();
     }
 
-    _toggleOverlay(id, openFn) {
-        if (this._overlayVisible(id)) {
-            document.getElementById(id).classList.remove('visible');
-            // Clear focus and reset nav state on close
-            this._clearAllFocus();
-            if (id === 'settingsOverlay') {
-                this.settingsFocus = 'sidebar';
-                this.sidebarIndex = 0;
-                this.contentIndex = 0;
-            }
-            if (id === 'sessionsOverlay') {
-                this.sessionListIndex = 0;
-                this.solveHistoryIndex = -1;
-                this.sessionsFocus = 'list';
-            }
-        } else {
-            if (openFn) openFn();
-            else document.getElementById(id).classList.add('visible');
-        }
+    // A window was closed with Escape or its own key
+    windowClosed() {
+        const top = AppWindows.top()?.id;
+        if (top === 'settingsOverlay' || top === 'sessionsOverlay') return; // the window beneath keeps its place
+        this.settingsFocus = 'sidebar';
+        this.sidebarIndex = 0;
+        this.contentIndex = 0;
+        this.sessionListIndex = 0;
+        this.sessionsFocus = 'list';
+        this._clearAllFocus();
+        this._deactivateKbNav();
     }
 
     // ── keyboard-nav mode ─────────────────────
@@ -108,11 +103,8 @@ class HotkeyManager {
         const activeSection = document.querySelector('#settingsOverlay .settings-section-content.active');
         if (!activeSection) return [];
         return [...activeSection.querySelectorAll(
-            'button:not([disabled]), input[type="range"], input[type="checkbox"], .toggle-switch, .theme-btn, .color-option-new, .mood-card:not(.disabled), .lang-btn-new, .segmented-btn'
-        )].filter(el => {
-            const style = window.getComputedStyle(el);
-            return style.display !== 'none' && style.visibility !== 'hidden';
-        });
+            'summary, select, button:not([disabled]), input[type="range"], input[type="checkbox"], .toggle-switch, .theme-btn, .color-option-new, .mood-card:not(.disabled), .lang-btn-new, .segmented-btn'
+        )].filter(el => el.offsetParent !== null);
     }
 
     _navigateSettings(key) {
@@ -160,7 +152,7 @@ class HotkeyManager {
                 this._focusEl(navItems[this.sidebarIndex]);
             } else if (key === 'Enter' || key === 'ArrowRight') {
                 const el = focusables[this.contentIndex];
-                if (el) el.click();
+                if (el?.tagName === 'SELECT') el.focus(); else el?.click();
                 // Re-focus after click (state may have changed)
                 setTimeout(() => {
                     const updated = this._getContentFocusables();
@@ -197,9 +189,7 @@ class HotkeyManager {
                 this.sessionsFocus = 'list';
                 this.solveHistoryIndex = -1;
                 this._clearAllFocus();
-                // Close solve history panel
-                const timer = window.timer || window.sessionsManager;
-                timer?.closeSolveHistory();
+                window.timer._showSessionsPage('list');
                 // Re-focus the session list item
                 setTimeout(() => {
                     const items = this._getSessionItems();
@@ -231,20 +221,16 @@ class HotkeyManager {
                 }
             } else if (key === 'Delete' || key === 'Backspace') {
                 if (this.solveHistoryIndex >= 0) {
-                    const prevIdx = this.solveHistoryIndex;
+                    const index = this.solveHistoryIndex;
                     this._solveRowAction('delete');
-                    setTimeout(() => {
-                        const newRows = this._getSolveRows();
-                        if (!newRows.length) {
-                            // No rows left — go back to list
-                            this.sessionsFocus = 'list';
-                            this.solveHistoryIndex = -1;
-                            this._clearAllFocus();
-                        } else {
-                            this._focusSolveRow(Math.max(0, prevIdx - 1));
-                        }
-                    }, 250);
+                    if (this._getSolveRows().length) this._focusSolveRow(index);
+                    else {
+                        this.sessionsFocus = 'list';
+                        this._clearAllFocus();
+                    }
                 }
+            } else if (key === 'Enter') {
+                rows[this.solveHistoryIndex]?.click();
             } else if (key.toLowerCase() === 'd') {
                 if (this.solveHistoryIndex >= 0) {
                     const idx = this.solveHistoryIndex;
@@ -315,39 +301,17 @@ class HotkeyManager {
                     return;
                 }
 
-                const item = items[this.sessionListIndex];
-                const timer = window.timer || window.sessionsManager;
-                if (!timer) return;
-
-                // Switch session if needed, then open history
-                if (item && !item.classList.contains('active')) {
-                    item.click();
-                    // Wait for session switch to complete
-                    setTimeout(() => {
-                        timer.openSolveHistory();
-                        this.sessionsFocus = 'history';
-                        this.solveHistoryIndex = -1;
-                        setTimeout(() => {
-                            const rows = this._getSolveRows();
-                            if (rows.length) this._focusSolveRow(0);
-                        }, 100);
-                    }, 150);
-                } else {
-                    // Already active session — open immediately
-                    timer.openSolveHistory();
-                    this.sessionsFocus = 'history';
-                    this.solveHistoryIndex = -1;
-                    setTimeout(() => {
-                        const rows = this._getSolveRows();
-                        if (rows.length) this._focusSolveRow(0);
-                    }, 80);
-                }
+                // Switches to it if needed
+                items[this.sessionListIndex].click();
+                this.sessionsFocus = 'history';
+                this.solveHistoryIndex = -1;
+                setTimeout(() => this._focusSolveRow(0), 50);
             }
         }
     }
 
     _getSolveRows() {
-        return [...document.querySelectorAll('#solveHistoryTableBody tr')];
+        return [...document.querySelectorAll('#solveHistoryTableBody tr[data-index]')];
     }
 
     _focusSolveRow(index) {
@@ -360,12 +324,6 @@ class HotkeyManager {
         const row = rows[this.solveHistoryIndex];
         row.classList.add('kb-focus');
         row.scrollIntoView({ block: 'nearest' });
-        // Show action buttons only for focused row, hide others
-        rows.forEach((r, i) => {
-            r.querySelectorAll('.solve-actions').forEach(a => {
-                a.style.opacity = i === this.solveHistoryIndex ? '1' : '';
-            });
-        });
     }
 
     _solveRowAction(action) {
@@ -397,22 +355,17 @@ class HotkeyManager {
                 this._activateKbNav();
             }
 
-            // ── ESC: close hint / deactivate ──
+            // Closing windows with Escape: js/core/windows.js
             if (e.key === 'Escape') {
-                if (this._isTyping()) return;
-                this._clearAllFocus();
-                this.settingsFocus = 'sidebar';
-                this.sidebarIndex = 0;
-                this.contentIndex = 0;
-                this.sessionListIndex = 0;
-                this.solveHistoryIndex = -1;
-                this.sessionsFocus = 'list';
-                this._deactivateKbNav();
-                return; // ESC overlay-close already handled in SettingsManager
+                if (!this._isTyping()) this.windowClosed();
+                return;
             }
 
+            // Keys belong to the topmost window only.
+            const top = AppWindows.top()?.id;
+
             // ══ SETTINGS OVERLAY OPEN ══
-            if (this._overlayVisible('settingsOverlay')) {
+            if (top === 'settingsOverlay') {
                 if (this._isTyping()) return;
                 if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.key)) {
                     e.preventDefault();
@@ -422,7 +375,7 @@ class HotkeyManager {
             }
 
             // ══ SESSIONS OVERLAY OPEN ══
-            if (this._overlayVisible('sessionsOverlay')) {
+            if (top === 'sessionsOverlay') {
                 // Allow typing in inputs inside the overlay (e.g. new session name)
                 if (this._isTyping() && !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(e.key)) return;
                 if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.key) ||
@@ -430,6 +383,8 @@ class HotkeyManager {
                     e.key === 'Delete' || e.key === 'Backspace') {
                     e.preventDefault();
                     this._navigateSessions(letter || e.key);
+                } else if (letter === 's' && !e.repeat) {
+                    this._closeWindow('sessionsOverlay', e);
                 }
                 return;
             }
@@ -437,26 +392,15 @@ class HotkeyManager {
             // ── never intercept when typing in a field ──
             if (this._isTyping()) return;
 
-            // ══ STATISTICS OVERLAY OPEN ══
-            if (this._overlayVisible('statisticsOverlay')) return;
-            if (this._overlayVisible('shopConfirmOverlay')) return;
-            if (this._overlayVisible('progressionOverlay')) {
-                if (letter === 'n') {
-                    e.preventDefault();
-                    DOM('progressionOverlay')?.classList.remove('visible');
-                }
-                return;
-            }
-            if (this._overlayVisible('shopOverlay')) {
-                if (letter === 'm') {
-                    e.preventDefault();
-                    DOM('shopOverlay')?.classList.remove('visible');
-                }
+            // The key that opens a window closes it as well.
+            const own = { statisticsOverlay: 'c', progressionOverlay: 'n', shopOverlay: 'm' }[top];
+            if (own && letter === own && !e.repeat) {
+                this._closeWindow(top, e);
                 return;
             }
 
             // Any other window on top of the timer.
-            if (CubeTimer.isOverlayOpen()) return;
+            if (top) return;
 
             // ══ GLOBAL HOTKEYS (main screen only) ══
             // Block hotkeys during timer running or inspection
@@ -467,7 +411,7 @@ class HotkeyManager {
             // Section toggles
             if (letter === 's') {
                 e.preventDefault();
-                this._toggleOverlay('sessionsOverlay', () => window.timer?.openSessions());
+                window.timer?.openSessions();
                 return;
             }
             if (letter === 'n') {
@@ -482,7 +426,7 @@ class HotkeyManager {
             }
             if (letter === 'c') {
                 e.preventDefault();
-                this._toggleOverlay('statisticsOverlay', () => window.timer?.openStatistics());
+                window.timer?.openStatistics();
                 return;
             }
 

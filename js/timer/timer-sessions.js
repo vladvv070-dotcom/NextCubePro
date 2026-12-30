@@ -91,8 +91,7 @@ extendClass(CubeTimer, class {
         if (!this.sessions[this.currentSessionId]) this.currentSessionId = 'no-session';
         this.rememberSessionMeta();
         if (save) this.saveSessions();
-        this.renderSessionsList();
-        this.updateSessionDetails();
+        this.refreshSessionsWindow();
         this.updateUI();
     }
 
@@ -164,48 +163,78 @@ extendClass(CubeTimer, class {
         DOM('shopConfirmOverlay')?.classList.remove('visible');
         DOM('shopOverlay')?.classList.remove('visible');
         DOM('progressionOverlay')?.classList.remove('visible');
-        DOM('sessionsOverlay')?.classList.add('visible');
-        try { this.renderSessionsList(); }
-        catch (error) { console.error('Could not render sessions list:', error); }
-        try { this.updateSessionDetails(); }
-        catch (error) { console.error('Could not render session details:', error); }
+        this._historyLimit = 0; // the history starts from the newest solves
+        this.setSolveSelection(false);
+        this._showSessionsPage('list');
+        DOM('sessionsOverlay').classList.add('visible');
+        this.refreshSessionsWindow();
+        DOM('sessionsList').querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+    }
 
-        // Setup session action buttons
-        document.getElementById('newSessionBtn').onclick = () => this.createNewSession();
-        DOM('renameSessionBtn').onclick = () => this.renameSession();
-        document.getElementById('resetSessionBtn').onclick = () => this.resetCurrentSession();
-        DOM('deleteSessionBtn').onclick = () => this.deleteCurrentSession();
-        document.getElementById('exportSessionBtn').onclick = () => this.exportSessionCSV();
-
-        // Setup solve history click handler
-        const solvesElement = DOM('sessionSolves');
-        if (solvesElement) {
-            solvesElement.classList.add('clickable');
-            solvesElement.onclick = () => this.openSolveHistory();
+    // Everything in the sessions window, if it is open.
+    refreshSessionsWindow() {
+        if (!DOM('sessionsOverlay')?.classList.contains('visible')) return;
+        for (const part of ['renderSessionsList', 'updateSessionDetails', 'populateSolveHistory']) {
+            try { this[part](); }
+            catch (error) { console.error('Sessions window:', part, error); }
         }
+    }
 
-        // Setup close solve history button
-        const closeSolveHistory = document.getElementById('closeSolveHistory');
-        if (closeSolveHistory) {
-            closeSolveHistory.onclick = () => {
-                this.closeSolveHistory();
-                // Reset keyboard nav focus level back to session list
-                if (window.hotkeyManager) {
-                    window.hotkeyManager.sessionsFocus = 'list';
-                    window.hotkeyManager.solveHistoryIndex = -1;
-                    window.hotkeyManager._clearAllFocus();
-                    // Re-focus the active session item
-                    setTimeout(() => {
-                        const items = window.hotkeyManager._getSessionItems();
-                        const activeIdx = items.findIndex(i => i.classList.contains('active'));
-                        window.hotkeyManager.sessionListIndex = activeIdx >= 0 ? activeIdx : 0;
-                        if (window.hotkeyManager.kbNavActive) {
-                            window.hotkeyManager._focusSessionItem(window.hotkeyManager.sessionListIndex);
-                        }
-                    }, 50);
-                }
-            };
-        }
+    // A phone shows either the list or one session; a computer both.
+    _showSessionsPage(page) {
+        DOM('sessionsOverlay').dataset.page = page;
+    }
+
+    _initSessionsUI() {
+        DOM('newSessionBtn').addEventListener('click', () => this.createNewSession());
+        DOM('sessionsBackBtn').addEventListener('click', () => {
+            this.setSolveSelection(false);
+            this._showSessionsPage('list');
+        });
+        DOM('sessionMenuBtn').addEventListener('click', () => this._openSessionMenu());
+        DOM('sessionSwitchBtn').addEventListener('click', () => this._openSessionSwitcher());
+        DOM('newSessionCreate').addEventListener('click', () => this._createSessionFromForm());
+        DOM('newSessionCancel').addEventListener('click', () => DOM('newSessionOverlay').classList.remove('visible'));
+        DOM('newSessionName').addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing) this._createSessionFromForm();
+        });
+    }
+
+    // Rarely needed actions of the chosen session
+    _openSessionMenu() {
+        const session = this.sessions[this.currentSessionId], fixed = !!session.isDefault;
+        AppWindows.openMenu(DOM('sessionMenuBtn'), [
+            { label: tr('rename'), icon: 'pencil-line', disabled: fixed, run: () => this.renameSession() },
+            { label: tr('exportSession'), icon: 'download-simple', disabled: !session.solves.length, run: () => this.exportSessionCSV() },
+            { label: tr('resetSession'), icon: 'arrow-counter-clockwise', disabled: !session.solves.length, danger: true, separator: true, run: () => this.resetCurrentSession() },
+            { label: tr('deleteSession'), icon: 'trash', disabled: fixed, danger: true, run: () => this.deleteCurrentSession() }
+        ]);
+    }
+
+    // The button above the scramble: another session in two presses
+    _openSessionSwitcher() {
+        const sessions = Object.entries(this.sessions).filter(([, session]) => session && typeof session === 'object');
+        AppWindows.openMenu(DOM('sessionSwitchBtn'), [
+            ...sessions.map(([id, session]) => ({
+                label: this._sessionLabel(session),
+                note: `${this._puzzleLabel(session)} · ${session.solves?.length || 0}`,
+                active: id === this.currentSessionId,
+                run: () => { if (id !== this.currentSessionId) this.switchSession(id); }
+            })),
+            { label: tr('newSession'), icon: 'plus', separator: true, run: () => this.createNewSession() },
+            { label: tr('allSessions'), icon: 'folders', run: () => this.openSessions() }
+        ], { title: tr('sessionsTitle'), className: 'session-switch-menu' });
+    }
+
+    _updateSessionSwitchBtn() {
+        const session = this.sessions[this.currentSessionId];
+        if (!session) return;
+        DOM('sessionSwitchName').textContent = this._sessionLabel(session);
+        DOM('sessionSwitchPuzzle').textContent = this._puzzleLabel(session);
+    }
+
+    _puzzleLabel(session) {
+        return ScrambleGenerator.getLabel(session.discipline || '3x3').replace(' Cube', '');
     }
 
     _sessionLabel(session) {
@@ -232,27 +261,23 @@ extendClass(CubeTimer, class {
                 item.classList.add('no-session');
             }
 
-            const icon = session.isDefault ? '○' : '●';
             const count = session.solves.length;
-            const discipline = session.discipline || '3x3';
-            const disciplineLabel = ScrambleGenerator.getLabel(discipline);
-            // Show short label: strip " Cube" suffix for compactness
-            const shortLabel = disciplineLabel.replace(' Cube', '');
+            const shortLabel = this._puzzleLabel(session);
             const displayName = this._sessionLabel(session);
             const countTemplate = sessionTranslations.solvesCount || '{n} solves';
             const countLabel = countTemplate.replace('{n}', count);
 
             item.innerHTML = `
                 <div class="session-item-name">
-                    <span class="session-item-icon">${icon}</span>
-                    <span>${escapeHtml(displayName)}</span>
+                    <span class="session-item-text">${escapeHtml(displayName)}</span>
                     <span class="session-discipline-badge">${shortLabel}</span>
                 </div>
                 <div class="session-item-count">${countLabel}</div>
             `;
 
             item.onclick = () => {
-                this.switchSession(sessionId);
+                if (sessionId !== this.currentSessionId) this.switchSession(sessionId);
+                this._showSessionsPage('details');
             };
 
             container.appendChild(item);
@@ -265,18 +290,15 @@ extendClass(CubeTimer, class {
             return;
         }
         this.currentSessionId = sessionId;
+        this._historyLimit = 0;
+        this.setSolveSelection(false);
+        this.hideNewBestIndicator();
         this.saveSessions();
-        this.renderSessionsList();
-        this.updateSessionDetails();
+        this.refreshSessionsWindow();
         this.updateUI();
 
         // Generate scramble for new session's discipline
         this.generateScramble();
-
-        // Update solve history if it's open
-        if (!DOM('solveHistorySection').classList.contains('hidden')) {
-            this.populateSolveHistory();
-        }
 
         // Honest Mode is per-session: reflect whichever session we just
         // switched to, and (re)start/stop the countdown ticker accordingly.
@@ -297,18 +319,18 @@ extendClass(CubeTimer, class {
         session.subsessions = Array.isArray(session.subsessions) ? session.subsessions : [];
 
         document.getElementById('sessionDetailsTitle').textContent = this._sessionLabel(session);
-        document.getElementById('sessionDetailsSubtitle').textContent = session.isDefault
-            ? sessionTranslations.defaultSession
-            : sessionTranslations.solvesCount.replace('{n}', session.solves.length);
+        document.getElementById('sessionDetailsSubtitle').textContent = this._puzzleLabel(session)
+            + (session.isDefault ? ` · ${sessionTranslations.defaultSession}` : '');
 
         const solves = session.solves;
         const validSolves = solves.filter(s => !s.dnf);
         const best = validSolves.length > 0 ? Math.min(...validSolves.map(s => s.time + (s.penalty || 0))) : null;
-        const ao5 = this.calculateAverageForSession(solves, 5);
-        const ao12 = this.calculateAverageForSession(solves, 12);
-        const ao100 = this.calculateAverageForSession(solves, 100);
-        const avg = validSolves.length > 0 ?
-            validSolves.reduce((sum, s) => sum + s.time + (s.penalty || 0), 0) / validSolves.length : null;
+        // The same solves count here as on the main screen and in the statistics
+        const counted = this._countedSolves();
+        const ao5 = this.calculateAverageForSession(counted, 5);
+        const ao12 = this.calculateAverageForSession(counted, 12);
+        const ao100 = this.calculateAverageForSession(counted, 100);
+        const avg = this.calculateSessionAverage();
 
         DOM('sessionSolves').textContent = solves.length;
         document.getElementById('sessionBest').textContent = best !== null ? this.formatTime(best) : '--';
@@ -316,11 +338,6 @@ extendClass(CubeTimer, class {
         document.getElementById('sessionAo12').textContent = ao12 !== null ? this.formatTime(ao12) : '--';
         document.getElementById('sessionAo100').textContent = ao100 !== null ? this.formatTime(ao100) : '--';
         document.getElementById('sessionAvg').textContent = avg !== null ? this.formatTime(avg) : '--';
-
-        // Enable/disable buttons
-        const isDefault = session.isDefault;
-        DOM('renameSessionBtn').disabled = isDefault;
-        DOM('deleteSessionBtn').disabled = isDefault;
     }
 
     calculateAverageForSession(solves, count) {
@@ -329,107 +346,76 @@ extendClass(CubeTimer, class {
     }
 
     createNewSession() {
-        // Show custom modal instead of prompt()
-        const overlay = document.getElementById('newSessionOverlay');
-        const nameInput = document.getElementById('newSessionName');
-        const disciplineSelect = document.getElementById('newSessionDiscipline');
-        const createBtn = document.getElementById('newSessionCreate');
-        const cancelBtn = document.getElementById('newSessionCancel');
-
-        // Pre-fill default name
-        nameInput.value = `${tr('sessionDefaultName')} ${Object.keys(this.sessions).length}`;
-        disciplineSelect.value = '3x3';
-
-        overlay.classList.add('visible');
-        setTimeout(() => nameInput.focus(), 60);
-
-        const doCreate = () => {
-            const name = nameInput.value.trim();
-            if (!name) { nameInput.focus(); return; }
-            const discipline = disciplineSelect.value;
-
-            const id = 'session-' + Date.now();
-            this.sessions[id] = {
-                id,
-                name,
-                solves: [],
-                isDefault: false,
-                discipline,
-                createdAt: Date.now()
-            };
-
-            overlay.classList.remove('visible');
-            cleanup();
-            this.switchSession(id);
-        };
-
-        const doCancel = () => {
-            overlay.classList.remove('visible');
-            cleanup();
-        };
-
-        const onKey = (e) => {
-            if (e.key === 'Enter') doCreate();
-            if (e.key === 'Escape') doCancel();
-        };
-
-        createBtn.addEventListener('click', doCreate);
-        cancelBtn.addEventListener('click', doCancel);
-        document.addEventListener('keydown', onKey);
-
-        const cleanup = () => {
-            createBtn.removeEventListener('click', doCreate);
-            cancelBtn.removeEventListener('click', doCancel);
-            document.removeEventListener('keydown', onKey);
-        };
+        DOM('newSessionName').value = `${tr('sessionDefaultName')} ${Object.keys(this.sessions).length}`;
+        DOM('newSessionDiscipline').value = this.sessions[this.currentSessionId]?.discipline || '3x3';
+        DOM('newSessionOverlay').classList.add('visible');
+        setTimeout(() => { DOM('newSessionName').focus(); DOM('newSessionName').select(); }, 60);
     }
 
-    renameSession() {
-        const session = this.sessions[this.currentSessionId];
-        if (session.isDefault) return;
+    _createSessionFromForm() {
+        const name = DOM('newSessionName').value.trim();
+        if (!name) { DOM('newSessionName').focus(); return; }
+        const id = 'session-' + Date.now();
+        this.sessions[id] = {
+            id,
+            name,
+            solves: [],
+            isDefault: false,
+            discipline: DOM('newSessionDiscipline').value,
+            createdAt: Date.now()
+        };
+        DOM('newSessionOverlay').classList.remove('visible');
+        this.switchSession(id);
+        this._showSessionsPage('details');
+    }
 
-        const newName = prompt(tr('promptSessionName'), session.name)?.trim();
-        if (!newName) return;
+    async renameSession() {
+        const id = this.currentSessionId;
+        if (this.sessions[id].isDefault) return;
+        const newName = (await AppWindows.prompt(tr('promptSessionName'), this.sessions[id].name, { okText: tr('authChangeNicknameSaveBtn') }))?.trim();
+        const session = this.sessions[id];
+        if (!newName || !session) return;
 
         session.name = newName;
         this.saveSessions();
-        this.renderSessionsList();
-        this.updateSessionDetails();
+        this.refreshSessionsWindow();
+        this._updateSessionSwitchBtn();
     }
 
-    resetCurrentSession() {
-        const session = this.sessions[this.currentSessionId];
-        if (!confirm(tr('confirmResetSession', { name: this._sessionLabel(session), n: session.solves.length }))) return;
+    async resetCurrentSession() {
+        const id = this.currentSessionId, before = this.sessions[id];
+        const agreed = await AppWindows.confirm(tr('confirmResetSession', { name: this._sessionLabel(before), n: before.solves.length }), { okText: tr('resetSession'), danger: true });
+        AppWindows.finishUndo();
+        const session = this.sessions[id];
+        if (!agreed || !session) return;
 
         // Cloud-friendly reset: one metadata write instead of one delete per solve.
         if (window.AppSync?.resetSessionSolves) window.AppSync.resetSessionSolves(session); else session.solves = [];
+        this.hideNewBestIndicator();
         this.saveSessions();
-        this.renderSessionsList();
-        this.updateSessionDetails();
+        this.refreshSessionsWindow();
         this.updateUI();
     }
 
-    deleteCurrentSession() {
-        const session = this.sessions[this.currentSessionId];
-        if (session.isDefault) return;
-
-        if (!confirm(tr('confirmDeleteSession', { name: this._sessionLabel(session), n: session.solves.length }))) return;
+    async deleteCurrentSession() {
+        const id = this.currentSessionId, before = this.sessions[id];
+        if (before.isDefault) return;
+        const agreed = await AppWindows.confirm(tr('confirmDeleteSession', { name: this._sessionLabel(before), n: before.solves.length }), { okText: tr('deleteSession'), danger: true });
+        AppWindows.finishUndo();
+        const session = this.sessions[id];
+        if (!agreed || !session) return;
 
         const removedSolveCount = (session.solves || []).length;
-        delete this.sessions[this.currentSessionId];
-        if (window.SyncTombstones) window.SyncTombstones.addDeletedSession(this.currentSessionId, removedSolveCount);
-        this.currentSessionId = 'no-session';
-        this.saveSessions();
-        this.renderSessionsList();
-        this.updateSessionDetails();
-        this.updateUI();
-        DOM('sessionsOverlay').classList.remove('visible');
+        delete this.sessions[id];
+        if (window.SyncTombstones) window.SyncTombstones.addDeletedSession(id, removedSolveCount);
+        this.switchSession('no-session');
+        this._showSessionsPage('list');
     }
 
     exportSessionCSV() {
         const session = this.sessions[this.currentSessionId];
         if (session.solves.length === 0) {
-            alert(tr('nothingToExport'));
+            AppWindows.notice(tr('nothingToExport'));
             return;
         }
 
@@ -469,16 +455,5 @@ extendClass(CubeTimer, class {
         a.download = `${session.name.replace(/[^\p{L}\p{N}]+/gu, '_')}-${Date.now()}.csv`;
         a.click();
         URL.revokeObjectURL(url);
-    }
-
-    resetSession() {
-        const session = this.sessions[this.currentSessionId];
-        if (confirm(tr('confirmResetSession', { name: this._sessionLabel(session), n: session.solves.length }))) {
-            if (window.AppSync?.resetSessionSolves) window.AppSync.resetSessionSolves(session); else session.solves = [];
-            this.hideNewBestIndicator();
-            this.saveSessions();
-            this.updateUI();
-            DOM('settingsOverlay').classList.remove('visible');
-        }
     }
 });

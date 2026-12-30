@@ -163,6 +163,30 @@ const SyncTombstones = {
         AppStorage.setJSON('deletedSolveIds', list);
         adjustLocalCountBaseline(-1);
     },
+    // A solve deleted a moment ago, while "Undo" is still on the screen: every
+    // sync treats it as deleted, but nothing is written down or sent yet.
+    _held: new Map(), // id -> { pending, uid }
+    holdSolve(id) {
+        const pending = PendingSync.getPendingSolves().find(e => e.id === id);
+        this._held.set(id, { pending, uid: AppStorage.getRaw('lastSyncedUid') });
+        adjustLocalCountBaseline(-1);
+    },
+    // Ends the waiting. False: the data belongs to another account by now.
+    _releaseSolve(id) {
+        const held = this._held.get(id);
+        this._held.delete(id);
+        if (!held || held.uid !== AppStorage.getRaw('lastSyncedUid')) return false;
+        adjustLocalCountBaseline(1);
+        // A sync in between has dropped it from the queue
+        if (held.pending) PendingSync.addPendingSolves([{ ...held.pending, isNew: held.pending.isNew && !held.pending.sent }]);
+        return true;
+    },
+    restoreSolve(id) { return this._releaseSolve(id); },
+    commitSolve(id) {
+        if (!this._releaseSolve(id)) return;
+        this.addDeletedSolve(id);
+        window.AppSync?.pushSolveDelete(id);
+    },
     // removedSolveCount: how many solves disappeared together with the session
     // (keeps the local-count baseline honest, see adjustLocalCountBaseline).
     addDeletedSession(id, removedSolveCount = 0) {
@@ -174,7 +198,7 @@ const SyncTombstones = {
         PendingSync.removePendingForSession(id);
     },
     getDeletedSolveIds() {
-        return new Set(AppStorage.getJSON('deletedSolveIds', []).map(x => x.id));
+        return new Set([...AppStorage.getJSON('deletedSolveIds', []).map(x => x.id), ...this._held.keys()]);
     },
     getDeletedSessionIds() {
         return new Set(AppStorage.getJSON('deletedSessionIds', []).map(x => x.id));
@@ -1045,8 +1069,7 @@ const AppSync = {
         }
         timer.rememberSessionMeta?.(); // what came from the cloud is not a local edit
         timer.saveSessions();
-        timer.renderSessionsList?.();
-        timer.updateSessionDetails?.();
+        timer.refreshSessionsWindow?.();
         timer.updateUI();
 
         // Keep the header's "logged in as ..." nickname fresh after a
@@ -1480,3 +1503,4 @@ function authFirebaseErrorMessage(code, lang) {
 }
 
 window.authFirebaseErrorMessage = authFirebaseErrorMessage;
+

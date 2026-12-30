@@ -34,12 +34,12 @@ extendClass(CubeTimer, class {
 
         const targetTimeSave = document.getElementById('targetTimeSave');
         if (targetTimeSave) {
-            targetTimeSave.addEventListener('click', () => {
+            targetTimeSave.addEventListener('click', async () => {
                 const enabled = targetTimeToggle.classList.contains('active');
                 const parsed = this._parseGoalTimeInput(targetTimeInput.value);
 
                 if (enabled && !parsed) {
-                    alert(tr('invalidTime'));
+                    AppWindows.notice(tr('invalidTime'));
                     return;
                 }
 
@@ -48,7 +48,7 @@ extendClass(CubeTimer, class {
                 // and often means someone meant to type something shorter.
                 // Double-check before saving instead of silently accepting it.
                 if (enabled && parsed && parsed.time > 300) {
-                    if (!confirm(tr('goalTooBig', { time: this.formatTime(parsed.time) }))) return;
+                    if (!await AppWindows.confirm(tr('goalTooBig', { time: this.formatTime(parsed.time) }))) return;
                 }
 
                 const s = window.settingsManager.settings;
@@ -102,7 +102,7 @@ extendClass(CubeTimer, class {
             honestModeStart.addEventListener('click', () => {
                 const parsed = this._parseHonestModeMinutes(honestModeMinutesInput.value);
                 if (!parsed || parsed.time <= 0) {
-                    alert(tr('honestModeMinutesPrompt'));
+                    AppWindows.notice(tr('honestModeMinutesPrompt'));
                     return;
                 }
                 this.startHonestMode(parsed.time);
@@ -220,7 +220,7 @@ extendClass(CubeTimer, class {
     }
 
     _honestModeLockedAlert() {
-        alert(tr('honestModeLocked'));
+        AppWindows.notice(tr('honestModeLocked'));
     }
 
     _honestModeSessionLabel(count) {
@@ -250,9 +250,7 @@ extendClass(CubeTimer, class {
 
         this.saveSessions();
         if (window.sessionsManager) {
-            window.sessionsManager.populateSolveHistory();
-            window.sessionsManager.renderSubsessionStats();
-            window.sessionsManager.renderSubsessionPie();
+            window.sessionsManager.refreshSessionsWindow();
         }
         this._updateHonestModeBtn();
         this._startHonestModeTicker();
@@ -272,7 +270,7 @@ extendClass(CubeTimer, class {
             this._honestModeInterval = null;
         }
         this._updateHonestModeBtn();
-        if (window.sessionsManager) window.sessionsManager.populateSolveHistory();
+        this.refreshSessionsWindow();
     }
 
     _startHonestModeTicker() {

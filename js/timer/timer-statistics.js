@@ -4,57 +4,106 @@
 
 extendClass(CubeTimer, class {
     openStatistics() {
-        // Update summary stats
-        const best = this.getBestTime();
-        const bestAo5 = this.getBestAverage(5);
-        const bestAo12 = this.getBestAverage(12);
-        const bestAo100 = this.getBestAverage(100);
-        const sessionAvg = this.calculateSessionAverage();
-
-        document.getElementById('statBestSingle').textContent = best !== null ? this.formatTime(best) : '--';
-        document.getElementById('statBestAo5').textContent = bestAo5 !== null ? this.formatTime(bestAo5) : '--';
-        document.getElementById('statBestAo12').textContent = bestAo12 !== null ? this.formatTime(bestAo12) : '--';
-        document.getElementById('statBestAo100').textContent = bestAo100 !== null ? this.formatTime(bestAo100) : '--';
-        document.getElementById('statSessionAvg').textContent = sessionAvg !== null ? this.formatTime(sessionAvg) : '--';
-        document.getElementById('statTotalSolves').textContent = this.solves.length;
-
-        // Update detail stats
-        const validSolves = this.solves.filter(s => !s.dnf);
-        const worst = validSolves.length > 0 ? validSolves.reduce((max, s) => Math.max(max, CubeStats.result(s)), 0) : null;
-        const dnfCount = this.solves.filter(s => s.dnf).length;
-        const penaltyCount = this.solves.filter(s => s.penalty).length;
-
-        document.getElementById('detailBestSolve').textContent = best !== null ? this.formatTime(best) : '--';
-        document.getElementById('detailWorstSolve').textContent = worst !== null ? this.formatTime(worst) : '--';
-        document.getElementById('detailDNFs').textContent = dnfCount;
-        document.getElementById('detailPenalties').textContent = penaltyCount;
-        document.getElementById('detailMean').textContent = sessionAvg !== null ? this.formatTime(sessionAvg) : '--';
-
-        // Calculate standard deviation
-        if (validSolves.length > 1) {
-            const times = validSolves.map(s => s.time + (s.penalty || 0));
-            const mean = times.reduce((a, b) => a + b, 0) / times.length;
-            const variance = times.reduce((sum, time) => sum + Math.pow(time - mean, 2), 0) / times.length;
-            const stdDev = Math.sqrt(variance);
-            DOM('detailStdDev').textContent = this.formatTime(stdDev);
-        } else {
-            DOM('detailStdDev').textContent = '--';
-        }
-
-        // Render charts
-        // Reset zoom state on each open so full view is shown
-        window.chartZoomState = null;
-        this.renderProgressChart();
-        this.renderHistogram();
-        this.renderTrend();
-        this.renderHeatmap();
-        this.renderSubsessionStats();
-        this.renderPenaltyPie();
-        this.renderDisciplinePie();
-        this.renderSubsessionPie();
-
-        // Show modal
+        this._initStatisticsUI();
+        // Always starts from the current session; the period stays as it was
+        const select = DOM('statsSession');
+        select.replaceChildren(...Object.entries(this.sessions).filter(([, session]) => session).map(([id, session]) => {
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = `${this._sessionLabel(session)} · ${this._puzzleLabel(session)}`;
+            return option;
+        }));
+        select.value = this._statsSessionId = this.currentSessionId;
+        window.chartZoomState = null; // the whole chart, not the part seen last time
         DOM('statisticsOverlay').classList.add('visible');
+        this._refreshStatistics();
+    }
+
+    _initStatisticsUI() {
+        if (this._statsTab) return;
+        this._statsTab = 'overview';
+        const filter = () => {
+            this._statsSessionId = DOM('statsSession').value;
+            window.chartZoomState = null;
+            this._refreshStatistics();
+        };
+        DOM('statsSession').addEventListener('change', filter);
+        DOM('statsPeriod').addEventListener('change', filter);
+        DOM('statsTabs').addEventListener('click', event => {
+            const tab = event.target.closest('[data-stats-tab]');
+            if (!tab) return;
+            this._statsTab = tab.dataset.statsTab;
+            document.querySelector('.statistics-content').scrollTop = 0;
+            this._refreshStatistics();
+        });
+        window.addEventListener('languagechange', () => this._refreshStatistics());
+    }
+
+    // The session chosen in the statistics window
+    _statSession() {
+        return this.sessions[this._statsSessionId] || this.sessions[this.currentSessionId];
+    }
+
+    _statPeriodStart() {
+        const period = DOM('statsPeriod').value;
+        if (period === 'all') return 0;
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        if (period !== 'today') start.setDate(start.getDate() - Number(period) + 1);
+        return start.getTime();
+    }
+
+    // Draws the open page; charts need a visible place to measure themselves.
+    _refreshStatistics() {
+        if (!DOM('statisticsOverlay').classList.contains('visible')) return;
+        const from = this._statPeriodStart();
+        this._statSolves = (this._statSession()?.solves || []).filter(solve => !from || (solve.timestamp || 0) >= from);
+
+        document.querySelectorAll('[data-stats-tab]').forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.statsTab === this._statsTab);
+            tab.setAttribute('aria-selected', tab.dataset.statsTab === this._statsTab);
+        });
+        document.querySelectorAll('[data-stats-page]').forEach(page => page.classList.toggle('hidden', page.dataset.statsPage !== this._statsTab));
+        // The period says nothing about subsessions
+        DOM('statsPeriod').disabled = this._statsTab === 'subsessions';
+
+        if (this._statsTab === 'overview') {
+            this.renderStatSummary();
+            this.renderTrend();
+        } else if (this._statsTab === 'charts') {
+            this.renderProgressChart();
+            this.renderHistogram();
+            this.renderHeatmap();
+            this.renderDisciplinePie();
+        } else {
+            this.renderSubsessionStats();
+            this.renderSubsessionPie();
+        }
+    }
+
+    renderStatSummary() {
+        const solves = this._statSolves, excluded = this._getExcludedSolveIds(this._statSession());
+        const counted = solves.filter(solve => !excluded.has(solve.id));
+        const mean = list => list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : null;
+        const show = (id, value) => { DOM(id).textContent = value !== null ? this.formatTime(value) : '--'; };
+
+        show('statBestSingle', this.getBestTime(solves));
+        show('statBestAo5', this.getBestAverage(5, counted));
+        show('statBestAo12', this.getBestAverage(12, counted));
+        show('statBestAo100', this.getBestAverage(100, counted));
+        show('statSessionAvg', mean(counted.filter(solve => !solve.dnf).map(CubeStats.result)));
+        DOM('statTotalSolves').textContent = solves.length;
+
+        const times = solves.filter(solve => !solve.dnf).map(CubeStats.result), average = mean(times);
+        show('detailWorstSolve', times.length ? times.reduce((a, b) => Math.max(a, b)) : null);
+        show('detailStdDev', times.length > 1 ? Math.sqrt(mean(times.map(time => (time - average) ** 2))) : null);
+
+        const dnf = solves.filter(solve => solve.dnf).length, plusTwo = solves.filter(solve => !solve.dnf && solve.penalty).length;
+        const parts = { clean: solves.length - dnf - plusTwo, plusTwo, dnf };
+        DOM('detailClean').textContent = parts.clean;
+        DOM('detailPenalties').textContent = plusTwo;
+        DOM('detailDNFs').textContent = dnf;
+        document.querySelectorAll('#penaltyBar [data-part]').forEach(part => { part.style.flexGrow = parts[part.dataset.part]; });
     }
 
     renderProgressChart() {
@@ -66,7 +115,7 @@ extendClass(CubeTimer, class {
         }
 
         // Oldest solve first. Averages belong to the solve that completes them.
-        const results = this.solves.map(CubeStats.result); // newest first
+        const results = this._statSolves.map(CubeStats.result); // newest first
         const labels = results.map((_, i) => i + 1);
         const lines = [
             { toggle: 'toggleSingles', label: tr('singles'), color: '#60a5fa', fill: 'rgba(96, 165, 250, 0.1)', data: results.map(r => r === Infinity ? null : r) },
@@ -402,7 +451,7 @@ extendClass(CubeTimer, class {
             window.histogramChart.destroy();
         }
 
-        const validSolves = this.solves.filter(s => !s.dnf);
+        const validSolves = this._statSolves.filter(s => !s.dnf);
         if (validSolves.length === 0) {
             return;
         }
@@ -486,7 +535,7 @@ extendClass(CubeTimer, class {
         });
     }
 
-    // Shared helper for the three pie/doughnut charts below. `entries` is
+    // Shared helper for the pie/doughnut charts below. `entries` is
     // [{label, value, color}]; zero-value entries are dropped so the chart
     // and legend only ever show categories that actually occurred.
     _renderPieChart(canvasId, legendId, chartVarKey, entries) {
@@ -552,26 +601,7 @@ extendClass(CubeTimer, class {
         }
     }
 
-    // Chart 1: how many solves were clean vs +2 vs DNF, current session.
-    renderPenaltyPie() {
-        const t = (isRu())
-            ? window.translations?.ru : window.translations?.en;
-
-        let clean = 0, plusTwo = 0, dnf = 0;
-        for (const s of this.solves) {
-            if (s.dnf) dnf++;
-            else if (s.penalty) plusTwo++;
-            else clean++;
-        }
-
-        this._renderPieChart('penaltyPieCanvas', 'penaltyPieLegend', 'penaltyPieChart', [
-            { label: t?.pieClean || 'Clean', value: clean, color: '#22c55e' },
-            { label: t?.piePlusTwo || '+2', value: plusTwo, color: '#f59e0b' },
-            { label: t?.pieDnf || 'DNF', value: dnf, color: '#ef4444' }
-        ]);
-    }
-
-    // Chart 2: how many solves went to each puzzle/discipline, across ALL
+    // How many solves went to each puzzle/discipline, across ALL
     // sessions (a session is one discipline, so this aggregates session solve
     // counts grouped by each session's discipline).
     renderDisciplinePie() {
@@ -601,11 +631,11 @@ extendClass(CubeTimer, class {
         this._renderPieChart('disciplinePieCanvas', 'disciplinePieLegend', 'disciplinePieChart', entries);
     }
 
-    // Chart 3: how many of the current session's solves fall into each
+    // How many solves of the session fall into each
     // subsession (reusing each subsession's own color), plus a remainder
     // slice for solves that aren't tagged into any subsession at all.
     renderSubsessionPie() {
-        const session = this.sessions[this.currentSessionId];
+        const session = this._statSession();
         const subsessions = session?.subsessions || [];
         const block = document.getElementById('subsessionPieBlock');
         if (!block) return;
@@ -637,7 +667,7 @@ extendClass(CubeTimer, class {
     }
 
     renderTrend() {
-        const validSolves = this.solves.filter(s => !s.dnf).map(s => s.time + (s.penalty || 0));
+        const validSolves = this._statSolves.filter(s => !s.dnf).map(s => s.time + (s.penalty || 0));
         const arrowEl   = document.getElementById('trendArrow');
         const percentEl = document.getElementById('trendPercent');
         const labelEl   = document.getElementById('trendLabel');
@@ -716,7 +746,7 @@ extendClass(CubeTimer, class {
         // Build hourly buckets
         const hourBuckets = Array.from({ length: 24 }, () => ({ sum: 0, count: 0 }));
 
-        this.solves.forEach(s => {
+        this._statSolves.forEach(s => {
             if (s.dnf || !s.timestamp) return;
             const d = new Date(s.timestamp + offset * 3600000);
             const h = d.getHours();

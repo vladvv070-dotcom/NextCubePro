@@ -41,10 +41,15 @@
     
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --custom-accent: #4a9eff;
+
+    /* Anybody has no Cyrillic, those letters come from Manrope.
+       One font for the main screen and all windows; digits are Manrope. */
+    --font-ui: 'Anybody', 'Manrope', sans-serif;
+    --font-digits: 'Manrope', sans-serif;
 }
 
 body {
-    font-family: 'Anybody', sans-serif;
+    font-family: var(--font-ui);
     background: linear-gradient(135deg, #0a0e1a 0%, #141928 50%, #1a2137 100%);
     background-attachment: fixed;
     color: var(--text-primary);

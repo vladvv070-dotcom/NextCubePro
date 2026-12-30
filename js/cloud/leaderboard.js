@@ -38,7 +38,6 @@
             this.el('leaderboardAverage')?.addEventListener('change',e=>{this.average=e.target.value;this.page=0;this.load();});
             this.el('leaderboardPrev')?.addEventListener('click',()=>{if(this.page){this.page--;this.load();}});
             this.el('leaderboardNext')?.addEventListener('click',()=>{this.page++;this.load();});
-            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&this.visible())this.close();});
         }
         visible(){return this.el('leaderboardOverlay')?.classList.contains('visible');}
         open(){

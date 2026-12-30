@@ -51,7 +51,7 @@
 }
 
 .sessions-title {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 1.8rem;
     font-weight: 700;
     color: #222222;
@@ -102,7 +102,7 @@
     border-radius: 10px;
     cursor: pointer;
     transition: all 0.2s ease;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.95rem;
     color: var(--text-secondary);
     background: var(--bg-card);
@@ -159,7 +159,7 @@ body:not(.light-theme) .session-item.active:hover {
 }
 
 .session-details-title {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 1.4rem;
     font-weight: 700;
     color: #222222;
@@ -167,7 +167,7 @@ body:not(.light-theme) .session-item.active:hover {
 }
 
 .session-details-subtitle {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.9rem;
     color: #6b7280;
     margin-bottom: 2rem;
@@ -189,7 +189,7 @@ body:not(.light-theme) .session-item.active:hover {
 }
 
 .session-stat-label {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.75rem;
     font-weight: 600;
     color: #6b7280;
@@ -199,7 +199,7 @@ body:not(.light-theme) .session-item.active:hover {
 }
 
 .session-stat-value {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 1.3rem;
     font-weight: 700;
     color: #222222;
@@ -215,10 +215,6 @@ body:not(.light-theme) .session-item.active:hover {
     transform: scale(1.05);
 }
 
-body.light-theme .session-stat-value.clickable:hover {
-    color: var(--accent-primary);
-}
-
 .session-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -226,7 +222,7 @@ body.light-theme .session-stat-value.clickable:hover {
 }
 
 .session-action-btn {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.9rem;
     font-weight: 600;
     padding: 0.75rem 1.5rem;
@@ -234,38 +230,6 @@ body.light-theme .session-stat-value.clickable:hover {
     border: none;
     cursor: pointer;
     transition: all 0.2s ease;
-}
-
-.session-action-btn.primary {
-    background: var(--accent-primary);
-    color: white;
-}
-
-.session-action-btn.primary:hover {
-    background: #3a8eef;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.4);
-}
-
-.session-action-btn.secondary {
-    background: rgba(74, 158, 255, 0.12);
-    color: var(--text-primary);
-}
-
-.session-action-btn.secondary:hover {
-    background: rgba(74, 158, 255, 0.22);
-    transform: translateY(-2px);
-}
-
-.session-action-btn.danger {
-    background: #ef4444;
-    color: white;
-}
-
-.session-action-btn.danger:hover {
-    background: #dc2626;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
 }
 
 .session-action-btn:disabled,
@@ -296,7 +260,7 @@ body.light-theme .session-stat-value.clickable:hover {
 }
 
 .solve-history-title {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--text-primary);
@@ -331,7 +295,7 @@ body.light-theme .session-stat-value.clickable:hover {
 .solve-history-table {
     width: 100%;
     border-collapse: collapse;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
 }
 
 .solve-history-table thead th {
@@ -397,7 +361,7 @@ body.light-theme .session-stat-value.clickable:hover {
     padding: 0.5rem 1rem;
     border: none;
     border-radius: 6px;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -438,115 +402,4 @@ body.light-theme .session-stat-value.clickable:hover {
 
 .solve-action-btn.edit:hover {
     background: rgba(74, 158, 255, 0.2);
-}
-
-/* Light theme for Solve History */
-body.light-theme .solve-history-section {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-}
-
-body.light-theme .solve-history-header {
-    border-bottom-color: #e5e7eb;
-}
-
-body.light-theme .solve-history-title {
-    color: #111827;
-}
-
-body.light-theme .solve-history-close {
-    background: #f3f4f6;
-    color: #6b7280;
-}
-
-body.light-theme .solve-history-close:hover {
-    background: #e5e7eb;
-    color: #111827;
-}
-
-body.light-theme .solve-history-table thead th {
-    background: #f3f4f6;
-    color: #6b7280;
-    border-bottom-color: #d1d5db;
-}
-
-body.light-theme .solve-history-table tbody tr {
-    border-bottom-color: #f3f4f6;
-}
-
-body.light-theme .solve-history-table tbody tr:hover {
-    background: rgba(74, 158, 255, 0.05);
-}
-
-body.light-theme .solve-history-table tbody td {
-    color: #111827;
-}
-
-body.light-theme .solve-history-table tbody td:first-child {
-    color: #6b7280;
-}
-
-body.light-theme .solve-history-table .solve-scramble {
-    color: #6b7280;
-}
-
-/* Dark theme for Sessions modal */
-body:not(.light-theme) .sessions-modal {
-    background: rgba(26, 33, 55, 0.95);
-    backdrop-filter: blur(20px);
-}
-
-body:not(.light-theme) .sessions-header {
-    background: rgba(26, 33, 55, 0.95);
-    border-bottom-color: rgba(74, 158, 255, 0.2);
-}
-
-body:not(.light-theme) .sessions-title {
-    color: var(--text-primary);
-}
-
-body:not(.light-theme) .sessions-close {
-    background: rgba(74, 158, 255, 0.1);
-    color: var(--text-secondary);
-}
-
-body:not(.light-theme) .sessions-close:hover {
-    background: rgba(74, 158, 255, 0.2);
-    color: var(--text-primary);
-}
-
-body:not(.light-theme) .sessions-list {
-    background: rgba(20, 25, 40, 0.4);
-    border-right-color: rgba(74, 158, 255, 0.2);
-}
-
-body:not(.light-theme) .session-item {
-    background: rgba(26, 33, 55, 0.6);
-    border-color: rgba(74, 158, 255, 0.2);
-    color: var(--text-secondary);
-}
-
-body:not(.light-theme) .session-item:hover {
-    background: rgba(74, 158, 255, 0.1);
-}
-
-body:not(.light-theme) .session-details-title {
-    color: var(--text-primary);
-}
-
-body:not(.light-theme) .session-details-subtitle {
-    color: var(--text-secondary);
-}
-
-body:not(.light-theme) .session-stat-card {
-    background: rgba(20, 25, 40, 0.6);
-    border-color: rgba(74, 158, 255, 0.2);
-}
-
-body:not(.light-theme) .session-stat-label {
-    color: var(--text-secondary);
-}
-
-body:not(.light-theme) .session-stat-value {
-    color: var(--text-primary);
 }

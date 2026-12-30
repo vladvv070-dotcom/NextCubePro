@@ -65,6 +65,7 @@ extendClass(CubeTimer, class {
             if (!user) {
                 applyFirebaseAuthState(null);
                 DOM('authAccountOverlay')?.classList.remove('visible');
+                document.querySelector('[data-auth-tab="login"]').click();
                 DOM('authOverlay')?.classList.add('visible');
                 return;
             }
@@ -113,6 +114,7 @@ extendClass(CubeTimer, class {
                     DOM('authDeleteAccountView').classList.add('hidden');
                     DOM('authAccountOverlay').classList.add('visible');
                 } else {
+                    document.querySelector('[data-auth-tab="login"]').click();
                     DOM('authOverlay').classList.add('visible');
                 }
             });
@@ -305,12 +307,21 @@ extendClass(CubeTimer, class {
                 authDeleteAccountConfirmBtn.disabled = false;
             }
         });
-        const authCloseBtn = document.getElementById('authCloseBtn');
-        if (authCloseBtn) {
-            authCloseBtn.addEventListener('click', () => {
-                DOM('authOverlay').classList.remove('visible');
+        // "Log in" and "Sign up" are two pages; Enter presses the button of the open one
+        const showAuthPage = name => {
+            document.querySelectorAll('[data-auth-tab]').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.authTab === name);
+                tab.setAttribute('aria-selected', tab.dataset.authTab === name);
             });
-        }
+            document.querySelectorAll('[data-auth-page]').forEach(page => page.classList.toggle('hidden', page.dataset.authPage !== name));
+        };
+        DOM('authTabs').addEventListener('click', event => {
+            const tab = event.target.closest('[data-auth-tab]');
+            if (tab) showAuthPage(tab.dataset.authTab);
+        });
+        document.querySelectorAll('[data-auth-page]').forEach(page => page.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && event.target.matches('input')) page.querySelector('.new-session-btn.primary').click();
+        }));
         const authRegisterBtn = document.getElementById('authRegisterBtn');
         if (authRegisterBtn) {
             authRegisterBtn.addEventListener('click', () => {
@@ -417,7 +428,7 @@ extendClass(CubeTimer, class {
         if (authGoogleBtn) {
             authGoogleBtn.addEventListener('click', () => {
                 const lang = getLang();
-                const errEl = DOM('authRegError');
+                const errEl = DOM('authGoogleError');
                 const showErr = (msg) => { errEl.textContent = msg; errEl.classList.add('visible'); };
                 errEl.classList.remove('visible');
 
@@ -453,6 +464,7 @@ extendClass(CubeTimer, class {
         if (authWarningLoginBtn) {
             authWarningLoginBtn.addEventListener('click', () => {
                 DOM('authWarningOverlay')?.classList.remove('visible');
+                document.querySelector('[data-auth-tab="login"]').click();
                 DOM('authOverlay')?.classList.add('visible');
             });
         }

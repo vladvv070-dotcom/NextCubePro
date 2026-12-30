@@ -292,7 +292,7 @@ body.light-theme .timer-display.running {
     border: 1px solid rgba(120, 130, 160, 0.25);
     background: rgba(120, 130, 160, 0.08);
     color: var(--text-muted);
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -329,7 +329,7 @@ body.light-theme .timer-display.running {
 
 /* Honest Mode modal */
 .hm-desc {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.85rem;
     line-height: 1.45;
     color: var(--text-muted);
@@ -403,7 +403,7 @@ body.light-theme .timer-display.running {
 }
 
 .best-value {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--accent-success);
@@ -433,7 +433,7 @@ body.light-theme .timer-display.running {
     color: var(--text-secondary);
     padding: 0.8rem 1.2rem;
     border-radius: var(--border-radius-sm);
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
@@ -475,7 +475,7 @@ body.light-theme .timer-display.running {
     color: white;
     padding: 0.8rem 1.5rem;
     border-radius: var(--border-radius-sm);
-    font-family: 'Anybody', sans-serif;
+    font-family: var(--font-ui);
     font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
@@ -492,7 +492,7 @@ body.light-theme .timer-display.running {
 .session-stats {
     color: var(--text-muted);
     font-size: 0.9rem;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--font-ui);
     display: flex;
     gap: 2rem;
 }

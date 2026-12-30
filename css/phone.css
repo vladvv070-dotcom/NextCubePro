@@ -246,7 +246,7 @@
         min-height: 2.7em;
         margin: 0;
         padding: 0 6px;
-        font: 500 0.86rem/1.35 'Manrope', sans-serif;
+        font: 500 0.86rem/1.35 var(--font-ui);
     }
 
     /* ── Averages: one line. The rest is in the statistics window ── */
@@ -345,7 +345,7 @@
         border-radius: 0;
         background: none;
         color: var(--text-secondary);
-        font: 600 0.66rem/1.2 'Manrope', sans-serif;
+        font: 600 0.66rem/1.2 var(--font-ui);
         letter-spacing: 0;
         opacity: 1;
         transform: none;
@@ -399,7 +399,7 @@
         border-radius: 12px;
         background: color-mix(in srgb, var(--text-muted) 9%, transparent);
         color: var(--text-primary);
-        font: 600 0.8rem/1.25 'Manrope', sans-serif;
+        font: 600 0.8rem/1.25 var(--font-ui);
         white-space: normal;
     }
 

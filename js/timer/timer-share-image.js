@@ -20,9 +20,6 @@ extendClass(CubeTimer, class {
         };
         document.getElementById('exportImgClose')?.addEventListener('click', closeModal);
         document.getElementById('exportImgCancelBtn')?.addEventListener('click', closeModal);
-        DOM('exportImgOverlay')?.addEventListener('click', (e) => {
-            if (e.target === DOM('exportImgOverlay')) closeModal();
-        });
 
         document.querySelectorAll('.export-format-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -57,10 +54,10 @@ extendClass(CubeTimer, class {
                 const opt = document.createElement('option');
                 opt.value = s.id;
                 opt.textContent = `${this._sessionLabel(s)} (${tr('solvesCount', { n: s.solves.length })})`;
-                if (s.id === this.currentSessionId) opt.selected = true;
+                if (s.id === this._statSession().id) opt.selected = true;
                 sel.appendChild(opt);
             });
-            this._exportSessionId = this.currentSessionId;
+            this._exportSessionId = this._statSession().id;
         }
         DOM('exportImgOverlay').classList.remove('hidden');
         this._drawExportCard();

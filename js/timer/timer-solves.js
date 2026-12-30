@@ -10,7 +10,7 @@ extendClass(CubeTimer, class {
         this.saveSessions();
         this._maybeAutoExport();
         window.AppSync?.pushNewSolve(this.currentSessionId, solve);
-        if (DOM('solveHistorySection')?.classList.contains('hidden') === false) this.populateSolveHistory();
+        this.refreshSessionsWindow();
     }
 
     saveSolve(time, penalty = null) {
@@ -221,87 +221,96 @@ extendClass(CubeTimer, class {
         window.commentary.show(context);
     }
 
-    markDNF() {
-        if (this.solves.length === 0) return;
-
-        const currentSession = this.sessions[this.currentSessionId];
-        if (currentSession.solves[0].dnf && window.progression && !window.progression.useDnfInsurance()) return;
-        currentSession.solves[0].dnf = !currentSession.solves[0].dnf;
-        if (currentSession.solves[0].dnf) {
-            currentSession.solves[0].penalty = null;
-        }
-        currentSession.solves[0].updatedAt = Date.now();
-        this.hideNewBestIndicator();
+    // Saves a change of one solve, shows it everywhere and sends it to the cloud.
+    _changeSolve(solve, fields) {
+        Object.assign(solve, fields, { updatedAt: Date.now() });
+        if (solve === this.solves[0]) this.hideNewBestIndicator();
         this.saveSessions();
         this.updateUI();
-        if (window.AppSync) {
-            window.AppSync.pushSolveUpdate(currentSession.solves[0].id, {
-                dnf: currentSession.solves[0].dnf,
-                penalty: currentSession.solves[0].penalty,
-                updatedAt: currentSession.solves[0].updatedAt
-            });
-        }
+        this.refreshSessionsWindow();
+        const { time, dnf, penalty, updatedAt } = solve;
+        window.AppSync?.pushSolveUpdate(solve.id, { time, dnf, penalty, updatedAt });
+    }
 
-        // Trigger commentary for DNF
-        if (window.commentary && currentSession.solves[0].dnf) {
-            window.commentary.show({ isDNF: true });
-        }
+    // False if the penalty stays: taking one away costs an insurance from the shop.
+    toggleDNF(solve) {
+        if (solve.dnf && window.progression && !window.progression.useDnfInsurance()) return false;
+        this._changeSolve(solve, solve.dnf ? { dnf: false } : { dnf: true, penalty: null });
+        return true;
+    }
+
+    togglePlusTwo(solve) {
+        const remove = solve.penalty === 2;
+        if (remove && window.progression && !window.progression.useDnfInsurance()) return false;
+        this._changeSolve(solve, { dnf: false, penalty: remove ? null : 2 });
+        if (remove) window.dispatchEvent(new CustomEvent('progressionevent', { detail: { type: 'plusTwoRemoved' } }));
+        return true;
+    }
+
+    // Buttons and keys of the main screen: the last solve
+    markDNF() {
+        const solve = this.solves[0];
+        if (solve && this.toggleDNF(solve) && solve.dnf) window.commentary?.show({ isDNF: true });
     }
 
     addPenalty() {
-        if (this.solves.length === 0) return;
-        const currentSession = this.sessions[this.currentSessionId];
-        if (currentSession.solves[0].dnf) return;
-
-        const removedPlusTwo = currentSession.solves[0].penalty === 2;
-        if (removedPlusTwo && window.progression && !window.progression.useDnfInsurance()) return;
-        if (removedPlusTwo) {
-            currentSession.solves[0].penalty = null;
-        } else {
-            currentSession.solves[0].penalty = 2;
-        }
-        currentSession.solves[0].updatedAt = Date.now();
-        if (removedPlusTwo) {
-            window.dispatchEvent(new CustomEvent('progressionevent', { detail: { type: 'plusTwoRemoved' } }));
-        }
-        this.hideNewBestIndicator();
-        this.saveSessions();
-        this.updateUI();
-        if (window.AppSync) {
-            window.AppSync.pushSolveUpdate(currentSession.solves[0].id, {
-                penalty: currentSession.solves[0].penalty,
-                updatedAt: currentSession.solves[0].updatedAt
-            });
-        }
-
-        // Trigger commentary for +2
-        if (window.commentary && currentSession.solves[0].penalty === 2) {
-            window.commentary.show({ isPluTwo: true });
-        }
+        const solve = this.solves[0];
+        if (!solve || solve.dnf) return;
+        if (this.togglePlusTwo(solve) && solve.penalty === 2) window.commentary?.show({ isPluTwo: true });
     }
 
     deleteSolve() {
-        if (this.solves.length === 0) return;
+        const solve = this.solves[0];
+        if (solve && this.removeSolve(solve)) window.commentary?.show({ isDelete: true });
+    }
 
-        const currentSession = this.sessions[this.currentSessionId];
-        if (this._isSolveHonestLocked(currentSession, currentSession.solves[0])) {
+    // Deletes at once and offers "Undo"; the cloud hears of it only afterwards.
+    removeSolve(solve) {
+        const session = this.sessions[this.currentSessionId];
+        if (this._isSolveHonestLocked(session, solve)) {
             this._honestModeLockedAlert();
-            return;
+            return false;
         }
-
-        if (confirm(tr('confirmDeleteLast'))) {
-            const removed = currentSession.solves.shift();
-            if (removed && window.SyncTombstones) window.SyncTombstones.addDeletedSolve(removed.id);
+        AppWindows.finishUndo();
+        const index = session.solves.indexOf(solve);
+        if (index < 0) return false;
+        const sessionId = this.currentSessionId, nextId = session.solves[index + 1]?.id;
+        const showChange = () => {
             this.hideNewBestIndicator();
             this.saveSessions();
             this.updateUI();
-            if (removed && window.AppSync) window.AppSync.pushSolveDelete(removed.id);
+            this.refreshSessionsWindow();
+        };
 
-            // Trigger commentary for delete
-            if (window.commentary) {
-                window.commentary.show({ isDelete: true });
+        session.solves.splice(index, 1);
+        SyncTombstones.holdSolve(solve.id);
+        showChange();
+        AppWindows.offerUndo(tr('solveDeleted', { time: this.solveText(solve) }), {
+            onUndo: () => {
+                // Looked up again: a sync may have replaced the list meanwhile.
+                const solves = this.sessions[sessionId]?.solves;
+                if (!SyncTombstones.restoreSolve(solve.id) || !solves) return;
+                if (!solves.some(s => s.id === solve.id)) {
+                    const at = nextId ? solves.findIndex(s => s.id === nextId) : solves.length;
+                    solves.splice(at < 0 ? 0 : at, 0, solve);
+                }
+                showChange();
+            },
+            onDone: () => {
+                SyncTombstones.commitSolve(solve.id);
+                // Another open tab could have brought it back
+                const solves = this.sessions[sessionId]?.solves;
+                const back = solves?.findIndex(s => s.id === solve.id) ?? -1;
+                if (back >= 0) { solves.splice(back, 1); showChange(); }
             }
-        }
+        });
+        return true;
+    }
+
+    // "12.34", "12.34+2", "DNF(12.34)"
+    solveText(solve) {
+        const time = this.formatTime(solve.time);
+        return solve.dnf ? (solve.time ? `DNF(${time})` : 'DNF') : solve.penalty ? `${time}+2` : time;
     }
 
     // Parses time entered in the Edit prompt. Accepts:
@@ -357,44 +366,21 @@ extendClass(CubeTimer, class {
         return { dnf: false, time: totalSeconds };
     }
 
-    editSolve() {
-        if (this.solves.length === 0) return;
-
-        const currentSession = this.sessions[this.currentSessionId];
-        if (this._isSolveHonestLocked(currentSession, currentSession.solves[0])) {
+    async editSolve(solve = this.solves[0]) {
+        if (!solve) return;
+        if (this._isSolveHonestLocked(this.sessions[this.currentSessionId], solve)) {
             this._honestModeLockedAlert();
             return;
         }
-
-        const currentTime = currentSession.solves[0].dnf ? 'DNF' : this.formatTime(currentSession.solves[0].time);
-        const newTime = prompt(tr('promptNewTime'), currentTime);
-
-        if (newTime !== null) {
-            const parsed = this._parseTimeInput(newTime);
-            if (!parsed) {
-                alert(tr('invalidTime'));
-                return;
-            }
-            if (parsed.dnf) {
-                currentSession.solves[0].dnf = true;
-                currentSession.solves[0].penalty = null;
-            } else {
-                currentSession.solves[0].time = parsed.time;
-                currentSession.solves[0].dnf = false;
-                currentSession.solves[0].penalty = null;
-            }
-            currentSession.solves[0].updatedAt = Date.now();
-            this.hideNewBestIndicator();
-            this.saveSessions();
-            this.updateUI();
-            if (window.AppSync) {
-                window.AppSync.pushSolveUpdate(currentSession.solves[0].id, {
-                    time: currentSession.solves[0].time,
-                    dnf: currentSession.solves[0].dnf,
-                    penalty: currentSession.solves[0].penalty,
-                    updatedAt: currentSession.solves[0].updatedAt
-                });
-            }
+        const text = await AppWindows.prompt(tr('promptNewTime'), solve.dnf ? 'DNF' : this.formatTime(solve.time), { okText: tr('authChangeNicknameSaveBtn') });
+        if (text === null) return;
+        const parsed = this._parseTimeInput(text);
+        if (!parsed) {
+            AppWindows.notice(tr('invalidTime'));
+            return;
         }
+        // A sync may have replaced the object while the person was typing.
+        const current = this.solves.find(s => s.id === solve.id);
+        if (current) this._changeSolve(current, parsed.dnf ? { dnf: true, penalty: null } : { time: parsed.time, dnf: false, penalty: null });
     }
 });
