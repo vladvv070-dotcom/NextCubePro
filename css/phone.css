@@ -407,14 +407,17 @@
         position: relative;
     }
 
+    /* On the edge of the button, never over its text */
     .fire-menu-soon {
         position: absolute;
-        top: 4px;
-        right: 5px;
-        font-size: 8px;
+        top: -7px;
+        right: 6px;
+        background: var(--bg-tertiary);
+        font-size: 9px;
     }
 
-    .fire-menu-item:last-child {
+    /* The third of its section: no hole beside it */
+    #fireMenuAlgsTrainer {
         grid-column: 1 / -1;
     }
 
@@ -545,6 +548,19 @@
     }
 }
 
+/* The whole hint in one line where it fits, otherwise two even lines */
+@media (max-width: 374px) {
+    .timer-hint {
+        font-size: 0.58rem;
+        letter-spacing: 0.02em;
+        text-wrap: balance;
+    }
+
+    .timer-container {
+        padding-inline: 0.5rem;
+    }
+}
+
 /* The narrowest phones: only the icon of the account */
 @media (max-width: 350px) {
     .bottom-left-buttons .auth-profile-btn {
@@ -660,12 +676,28 @@
     }
 
     .fire-menu-dropdown {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 6px 8px;
         max-width: 760px;
+        max-height: calc(100dvh - var(--menu-height) - var(--safe-bottom) - 14px);
     }
 
+    /* Every section fills its row: three, four and two buttons */
     .fire-menu-item {
-        min-height: 42px;
+        grid-column: span 3;
+        min-height: 40px;
+        padding-block: 4px;
+    }
+
+    #targetTimeBtn,
+    #honestModeBtn,
+    #fireMenuAlgsTrainer {
+        grid-column: span 4;
+    }
+
+    #fireMenuBluetooth,
+    #fireMenuImportExport {
+        grid-column: span 6;
     }
 }
 

@@ -681,6 +681,10 @@ extendClass(CubeTimer, class {
 
         if (!arrowEl) return;
 
+        const n = Math.max(10, Math.min(50, Math.floor(validSolves.length / 2)));
+        if (firstLblEl) firstLblEl.textContent = t?.trendFirst?.replace('{n}', n) || `First ${n} avg`;
+        if (lastLblEl)  lastLblEl.textContent  = t?.trendLast?.replace('{n}', n)  || `Last ${n} avg`;
+
         if (validSolves.length < 20) {
             arrowEl.textContent = '→';
             arrowEl.className = 'trend-arrow flat';
@@ -693,7 +697,6 @@ extendClass(CubeTimer, class {
             return;
         }
 
-        const n = Math.min(50, Math.floor(validSolves.length / 2));
         const recentTimes = validSolves.slice(0, n);
         const olderTimes  = validSolves.slice(validSolves.length - n);
 
@@ -703,9 +706,6 @@ extendClass(CubeTimer, class {
         const diff   = avgOlder - avgRecent;
         const pct    = Math.abs(diff / avgOlder * 100);
         const pctStr = pct.toFixed(1) + '%';
-
-        if (firstLblEl) firstLblEl.textContent = t?.trendFirst?.replace('{n}', n) || `First ${n} avg`;
-        if (lastLblEl)  lastLblEl.textContent  = t?.trendLast?.replace('{n}', n)  || `Last ${n} avg`;
 
         firstEl.textContent = this.formatTime(avgOlder);
         lastEl.textContent  = this.formatTime(avgRecent);

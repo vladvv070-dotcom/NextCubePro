@@ -1,0 +1,469 @@
+/* ============================================================
+   Next Cube Pro -- main screen of a tablet, classic version
+   Everything on one screen, without scrolling: one line on top,
+   the scramble, the timer in all the space that is left, the last
+   solves and their buttons at the thumb. The picture and the results
+   stand beside them, or under them when the tablet is upright.
+   Only for fingers: a computer keeps its own look. The other
+   versions of the interface (layouts.css) fill the screen themselves.
+   ============================================================ */
+
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 1500px) and (min-height: 501px) {
+    body[data-layout="classic"] .app-container {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+        gap: 12px;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 560px;
+        padding:
+            calc(12px + env(safe-area-inset-top, 0px))
+            calc(18px + env(safe-area-inset-right, 0px))
+            calc(18px + env(safe-area-inset-bottom, 0px))
+            calc(18px + env(safe-area-inset-left, 0px));
+    }
+
+    /* ── Top line ── */
+    body[data-layout="classic"] .header {
+        grid-area: 1 / 1;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 0;
+    }
+
+    body[data-layout="classic"] .logo-section {
+        display: contents;
+    }
+
+    body[data-layout="classic"] .title-badge {
+        flex: none;
+        width: 172px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    body[data-layout="classic"] .site-title {
+        justify-content: flex-start;
+        font-size: 1.36rem;
+        white-space: nowrap;
+    }
+
+    body[data-layout="classic"] .streak-button {
+        position: static;
+        height: 46px;
+    }
+
+    body[data-layout="classic"] .control-window {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    body[data-layout="classic"] .header-icon-row {
+        gap: 8px;
+        margin: 0;
+    }
+
+    body[data-layout="classic"] .icon-btn,
+    body[data-layout="classic"] .more-btn {
+        width: 48px;
+        height: 46px;
+        padding: 0;
+    }
+
+    body[data-layout="classic"] .tab-icon,
+    body[data-layout="classic"] .more-btn .ui-icon {
+        width: 25px;
+        height: 25px;
+    }
+
+    body[data-layout="classic"] .tg-promo-btn {
+        position: static;
+        order: 1;
+        flex: none;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    body[data-layout="classic"] #tgPromoBtnLabel {
+        display: none;
+    }
+
+    body[data-layout="classic"] .bottom-left-buttons {
+        grid-area: 1 / 2;
+        align-items: center;
+        padding: 0;
+    }
+
+    body[data-layout="classic"] .bottom-left-buttons .export-btn {
+        height: 46px;
+        min-height: 46px;
+        max-width: 230px;
+        padding: 0 1rem;
+        box-shadow: none;
+    }
+
+    body[data-layout="classic"] .version-display {
+        position: fixed;
+        bottom: 2px;
+        left: 10px;
+        font-size: 0.62rem;
+    }
+
+    /* ── The screen, a tablet that lies on its side ── */
+    body[data-layout="classic"] .main-content {
+        grid-area: 2 / 1 / 3 / 3;
+        display: grid;
+        grid-template:
+            "scr side" auto
+            "time side" minmax(0, 1fr)
+            "say side" auto
+            "last side" auto
+            "btns side" auto / minmax(0, 1fr) clamp(280px, 27vw, 380px);
+        align-items: stretch;
+        justify-items: stretch;
+        gap: 12px 14px;
+        min-height: 0;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    body[data-layout="classic"] .center-column,
+    body[data-layout="classic"] .left-column {
+        display: contents;
+    }
+
+    body[data-layout="classic"] .card,
+    body[data-layout="classic"] .right-column .card:nth-child(n) {
+        min-width: 0;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+        padding: 0.85rem 0.9rem;
+        overflow: hidden;
+    }
+
+    body[data-layout="classic"] .card-title {
+        margin-bottom: 0.55rem;
+        overflow: hidden;
+        font-size: 0.66rem;
+        letter-spacing: 0.02em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* ── Scramble ── */
+    body[data-layout="classic"] .scramble-section {
+        grid-area: scr;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.7rem 10px;
+        min-width: 0;
+        padding: 0.9rem 1rem;
+        border: 1px solid color-mix(in srgb, var(--accent-primary) 14%, transparent);
+        border-radius: var(--border-radius);
+        background: var(--bg-card);
+    }
+
+    body[data-layout="classic"] .session-switch-btn {
+        grid-column: 1;
+        min-height: 42px;
+        margin: 0;
+        justify-self: start;
+        font-size: 0.95rem;
+    }
+
+    body[data-layout="classic"] .new-scramble-btn {
+        grid-row: 1;
+        grid-column: 2;
+        height: 42px;
+        margin: 0;
+        padding: 0 1rem;
+    }
+
+    body[data-layout="classic"] .scramble-text {
+        display: grid;
+        grid-column: 1 / -1;
+        align-content: center;
+        min-height: 2.7em;
+        font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+        line-height: 1.35;
+    }
+
+    body[data-layout="classic"] [data-length="long"] .scramble-text {
+        font-size: clamp(1rem, 1.6vw, 1.2rem);
+    }
+
+    body[data-layout="classic"] [data-length="huge"] .scramble-text {
+        font-size: clamp(0.84rem, 1.25vw, 1rem);
+        letter-spacing: 0.02em;
+    }
+
+    /* The picture has a card of its own */
+    body[data-layout="classic"] .scramble-section .scramble-net {
+        display: none;
+    }
+
+    /* ── Timer ── */
+    body[data-layout="classic"] .timer-container {
+        grid-area: time;
+        container-type: size;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        padding: 1rem;
+    }
+
+    body[data-layout="classic"] .timer-display {
+        font-size: min(19cqw, 50cqh, 11rem);
+    }
+
+    body[data-layout="classic"] .timer-display.inspection-countdown {
+        font-size: min(25cqw, 62cqh, 13rem);
+    }
+
+    body[data-layout="classic"] .commentary-text {
+        grid-area: say;
+        align-self: center;
+        justify-self: center;
+        min-height: 1.4em;
+        margin: 0;
+        font-size: 1.02rem;
+        line-height: 1.4;
+    }
+
+    /* ── Last solves in one line, buttons under them ── */
+    body[data-layout="classic"] .left-column .card {
+        grid-area: last;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    body[data-layout="classic"] .left-column .card-title {
+        display: none;
+    }
+
+    body[data-layout="classic"] .solves-list {
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    body[data-layout="classic"] .solve-item {
+        flex: 1 1 0;
+        gap: 0.3rem;
+        min-width: 0;
+        min-height: 46px;
+        padding: 0.4rem 0.7rem;
+        border: 1px solid color-mix(in srgb, var(--accent-primary) 12%, transparent);
+        background: var(--bg-card);
+    }
+
+    body[data-layout="classic"] .solve-number {
+        min-width: 0;
+        font-size: 0.8rem;
+    }
+
+    body[data-layout="classic"] .solve-time {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body[data-layout="classic"] .control-buttons {
+        grid-area: btns;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body[data-layout="classic"] .control-btn {
+        min-width: 0;
+        height: 48px;
+        padding: 0 0.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* ── Picture, results, progress ── */
+    body[data-layout="classic"] .right-column {
+        grid-area: side;
+        display: grid;
+        grid-template:
+            "net net" minmax(150px, 30%)
+            "best avg" auto
+            "prog prog" minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 12px;
+        width: auto;
+        max-width: none;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    body[data-layout="classic"] .right-column .card:nth-child(1) { grid-area: best; }
+    body[data-layout="classic"] .right-column .card:nth-child(2) { grid-area: avg; }
+
+    body[data-layout="classic"] .right-column .card:nth-child(3) {
+        grid-area: prog;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body[data-layout="classic"] .right-column .card:nth-child(4) {
+        position: static;
+        grid-area: net;
+        display: block;
+        width: auto;
+    }
+
+    body[data-layout="classic"] .right-column .scramble-net {
+        height: 100%;
+    }
+
+    body[data-layout="classic"] .right-column .progress-chart {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+    }
+
+    body[data-layout="classic"] .best-times,
+    body[data-layout="classic"] .averages {
+        gap: 0.4rem;
+    }
+
+    body[data-layout="classic"] .best-label,
+    body[data-layout="classic"] .average-label {
+        font-size: 0.82rem;
+    }
+
+    body[data-layout="classic"] .best-value,
+    body[data-layout="classic"] .average-value {
+        font-size: 1.08rem;
+    }
+
+    /* "Hide UI during solve": the left column is only a name here */
+    body[data-layout="classic"] .card,
+    body[data-layout="classic"] .control-buttons {
+        transition: opacity 0.2s ease;
+    }
+
+    body[data-layout="classic"].solve-focus-mode .card,
+    body[data-layout="classic"].solve-focus-mode .control-buttons {
+        opacity: 0;
+    }
+}
+
+/* ── Upright, and an open folding phone: the results go under the solves ── */
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 1500px) and (min-height: 501px) and (max-aspect-ratio: 11/10) {
+    body[data-layout="classic"] .main-content {
+        grid-template:
+            "scr" auto
+            "time" minmax(0, 1fr)
+            "say" auto
+            "last" auto
+            "side" auto
+            "btns" auto / minmax(0, 1fr);
+    }
+
+    body[data-layout="classic"] .right-column {
+        grid-template: "net best avg" 158px / minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body[data-layout="classic"] .right-column .card:nth-child(3) {
+        display: none;
+    }
+}
+
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 1500px) and (min-height: 940px) and (max-aspect-ratio: 11/10) {
+    body[data-layout="classic"] .right-column {
+        grid-template:
+            "net best avg" auto
+            "net prog prog" minmax(130px, 15vh) / minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body[data-layout="classic"] .right-column .card:nth-child(3) {
+        display: flex;
+    }
+}
+
+/* The menu "More" of any version stays on the screen of a tablet */
+@media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+    .fire-menu-dropdown {
+        max-height: calc(100dvh - 90px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    body[data-layout="classic"] .fire-menu-item {
+        min-height: 42px;
+    }
+}
+
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 1500px) and (min-height: 501px) {
+    body[data-layout="classic"] .fire-menu-dropdown {
+        right: 0;
+        left: auto;
+        min-width: 270px;
+    }
+}
+
+/* An open folding phone, the other versions: the timer needs the space of the graph */
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) and (max-height: 900px) {
+    body[data-layout="studio"] .main-content {
+        grid-template:
+            "scr scr" auto
+            "time time" minmax(0, 1fr)
+            "say say" auto
+            "last last" auto
+            "best avg" auto
+            "btns btns" auto / minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body[data-layout="tiles"] .main-content {
+        grid-template:
+            "scr scr" auto
+            "time time" minmax(0, 1fr)
+            "say say" auto
+            "best avg" auto
+            "btns btns" auto / minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body[data-layout="arena"] .main-content {
+        grid-template:
+            "scr scr scr" auto
+            "time time time" minmax(0, 1fr)
+            "say say say" auto
+            "last best avg" auto
+            "btns btns btns" auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body:not([data-layout="classic"]) .right-column .card:nth-child(3),
+    body[data-layout="tiles"] .left-column .card,
+    body[data-layout="studio"] .main-content:has([data-length="long"], [data-length="huge"]) .left-column .card {
+        display: none;
+    }
+
+    body:not([data-layout="classic"]) .scramble-section .scramble-net {
+        height: 120px;
+    }
+}
