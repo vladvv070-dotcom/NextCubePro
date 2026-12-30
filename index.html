@@ -41,18 +41,18 @@
     <link rel="stylesheet" href="css/base.css?v=8511eefe37">
     <link rel="stylesheet" href="css/main-page.css?v=a2901a9d15">
     <link rel="stylesheet" href="css/timer.css?v=e1e8a9a165">
-    <link rel="stylesheet" href="css/settings.css?v=a31fc9b468">
+    <link rel="stylesheet" href="css/settings.css?v=2b2adf9f7f">
     <link rel="stylesheet" href="css/controls.css?v=b8e209e4d4">
-    <link rel="stylesheet" href="css/statistics.css?v=c09801b73d">
-    <link rel="stylesheet" href="css/sessions.css?v=1fb09e2461">
+    <link rel="stylesheet" href="css/statistics.css?v=4f1ee33250">
+    <link rel="stylesheet" href="css/sessions.css?v=ba8d6ed0a2">
     <link rel="stylesheet" href="css/customization.css?v=18e3c237da">
     <link rel="stylesheet" href="css/dialogs.css?v=a0fe366b0a">
-    <link rel="stylesheet" href="css/algs-trainer.css?v=d8201c84b2">
+    <link rel="stylesheet" href="css/algs-trainer.css?v=5294c925f5">
     <link rel="stylesheet" href="css/scramble-net.css?v=b46380da06">
     <link rel="stylesheet" href="css/mobile.css?v=d47783ab02">
-    <link rel="stylesheet" href="css/account.css?v=9d89ccd569">
+    <link rel="stylesheet" href="css/account.css?v=e8b9ac36b7">
     <link rel="stylesheet" href="css/progression.css?v=f44cd9329d">
-    <link rel="stylesheet" href="css/skins.css?v=12588c46ff">
+    <link rel="stylesheet" href="css/skins.css?v=82c5f0979c">
     <link rel="stylesheet" href="css/items-shop.css?v=ace6c9aa8b">
     <link rel="stylesheet" href="css/effects.css?v=50a3aa3ea2">
     <link rel="stylesheet" href="css/streak-rewards.css?v=a666596998">
@@ -61,9 +61,9 @@
     <link rel="stylesheet" href="css/layouts.css?v=1b88c8bbf5">
     <link rel="stylesheet" href="css/windows.css?v=951b381701">
     <link rel="stylesheet" href="css/tablet.css?v=6551b8ea0f">
-    <link rel="stylesheet" href="css/analysis.css?v=b5cb2ea873">
-    <link rel="stylesheet" href="css/live-cube.css?v=cd728969ce">
-    <link rel="stylesheet" href="css/competition.css?v=6ad4abf5a8">
+    <link rel="stylesheet" href="css/analysis.css?v=1342a26dd5">
+    <link rel="stylesheet" href="css/live-cube.css?v=d585398ba2">
+    <link rel="stylesheet" href="css/competition.css?v=901a6b7cf5">
     <link rel="stylesheet" href="css/economy.css?v=2350ab4e84">
 
     <script type="application/ld+json">
@@ -308,7 +308,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.37.0</div>
+            <div class="version-display">2.38.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -926,6 +926,15 @@
                     <div class="shop-wallet-line"><span><img class="economy-icon" loading="lazy" src="./images/shop/coin.png" alt=""><strong id="shopCoins">0</strong></span><span><img class="economy-icon" loading="lazy" src="./images/shop/streak-freeze.png" alt=""><strong id="shopFreezes">0</strong></span><span><img class="economy-icon" loading="lazy" src="./images/shop/coin-booster.png" alt=""><strong id="shopBoosters">0</strong></span><span><img class="economy-icon" loading="lazy" src="./images/shop/dnf-insurance.png" alt=""><strong id="shopInsurance">0</strong></span></div>
                     <div class="settings-section-content active" id="shop-section-skins">
                         <h3 class="section-title" id="shopSkinsTitle">Skins</h3>
+                        <div class="window-tabs skin-kinds" id="shopSkinsKinds">
+                            <button type="button" class="window-tab active" data-skin-kind="digits" data-tr="shopSkinsDigits">Timer digits</button>
+                            <button type="button" class="window-tab" data-skin-kind="cube"><span data-tr="shopSkinsCube">3D cube</span> <small data-tr="soon">Soon</small></button>
+                        </div>
+                        <div class="skin-cube-soon hidden" id="shopSkinsCube">
+                            <canvas id="shopCubeCanvas" aria-hidden="true"></canvas>
+                            <h4 data-tr="shopCubeTitle"></h4>
+                            <p class="setting-description" data-tr="shopCubeText"></p>
+                        </div>
                         <div class="skin-now" id="shopSkinsCurrent"></div>
                         <div class="skin-chips" id="shopSkinsFilter"></div>
                         <div class="skin-tiers" id="shopSkinsTiers"></div>
@@ -1502,6 +1511,7 @@
                     <div class="solve-card-time" id="analysisTime"></div>
                     <p class="analysis-about" id="analysisAbout"></p>
                     <canvas class="analysis-cube" id="analysisCube" data-tr-attr="aria-label:saReplay" role="img"></canvas>
+                    <div class="analysis-strip" id="analysisStrip"></div>
                     <div class="analysis-player">
                         <button class="window-icon-btn" id="analysisBack" type="button" data-tr-attr="aria-label:saBack"><span class="ui-icon icon-skip-back" aria-hidden="true"></span></button>
                         <button class="window-icon-btn" id="analysisPlay" type="button"><span class="ui-icon icon-play" aria-hidden="true"></span></button>
@@ -1511,11 +1521,29 @@
                     </div>
                     <div class="stage-bar" id="analysisBar"></div>
                     <input class="slider" id="analysisSeek" type="range" min="0" max="1000" value="0" data-tr-attr="aria-label:saReplay">
-                    <p class="stage-advice" id="analysisPause"></p>
                 </div>
                 <div class="analysis-main">
-                    <div class="analysis-numbers" id="analysisNumbers"></div>
-                    <div id="analysisStages"></div>
+                    <div class="window-tabs" role="tablist" id="analysisTabs">
+                        <button type="button" role="tab" class="window-tab active" data-analysis-tab="stages" data-tr="saStages">Stages</button>
+                        <button type="button" role="tab" class="window-tab" data-analysis-tab="moves" data-tr="saAllMoves">All moves</button>
+                        <button type="button" role="tab" class="window-tab" data-analysis-tab="speed" data-tr="saSpeedTab">Speed</button>
+                    </div>
+                    <div data-analysis-page="stages">
+                        <div class="analysis-numbers" id="analysisNumbers"></div>
+                        <p class="analysis-usual" id="analysisUsual"></p>
+                        <div id="analysisStages"></div>
+                    </div>
+                    <div class="hidden" data-analysis-page="moves">
+                        <div id="analysisMoves"></div>
+                        <button class="new-session-btn cancel analysis-copy" id="analysisCopy" type="button" data-tr="saCopy">Copy the solution</button>
+                    </div>
+                    <div class="hidden" data-analysis-page="speed">
+                        <h4 class="analysis-heading" data-tr="saSpeed"></h4>
+                        <div class="speed-chart" id="analysisChart"></div>
+                        <div class="stage-legend" id="analysisLegend"></div>
+                        <h4 class="analysis-heading" data-tr="saPausesLongest"></h4>
+                        <div id="analysisPauses"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1940,17 +1968,17 @@
     <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
     <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
     <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
-    <script type="text/plain" data-start src="js/core/translations.js?v=5b25df3cf2"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=1c01d11bfa"></script>
     <script type="text/plain" data-start src="js/core/windows.js?v=53a057b0af"></script>
     <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
     <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
-    <script type="text/plain" data-start src="js/bluetooth/cube-tracker.js?v=3229d90a2a"></script>
+    <script type="text/plain" data-start src="js/bluetooth/cube-tracker.js?v=1365e63c55"></script>
     <script type="text/plain" data-start src="js/bluetooth/smart-timers.js?v=9c3f440c4e"></script>
-    <script type="text/plain" data-start src="js/bluetooth/solve-analysis.js?v=8fe58408d2"></script>
-    <script type="text/plain" data-start src="js/bluetooth/solve-replay.js?v=2d259b8101"></script>
-    <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=9ec97cde49"></script>
-    <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=732f37cd12"></script>
-    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=f8a14ac8e4"></script>
+    <script type="text/plain" data-start src="js/bluetooth/solve-analysis.js?v=53c30fa53d"></script>
+    <script type="text/plain" data-start src="js/bluetooth/solve-replay.js?v=8724d7a122"></script>
+    <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
+    <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=e87193ff28"></script>
+    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=a66cee8586"></script>
     <script type="text/plain" data-start src="js/cloud/sync.js?v=fad5d60688"></script>
     <script type="text/plain" data-start src="js/settings/backgrounds-data.js?v=447326c34e"></script>
     <script type="text/plain" data-start src="js/settings/settings-manager.js?v=a168f0c58c"></script>
@@ -1979,7 +2007,7 @@
     <script type="text/plain" data-start src="js/progression/progression-system.js?v=7ecc25143f"></script>
     <script type="text/plain" data-start src="js/progression/progress-window.js?v=1fa3ea503a"></script>
     <script type="text/plain" data-start src="js/progression/streak-rewards.js?v=c7fb19ddd3"></script>
-    <script type="text/plain" data-start src="js/progression/skins-shop.js?v=382a58362d"></script>
+    <script type="text/plain" data-start src="js/progression/skins-shop.js?v=feec465da8"></script>
     <script type="text/plain" data-start src="js/progression/items-shop.js?v=1d5f56783f"></script>
     <script type="text/plain" data-start src="js/progression/effects-shop.js?v=b4ea99724f"></script>
     <script type="text/plain" data-start src="js/cloud/leaderboard.js?v=7986839613"></script>

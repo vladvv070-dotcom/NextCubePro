@@ -62,12 +62,30 @@ class CubeTracker {
     setFacelets(text) {
         const part = this.size ** 2;
         if (text.length !== part * 6 || /[^URFDLB]/.test(text)) return false;
-        this.state = [...CubeTracker.NET].flatMap(face => {
+        const next = [...CubeTracker.NET].flatMap(face => {
             const start = CubeTracker.REPORT.indexOf(face) * part;
             return [...text.slice(start, start + part)];
         });
-        this._compare();
+        // Most reports only repeat what is known, or a turn or two were lost on
+        // the way. Then the list of moves to turn back must not be forgotten.
+        const missed = this.steps.length ? this._missed(next) : null;
+        missed?.forEach(token => this._remember(token));
+        this.state = next;
+        this._compare(!!missed);
         return true;
+    }
+
+    // The turns between the known position and the reported one: none, one or two
+    _missed(next) {
+        const goal = this._key(next);
+        let list = [{ state: this.state, way: [] }];
+        for (let count = 0; count <= 2; count++) {
+            const found = list.find(({ state }) => this._key(state) === goal);
+            if (found) return found.way;
+            if (count === 2) return null;
+            list = list.flatMap(({ state, way }) => [...CubeTracker.NET].flatMap(face => [face, `${face}'`, `${face}2`]
+                .map(token => ({ state: this._turn(state, token), way: [...way, token] }))));
+        }
     }
 
     reset() {
@@ -97,6 +115,7 @@ class CubeTracker {
             const before = this.steps[this.steps.length - 1];
             if (/2'?$/.test(token)) {
                 const single = token.replace(/2'?$/, '');
+                before.single = single;
                 before.halves = [single, `${single}'`].map(turn => this._key(this._turn(state, turn)));
             }
             state = this._turn(state, token);
@@ -111,19 +130,34 @@ class CubeTracker {
     get length() { return Math.max(0, this.steps.length - 1); }
     get isScrambled() { return this.length > 0 && this.done === this.length; }
 
-    // What brings the cube back to the scramble; empty when nobody knows
+    // What brings the cube back to the scramble, all the moves; empty when nothing is wrong
     get fix() {
-        return this.half ? [] : [...this.extra].reverse().map(({ face, turns }) => face + ['', "'", '2', ''][turns]);
+        if (this.half || this.done === null) return [];
+        // The first half of a double turn was right: only what came after it is turned back
+        const first = this.extra[0], halves = this.steps[this.done]?.single;
+        const wrong = first && halves === first.face && first.turns !== 2 ? this.extra.slice(1) : this.extra;
+        return [...wrong].reverse().map(({ face, turns }) => face + ['', "'", '2', ''][turns]);
     }
+
+    // The second half of a double turn, when the first one is done
+    get rest() {
+        return this.half && this.extra.length ? this.extra[0].face + (this.extra[0].turns === 3 ? "'" : '') : null;
+    }
+
+    static OPPOSITE = { U: 'D', D: 'U', L: 'R', R: 'L', F: 'B', B: 'F' };
 
     // R R = R2, R R' = nothing
     _remember(token) {
         const match = /^([URFDLB])(2?)('?)$/.exec(token);
         if (!match) return;
-        const turns = match[2] ? 2 : match[3] ? 3 : 1, last = this.extra[this.extra.length - 1];
-        if (last?.face !== match[1]) this.extra.push({ face: match[1], turns });
-        else if ((last.turns + turns) % 4) last.turns = (last.turns + turns) % 4;
-        else this.extra.pop();
+        const turns = match[2] ? 2 : match[3] ? 3 : 1, face = match[1];
+        // R L R = R2 L: opposite sides do not disturb each other
+        let at = this.extra.length - 1;
+        if (this.extra[at]?.face === CubeTracker.OPPOSITE[face]) at--;
+        const same = this.extra[at];
+        if (same?.face !== face) this.extra.push({ face, turns });
+        else if ((same.turns + turns) % 4) same.turns = (same.turns + turns) % 4;
+        else this.extra.splice(at, 1);
     }
 
     _compare(moved = false) {

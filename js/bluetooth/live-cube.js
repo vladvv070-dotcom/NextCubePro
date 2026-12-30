@@ -104,7 +104,7 @@ const LiveCube = (() => {
     // ── Drawing ──
 
     const places = {};
-    function stickers() {
+    function stickers(size) {
         return places[size] ||= Object.entries(SIDES).flatMap(([side, [normal, right, down]]) =>
             Array.from({ length: size * size }, (_, i) => {
                 const u = i % size - (size - 1) / 2, v = Math.floor(i / size) - (size - 1) / 2;
@@ -114,23 +114,24 @@ const LiveCube = (() => {
 
     const shade = (color, dark) => `rgb(${[1, 3, 5].map(at => Math.round(parseInt(color.slice(at, at + 2), 16) * (1 - dark))).join()})`;
 
-    function paint(canvas) {
+    // One picture. `state`: letters of the stickers, `move` with `part`: a turn on its way.
+    // The replay of a solve and the shop draw with it too.
+    function draw(canvas, { size = 3, state, move = null, part = 0, pose }) {
         const width = canvas.clientWidth, height = canvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-        if (!width || !height || !shown) return;
+        if (!width || !height || !state) return;
         const w = Math.round(width * dpr), h = Math.round(height * dpr);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         const c = canvas.getContext('2d');
         c.clearRect(0, 0, w, h);
         c.lineJoin = 'round';
         const scale = Math.min(w, h) / 2 / (size * 0.9);
-        const pose = mul(mul(about([1, 0, 0], view.pitch), about([0, 1, 0], view.yaw)), held);
         const eye = turned(back(pose), [0, 0, EYE]);
 
-        const turn = queue[0], axis = turn && SIDES[turn.move[0]][0], cut = size / 2 - 1;
-        const quarter = turn && Math.PI / 2 * (turn.move.includes('2') ? 2 : 1) * (turn.move.endsWith("'") ? 1 : -1);
-        const inLayer = sticker => !!turn && dot(sticker.centre, axis) > cut + 0.1;
+        const axis = move && SIDES[move[0]][0], cut = size / 2 - 1;
+        const quarter = move && Math.PI / 2 * (move.includes('2') ? 2 : 1) * (move.endsWith("'") ? 1 : -1);
+        const inLayer = sticker => !!move && dot(sticker.centre, axis) > cut + 0.1;
         // Two bodies, the turning layer and the rest: the far one is drawn first
-        const bodies = !turn ? [false] : dot(eye, axis) > cut ? [false, true] : [true, false];
+        const bodies = !move ? [false] : dot(eye, axis) > cut ? [false, true] : [true, false];
         for (const layer of bodies) {
             const own = layer ? about(axis, quarter * part * part * (3 - 2 * part)) : REST;
             const whole = mul(pose, own), seenFrom = turned(back(own), eye);
@@ -147,19 +148,39 @@ const LiveCube = (() => {
                 if (round) { c.lineWidth = round * scale; c.stroke(); }
             };
             const faces = (normal, centre) => dot(normal, seenFrom.map((value, k) => value - centre[k])) > 0;
-            if (turn) {
+            if (move) {
                 const normal = layer ? axis.map(value => -value) : axis, centre = axis.map(value => value * cut);
-                const [, right, down] = SIDES[turn.move[0]];
+                const [, right, down] = SIDES[move[0]];
                 if (faces(normal, centre)) quad(centre, right, down, size / 2, '#0b0f1a');
             }
-            stickers().forEach((sticker, i) => {
+            stickers(size).forEach((sticker, i) => {
                 if (inLayer(sticker) !== layer || !faces(sticker.normal, sticker.centre)) return;
                 const { centre, right, down } = sticker;
                 const dark = (1 - Math.max(0, dot(turned(whole, sticker.normal), LIGHT))) * 0.42;
                 quad(centre, right, down, 0.5, '#0b0f1a', 0.02);
-                quad(centre, right, down, 0.36, shade(FxCube.colors[FX_ORDER.indexOf(shown[i])], dark), 0.12);
+                quad(centre, right, down, 0.36, shade(FxCube.colors[FX_ORDER.indexOf(state[i])], dark), 0.12);
             });
         }
+    }
+
+    const poseOf = ({ yaw, pitch }, held = REST) => mul(mul(about([1, 0, 0], pitch), about([0, 1, 0], yaw)), held);
+    const paint = canvas => draw(canvas, { size, state: shown, move: queue[0]?.move, part, pose: poseOf(view, held) });
+
+    // The cube can be looked at from all sides
+    function dragging(canvas, get, set) {
+        let from = null;
+        canvas.addEventListener('pointerdown', event => {
+            from = { x: event.clientX, y: event.clientY, view: { ...get() } };
+            canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener('pointermove', event => {
+            if (!from) return;
+            set({
+                yaw: from.view.yaw + (event.clientX - from.x) * 0.01,
+                pitch: Math.max(-1.5, Math.min(1.5, from.view.pitch + (event.clientY - from.y) * 0.01))
+            });
+        });
+        for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, () => { from = null; });
     }
 
     function wake() {
@@ -289,22 +310,7 @@ const LiveCube = (() => {
             event.currentTarget.blur();
             refresh();
         });
-        // The cube can be looked at from all sides
-        const canvas = DOM('liveCubeCanvas');
-        let from = null;
-        canvas.addEventListener('pointerdown', event => {
-            from = { x: event.clientX, y: event.clientY, view: { ...view } };
-            canvas.setPointerCapture(event.pointerId);
-        });
-        canvas.addEventListener('pointermove', event => {
-            if (!from) return;
-            view = {
-                yaw: from.view.yaw + (event.clientX - from.x) * 0.01,
-                pitch: Math.max(-1.5, Math.min(1.5, from.view.pitch + (event.clientY - from.y) * 0.01))
-            };
-            wake();
-        });
-        for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, () => { from = null; });
+        dragging(DOM('liveCubeCanvas'), () => view, next => { view = next; wake(); });
         document.addEventListener('visibilitychange', wake);
         window.addEventListener('resize', wake);
         window.addEventListener('scramblechange', refresh); // the new picture has pushed the cube out
@@ -317,5 +323,5 @@ const LiveCube = (() => {
     // The window with a real cube does not stand in the way of a solve
     const allowsSolve = () => connected && fitting && !demo;
 
-    return { sync, gyro, update, allowsSolve };
+    return { sync, gyro, update, allowsSolve, draw, poseOf, dragging, VIEW };
 })();

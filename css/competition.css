@@ -3,7 +3,7 @@
    ============================================================ */
 
 .competition-chip b { color: var(--text-primary); }
-.competition-modal { width: min(94vw, 520px); max-width: none; max-height: 92vh; overflow-y: auto; }
+.competition-modal { width: min(94vw, 520px); max-width: none; max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
 .comp-about { margin: 0 0 1rem; color: var(--text-secondary); font: 600 0.95rem var(--font-ui); text-align: center; }
 .comp-rules { margin: 0 0 1.2rem; padding-left: 1.2rem; color: var(--text-secondary); font: 500 0.92rem/1.55 var(--font-ui); }
 .comp-rules li { margin-bottom: 0.35rem; }

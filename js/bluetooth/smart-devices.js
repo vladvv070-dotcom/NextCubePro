@@ -237,6 +237,8 @@ const SmartDevices = (() => {
         render();
     }
 
+    const LONG_FIX = 20; // then it is easier to solve the cube and begin again
+
     // For the line under the digits; null: the usual text
     function hint() {
         if (lost) return tr('btLost', { name: lost });
@@ -244,7 +246,7 @@ const SmartDevices = (() => {
             if (ready) return tr(blindfolded() ? 'btReadyBlind' : 'btReady');
             if (tracker.done === null) return tr('btSolveFirst');
             const fix = tracker.fix;
-            if (fix.length) return tr('btFix', { moves: fix.length > 6 ? `${fix.slice(0, 6).join(' ')} …` : fix.join(' ') });
+            if (fix.length) return tr(fix.length > LONG_FIX ? 'btFixLong' : 'btFix', { n: fix.length });
             return tr('btScramble', { done: tracker.done, all: tracker.length });
         }
         return devices.timer ? tr('btTimerHint') : null;
@@ -256,12 +258,19 @@ const SmartDevices = (() => {
         const scramble = timer.currentScramble;
         if (!scramble) return;
         const follow = devices.cube && cubeFits() && tracker.length && tracker.done !== null;
+        const fix = follow ? tracker.fix : [];
+        // Wrong turns: in the place of the scramble stand the moves that lead back to it
+        const box = document.querySelector('.scramble-section');
+        box.classList.toggle('is-fixing', fix.length > 0);
+        box.dataset.length = (fix.length ? fix.length > 28 : scramble.length > 100) ? (scramble.length > 230 && !fix.length) || fix.length > 60 ? 'huge' : 'long' : 'short';
         if (!follow) {
             if (el.querySelector('.scramble-move')) el.textContent = scramble;
             return;
         }
-        el.innerHTML = `<span>${scramble.split(/\s+/).map((move, i) =>
-            `<span class="scramble-move${i < tracker.done ? ' is-done' : i === tracker.done ? ' is-next' : ''}">${escapeHtml(move)}</span>`).join(' ')}</span>`;
+        const moves = fix.length ? fix : scramble.split(/\s+/);
+        const next = fix.length ? 0 : tracker.done;
+        el.innerHTML = `${fix.length ? `<b class="scramble-fix-title">${escapeHtml(tr('btFixTitle'))}</b>` : ''}<span>${moves.map((move, i) =>
+            `<span class="scramble-move${i < next ? ' is-done' : i === next ? ' is-next' : ''}">${escapeHtml(i === next && !fix.length && tracker.rest || move)}</span>`).join(' ')}</span>`;
     }
 
     function render() {

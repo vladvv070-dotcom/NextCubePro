@@ -431,6 +431,15 @@ extendClass(ProgressionSystem, class {
             else if ('unequipSkin' in button.dataset) this.unequipSkin();
             else if ('openMetalLibrary' in button.dataset) this.openLegendaryMetal();
         });
+        // Skins for the 3D cube are still to come: only a place for them
+        DOM('shopSkinsKinds').addEventListener('click', event => {
+            const kind = event.target.closest('[data-skin-kind]')?.dataset.skinKind;
+            if (!kind) return;
+            section.classList.toggle('is-cube', kind === 'cube');
+            DOM('shopSkinsCube').classList.toggle('hidden', kind !== 'cube');
+            for (const tab of DOM('shopSkinsKinds').children) tab.classList.toggle('active', tab.dataset.skinKind === kind);
+            if (kind === 'cube') LiveCube.draw(DOM('shopCubeCanvas'), { state: [...'ULFRBD'].flatMap(face => Array(9).fill(face)), pose: LiveCube.poseOf(LiveCube.VIEW) });
+        });
         section.addEventListener('input', event => {
             if (event.target.matches('[data-gradient-color], [data-gradient-direction]')) this._saveGradientFromControls();
         });

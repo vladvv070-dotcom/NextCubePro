@@ -31,7 +31,7 @@
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     width: 95%;
     max-width: 1200px;
-    max-height: 85vh;
+    max-height: 85vh; max-height: 85dvh;
     overflow: hidden;
     position: relative;
     transform: scale(0.9);
@@ -245,7 +245,7 @@ body:not(.light-theme) .session-item.active:hover {
     background: var(--bg-card);
     border-radius: 16px;
     padding: 1.5rem;
-    max-height: 60vh;
+    max-height: 60vh; max-height: 60dvh;
     display: flex;
     flex-direction: column;
 }

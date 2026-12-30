@@ -211,6 +211,29 @@ const SolveAnalysis = (() => {
         return list;
     }
 
+    // How to turn the whole cube from white top, green front to this hold: "x2 y'"
+    function rotationTo(from) {
+        const turn = (start, tokens) => tokens.reduce((now, token) => permutation(token).map(i => now[i]), start);
+        const three = token => [token, token, token];
+        const first = [['', []], ['x', ['x']], ['x2', ['x', 'x']], ["x'", three('x')], ['z', ['x', 'y', ...three('x')]], ["z'", ['x', ...three('y'), ...three('x')]]];
+        const second = [['', []], ['y', ['y']], ['y2', ['y', 'y']], ["y'", three('y')]];
+        for (const [a, one] of first) {
+            for (const [b, two] of second) if (turn(places, [...one, ...two]).join() === from.join()) return [a, b].filter(Boolean).join(' ');
+        }
+        return '';
+    }
+
+    // Moves per second along the solve, smoothed: points { ms, tps }
+    function speedOf(list, length, count = 120) {
+        const WIDTH = 450, step = length / (count - 1);
+        const near = (a, b) => Math.exp(-(((a - b) / WIDTH) ** 2) / 2);
+        return Array.from({ length: count }, (_, i) => {
+            let space = 0;
+            for (let k = 0; k < count; k++) space += near(i * step, k * step) * step;
+            return { ms: i * step, tps: list.reduce((sum, move) => sum + near(i * step, move.ms), 0) / (space / 1000) };
+        });
+    }
+
     // null when the turns do not solve this scramble
     function calculate(scramble, text) {
         const turns = unpack(text), tokens = (scramble || '').split(/\s+/).filter(Boolean);
@@ -281,6 +304,7 @@ const SolveAnalysis = (() => {
             moves: list.map(move => ({ text: seen(move), from: move.from, to: move.to, ms: move.ms })),
             tps: ms ? list.length / (ms / 1000) : 0,
             hold: way.name,
+            from: way.from,
             scramble: tokens
         };
     }
@@ -313,6 +337,6 @@ const SolveAnalysis = (() => {
         return result;
     }
 
-    return { pack, unpack, toCstimer, fromCstimer, of, brief, getNames };
+    return { pack, unpack, toCstimer, fromCstimer, of, brief, getNames, rotationTo, speedOf };
 })();
 window.SolveAnalysis = SolveAnalysis;
