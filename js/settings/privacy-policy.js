@@ -4,7 +4,7 @@
     const policy = {
         en: {
             title: 'Next Cube Pro Privacy Policy',
-            meta: 'Effective date: 27 October 2026 · Website: https://nextcubepro.com · Support: support@nextcubepro.com',
+            meta: 'Effective date: 31 December 2026 · Website: https://nextcubepro.com · Support: support@nextcubepro.com',
             html: `
                 <div role="heading" aria-level="3">1. Introduction</div>
                 <p>Next Cube Pro (“NCP”, “we”, “our”, or the “Service”) is an online speedcubing service that provides a timer, solve history, statistics, and a global leaderboard.</p>
@@ -18,6 +18,8 @@
                 <p>For the global leaderboard, NCP may send a technical user identifier, public nickname and title, coins, streak, total solves, training time, personal bests, averages and current averages to a separate storage service. These details may be visible to website visitors. Do not put personal information in a public nickname. Complete solve history is not sent to Upstash Redis for leaderboard purposes; it is stored in Firebase Cloud Firestore.</p>
                 <div role="heading" aria-level="4">2.4. Technical information</div>
                 <p>Requests may include IP address, browser/device information, request URL and path, date and time, response codes, and technical error messages. Infrastructure providers such as Cloudflare may process these details under their own configurations and retention policies.</p>
+                <div role="heading" aria-level="4">2.5. Camera</div>
+                <p>NCP uses the camera only if you turn on the camera timer and allow the camera in your browser. The picture is processed on your device, only to see whether your hands are in the chosen frames and to start and stop the timer. Video and pictures are not recorded, not stored and not sent to us or to anyone else, and NCP does not identify people. After the calibration, the positions of the frames and average colours of small parts of the picture are kept in your browser. The camera is turned off together with the feature, and you can withdraw the permission in the browser at any time. Solves timed by the camera are marked as such in your history.</p>
                 <div role="heading" aria-level="3">3. Services and Data Storage</div>
                 <p>NCP uses Firebase Authentication, Firebase Cloud Firestore, Cloudflare Pages, Cloudflare Workers, Upstash Redis, and Google Sign-In. Source code is stored in GitHub; this does not by itself give GitHub users' solve histories. NCP currently does not use a separate website analytics service. Providers may process data in different countries under their own policies.</p>
                 <div role="heading" aria-level="3">4. Local Browser Storage</div>
@@ -41,7 +43,7 @@
         },
         ru: {
             title: 'Политика конфиденциальности Next Cube Pro',
-            meta: 'Дата вступления в силу: 27.10.2026 · Сайт: https://nextcubepro.com · Служба поддержки: support@nextcubepro.com',
+            meta: 'Дата вступления в силу: 31.12.2026 · Сайт: https://nextcubepro.com · Служба поддержки: support@nextcubepro.com',
             html: `
                 <div role="heading" aria-level="3">1. Общие положения</div>
                 <p>Next Cube Pro (NCP, «сайт» или «сервис») — онлайн-сервис для спидкубинга с таймером, историей сборок, статистикой и глобальной таблицей лидеров.</p>
@@ -55,6 +57,8 @@
                 <p>Для глобального рейтинга NCP может передавать технический идентификатор, публичный никнейм и титул, монеты, серию, число сборок, тренировочное время, рекорды, средние значения и текущие средние. Эти сведения могут быть видны посетителям сайта — не указывайте в публичном нике личные данные. Полная история сборок не передаётся в Upstash Redis для рейтинга и хранится в Firebase Cloud Firestore.</p>
                 <div role="heading" aria-level="4">2.4. Технические данные</div>
                 <p>В запросах могут обрабатываться IP-адрес, сведения о браузере и устройстве, URL и путь запроса, дата и время, коды ответа и технические сообщения об ошибках. Инфраструктурные провайдеры, включая Cloudflare, могут обрабатывать их по своим настройкам и срокам хранения.</p>
+                <div role="heading" aria-level="4">2.5. Камера</div>
+                <p>NCP использует камеру, только если вы включили таймер через камеру и разрешили камеру в браузере. Картинка обрабатывается на вашем устройстве и нужна только для того, чтобы понять, лежат ли руки в выбранных рамках, и запустить или остановить таймер. Видео и снимки не записываются, не хранятся и не отправляются ни нам, ни кому-либо ещё; людей NCP не распознаёт. После калибровки в вашем браузере хранятся положение рамок и средние цвета небольших участков картинки. Камера выключается вместе с функцией, а разрешение можно в любой момент отозвать в браузере. Сборки, засечённые камерой, отмечены в вашей истории.</p>
                 <div role="heading" aria-level="3">3. Где хранятся данные</div>
                 <p>NCP использует Firebase Authentication, Firebase Cloud Firestore, Cloudflare Pages, Cloudflare Workers, Upstash Redis и Google Sign-In. Исходный код хранится в GitHub; это само по себе не передаёт GitHub историю сборок пользователей. В текущей конфигурации отдельный сервис веб-аналитики не используется. Провайдеры могут обрабатывать данные в разных странах по собственным политикам.</p>
                 <div role="heading" aria-level="3">4. Локальное хранение в браузере</div>

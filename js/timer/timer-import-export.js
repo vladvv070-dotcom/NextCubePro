@@ -118,6 +118,7 @@ extendClass(CubeTimer, class {
             ...(typeof solve.targetMet === 'boolean' && { targetMet: solve.targetMet }),
             ...this._importNote(solve.note),
             ...(/^r_\d+_(ao5|mo3|bo3)$/.test(text(solve.round)) && { round: solve.round }),
+            ...(solve.camera === true && { camera: true }),
             ...(turns && { turns })
         };
     }

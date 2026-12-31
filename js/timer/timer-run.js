@@ -83,6 +83,7 @@ extendClass(CubeTimer, class {
         }
 
         this.isRunning = true;
+        this.usesCamera = false; // js/camera/hands-camera.js
         this.startTime = at;
         this.time = 0;
         this._cancelHold();

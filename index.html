@@ -40,7 +40,7 @@
     <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/fonts.css?v=9ec5f6c57e">
-    <link rel="stylesheet" href="css/icons.css?v=d27dd29516">
+    <link rel="stylesheet" href="css/icons.css?v=36542baac3">
     <link rel="stylesheet" href="css/base.css?v=89ff5344c9">
     <link rel="stylesheet" href="css/main-page.css?v=a2901a9d15">
     <link rel="stylesheet" href="css/timer.css?v=e1e8a9a165">
@@ -66,6 +66,7 @@
     <link rel="stylesheet" href="css/tablet.css?v=6551b8ea0f">
     <link rel="stylesheet" href="css/analysis.css?v=91413cda6c">
     <link rel="stylesheet" href="css/live-cube.css?v=d585398ba2">
+    <link rel="stylesheet" href="css/camera.css?v=41ff5ba45e">
     <link rel="stylesheet" href="css/competition.css?v=901a6b7cf5">
     <link rel="stylesheet" href="css/economy.css?v=a7910387e1">
 
@@ -254,6 +255,7 @@
                     </div>
                     <div class="timer-hint">Зажмите пробел для старта, нажмите для стопа</div>
                     <div class="device-line">
+                        <button class="bluetooth-chip camera-chip hidden" id="cameraChip" type="button" data-tr-attr="title:camTitle" title="Таймер через камеру"><span class="ui-icon icon-camera" aria-hidden="true"></span><i></i><i></i><span id="cameraChipText"></span></button>
                         <button class="bluetooth-chip competition-chip hidden" id="competitionChip" type="button" data-tr-attr="title:compTitle" title="Соревнование"><span class="ui-icon icon-ranking" aria-hidden="true"></span><b id="competitionChipText"></b></button>
                         <button class="bluetooth-chip hidden" id="bluetoothChip" type="button" data-tr-attr="title:btTitle" title="Умный куб и таймер"><span class="ui-icon icon-bluetooth" aria-hidden="true"></span><span id="bluetoothChipText"></span></button>
                         <button class="bluetooth-chip solve-splits hidden" id="solveSplits" type="button" data-tr-attr="title:saOpen" title="Разбор сборки"></button>
@@ -323,7 +325,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.39.0</div>
+            <div class="version-display">2.40.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -480,6 +482,21 @@
                                     <div class="toggle-slider"></div>
                                 </div>
                             </div>
+</section>
+
+<section class="settings-card">
+<div role="heading" aria-level="3" class="settings-card-title"><span data-tr="camTitle">Таймер через камеру</span> <span class="bt-beta" data-tr="camAlpha">Альфа</span></div>
+<div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" data-tr="camToggle">Старт и стоп руками</div>
+                                    <div class="setting-description" data-tr="camToggleDesc">Камера следит за двумя рамками на столе, как настоящий коврик: положите обе руки, дождитесь зелёного, уберите, соберите и верните руки на стол. Это альфа-версия, возможны ошибки</div>
+                                    <div class="setting-description camera-phone-note" data-tr="camPhone">Лучше всего работает на компьютере. Телефон нужно поставить на подставку, чтобы он видел обе руки.</div>
+                                </div>
+                                <button class="toggle-switch toggle-switch--noshrink" id="cameraToggle" type="button" role="switch" data-tr-attr="aria-label:camToggle" aria-label="Старт и стоп руками">
+                                    <span class="toggle-slider"></span>
+                                </button>
+                            </div>
+<button class="new-session-btn cancel camera-setup" id="cameraSetup" type="button" data-tr="camSetup">Камера и калибровка</button>
 </section>
 </div>
 
@@ -1690,6 +1707,45 @@
         </div>
     </div>
 
+    <!-- js/camera/hands-camera.js -->
+    <div class="new-session-overlay" id="cameraOverlay" data-step="">
+        <div class="new-session-modal camera-modal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Закрыть">×</button>
+            <div class="new-session-title"><span id="cameraTitle" data-tr="camTitle">Таймер через камеру</span> <span class="bt-beta" data-tr="camAlpha">Альфа</span></div>
+            <p class="camera-phone-note" data-tr="camPhone">Лучше всего работает на компьютере. Телефон нужно поставить на подставку, чтобы он видел обе руки.</p>
+            <div class="camera-main">
+                <div class="camera-stage" id="cameraStage">
+                    <video id="cameraView" muted playsinline aria-hidden="true"></video>
+                    <span class="ui-icon icon-camera" aria-hidden="true"></span>
+                    <div class="camera-zone" role="group" tabindex="0" data-tr-attr="aria-label:camFrame" aria-label="Рамка для руки. Стрелки двигают её, с Shift меняют размер"><i></i></div>
+                    <div class="camera-zone" role="group" tabindex="0" data-tr-attr="aria-label:camFrame" aria-label="Рамка для руки. Стрелки двигают её, с Shift меняют размер"><i></i></div>
+                    <small id="cameraRate"></small>
+                </div>
+                <div class="camera-side">
+                    <p class="camera-status" id="cameraStatus" role="status"></p>
+                    <div class="camera-trial" id="cameraTrial"><small data-tr="camTrial">Проба, не сохраняется</small><b id="cameraTrialTime">0.00</b></div>
+                    <button class="new-session-btn create" id="cameraStart" type="button" data-tr="camTurnOn">Включить камеру</button>
+                    <button class="new-session-btn create" id="cameraDone" type="button" data-tr="camDone">Готово</button>
+                    <button class="new-session-btn create" id="cameraCalibrate" type="button"></button>
+                </div>
+            </div>
+            <div class="camera-controls" id="cameraControls">
+                <label id="cameraSelectField"><span data-tr="camCamera">Камера</span><select id="cameraSelect"></select></label>
+                <label><span data-tr="camSensitivity">Чувствительность</span><input class="slider" id="cameraSensitivity" type="range" min="1" max="5" step="1" value="3"></label>
+                <div class="camera-row"><span data-tr="camMirror">Отразить картинку</span><button class="toggle-switch" id="cameraMirror" type="button" role="switch" data-tr-attr="aria-label:camMirror" aria-label="Отразить картинку"><span class="toggle-slider"></span></button></div>
+            </div>
+            <details class="settings-fold bt-how">
+                <summary><span class="settings-card-title" data-tr="camHow">Как это работает</span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+                <div class="settings-fold-body">
+                    <p data-tr="camHowPlace">Камера может стоять с любой стороны: сверху, спереди, сбоку, под углом. Главное, чтобы она не двигалась и видела на столе обе руки. Рамки ставьте туда, где руки лежат, а не там, где вы собираете. Размер меняется за уголок. Если камера или свет изменились, откалибруйте заново.</p>
+                    <p data-tr="camHowUse">Обе руки в рамках – таймер готовится. Зелёный – убирайте руки, время пошло. Обе руки снова на столе – стоп. Убрали раньше зелёного – ничего не произойдёт. Пробел работает как раньше.</p>
+                    <p data-tr="camHowExact">Точность зависит от камеры, обычно это несколько сотых секунды. Поэтому такие сборки отмечены камерой и не идут в таблицу лидеров.</p>
+                    <p data-tr="camHowPrivate">Видео не записывается и никуда не отправляется. После калибровки в этом браузере хранятся только места рамок и несколько цветов.</p>
+                </div>
+            </details>
+        </div>
+    </div>
+
     <div class="new-session-overlay" id="importExportOverlay">
         <div class="new-session-modal ie-modal">
             <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Закрыть">×</button>
@@ -2036,7 +2092,7 @@
     <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
     <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
     <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
-    <script type="text/plain" data-start src="js/core/translations.js?v=baebcb3f40"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=14774f2f4e"></script>
     <script type="text/plain" data-start src="js/core/windows.js?v=53a057b0af"></script>
     <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
     <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
@@ -2047,6 +2103,7 @@
     <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
     <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=e87193ff28"></script>
     <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=1483963c75"></script>
+    <script type="text/plain" data-start src="js/camera/camera-switch.js?v=9fa4207d29"></script>
     <script type="text/plain" data-start src="js/cloud/sync.js?v=fad5d60688"></script>
     <script type="text/plain" data-start src="js/settings/backgrounds-data.js?v=447326c34e"></script>
     <script type="text/plain" data-start src="js/settings/settings-manager.js?v=9264c7bc0a"></script>
@@ -2054,7 +2111,7 @@
     <script type="text/plain" data-start src="js/settings/settings-layout.js?v=8aad3a6b77"></script>
     <script type="text/plain" data-start src="js/settings/settings-phrases.js?v=74e9a6c81f"></script>
     <script type="text/plain" data-start src="js/settings/settings-sounds.js?v=09a265b83d"></script>
-    <script type="text/plain" data-start src="js/settings/privacy-policy.js?v=afec6d04cb"></script>
+    <script type="text/plain" data-start src="js/settings/privacy-policy.js?v=f018607fe1"></script>
     <script type="text/plain" data-start src="js/progression/daily-tasks.js?v=3b36de9204"></script>
     <script type="text/plain" data-start src="js/progression/achievements.js?v=9bdfe5e9d9"></script>
     <script type="text/plain" data-start src="js/progression/progression-data.js?v=ccf1ee249e"></script>
@@ -2078,21 +2135,21 @@
     <script type="text/plain" data-start src="js/progression/skins-shop.js?v=feec465da8"></script>
     <script type="text/plain" data-start src="js/progression/items-shop.js?v=1d5f56783f"></script>
     <script type="text/plain" data-start src="js/progression/effects-shop.js?v=b4ea99724f"></script>
-    <script type="text/plain" data-start src="js/cloud/leaderboard.js?v=7986839613"></script>
+    <script type="text/plain" data-start src="js/cloud/leaderboard.js?v=e5a52a161e"></script>
     <script type="text/plain" data-start src="js/timer/commentary-system.js?v=446738cb61"></script>
     <script type="text/plain" data-start src="js/timer/scrambles.js?v=87cb0100df"></script>
     <script type="text/plain" data-start src="js/timer/scramble-net.js?v=e80e2aa1c1"></script>
     <script type="text/plain" data-start src="js/timer/cube-timer.js?v=a231d4c869"></script>
-    <script type="text/plain" data-start src="js/timer/timer-run.js?v=9cf035fb7d"></script>
+    <script type="text/plain" data-start src="js/timer/timer-run.js?v=2406d88781"></script>
     <script type="text/plain" data-start src="js/timer/competition.js?v=acf8ecc106"></script>
     <script type="text/plain" data-start src="js/timer/timer-modes.js?v=83298c9808"></script>
-    <script type="text/plain" data-start src="js/timer/timer-solves.js?v=2000187f69"></script>
+    <script type="text/plain" data-start src="js/timer/timer-solves.js?v=0f3ac6c11f"></script>
     <script type="text/plain" data-start src="js/timer/timer-sessions.js?v=4cc981d388"></script>
-    <script type="text/plain" data-start src="js/timer/timer-history.js?v=4d1284ea87"></script>
+    <script type="text/plain" data-start src="js/timer/timer-history.js?v=b653eab680"></script>
     <script type="text/plain" data-start src="js/timer/timer-statistics.js?v=516c6de525"></script>
     <script type="text/plain" data-start src="js/timer/timer-streak.js?v=dec589688d"></script>
     <script type="text/plain" data-start src="js/timer/timer-share-image.js?v=6f00ed99f6"></script>
-    <script type="text/plain" data-start src="js/timer/timer-import-export.js?v=e58af2d9dc"></script>
+    <script type="text/plain" data-start src="js/timer/timer-import-export.js?v=b8b618572f"></script>
     <script type="text/plain" data-start src="js/timer/auto-save.js?v=40f3c04b70"></script>
     <script type="text/plain" data-start src="js/cloud/account-ui.js?v=452bae7a26"></script>
     <script type="text/plain" data-start src="js/cloud/sync-indicator.js?v=24bde37c24"></script>
@@ -2112,6 +2169,8 @@
     <script type="text/plain" data-later="algs" src="js/algs/algs-cube.js?v=3e9a2cccab"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-memory.js?v=0c30e1ae62"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-trainer.js?v=687e07e289"></script>
+    <script type="text/plain" data-later="camera" src="js/camera/hands-detector.js?v=9d762a8cd2"></script>
+    <script type="text/plain" data-later="camera" src="js/camera/hands-camera.js?v=ea53b01a64"></script>
     <script type="text/plain" data-later="charts" src="vendor/chart.umd.min.js?v=089cbc3fd4"></script>
     <!-- Taken by the code when they are needed -->
     <script type="text/plain" data-file="js/timer/scramble-444-worker.js?v=8fc2bd9368"></script>

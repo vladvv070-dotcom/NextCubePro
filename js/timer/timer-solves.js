@@ -34,7 +34,8 @@ extendClass(CubeTimer, class {
     // The scramble is the one shown when the solve (or its inspection) began;
     // empty if it had not been generated yet.
     _newSolve(fields) {
-        const now = Date.now();
+        const now = Date.now(), camera = this.usesCamera;
+        this.usesCamera = false;
         return {
             id: `s_${now}_${Math.random().toString(36).slice(2,7)}`,
             time: 0,
@@ -44,6 +45,7 @@ extendClass(CubeTimer, class {
             penalty: null,
             dnf: false,
             ...Competition.tag(),
+            ...(camera && { camera: true }), // measured by a camera: not for the leaderboard
             ...fields
         };
     }

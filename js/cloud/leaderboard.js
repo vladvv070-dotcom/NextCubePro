@@ -155,9 +155,11 @@
         }
         // A result that does not exist yet is left out: sent as null, the server
         // would read it as a time of 0.00 and put the player on top.
+        // Solves timed by the camera are not exact enough and stay out.
         metrics(){
             const sessions=Object.values(window.timer.sessions||{}),stamps=[],byPuzzle={};
             sessions.forEach(session=>(session.solves||[]).forEach(solve=>{
+                if(solve.camera)return;
                 const at=Number(solve.timestamp)||0;stamps.push(at);
                 (byPuzzle[session.discipline||'3x3']||=[]).push({at,result:CubeStats.result(solve)});
             }));

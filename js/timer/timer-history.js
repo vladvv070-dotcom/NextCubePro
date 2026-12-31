@@ -56,7 +56,7 @@ extendClass(CubeTimer, class {
 
             html += `<tr data-index="${index}" data-solve-id="${escapeHtml(solve.id)}" class="${rowClass}"${color}>
                 <td>${solves.length - index}</td>
-                <td><strong class="${targetClass}">${this.solveText(solve)}</strong></td>
+                <td><strong class="${targetClass}">${this.solveText(solve)}</strong>${solve.camera ? ` <span class="solve-camera" title="${label('camSolve')}">${uiIcon('camera')}</span>` : ''}</td>
                 ${averages.map(list => `<td>${list[index] !== null ? this.formatTime(list[index]) : '–'}</td>`).join('')}
                 <td>
                     <span class="solve-scramble">${escapeHtml(solve.scramble) || '–'}</span>
@@ -227,8 +227,9 @@ extendClass(CubeTimer, class {
 
         const ss = (session.subsessions || []).find(item => item.solveIds.includes(solve.id));
         const locked = this._isSolveHonestLocked(session, solve);
-        DOM('solveCardNote').textContent = locked ? tr('honestModeLocked') : ss ? `${tr('subsessionLabel')}: ${ss.name}` : '';
-        DOM('solveCardNote').classList.toggle('hidden', !locked && !ss);
+        const notes = [locked ? tr('honestModeLocked') : ss ? `${tr('subsessionLabel')}: ${ss.name}` : '', solve.camera ? tr('camSolve') : ''].filter(Boolean);
+        DOM('solveCardNote').textContent = notes.join('. ');
+        DOM('solveCardNote').classList.toggle('hidden', !notes.length);
         const button = action => DOM('solveCardOverlay').querySelector(`[data-card-action="${action}"]`);
         button('penalty').classList.toggle('active', !solve.dnf && !!solve.penalty);
         button('dnf').classList.toggle('active', !!solve.dnf);
