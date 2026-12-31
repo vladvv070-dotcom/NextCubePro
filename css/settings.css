@@ -287,7 +287,7 @@ body:not(.solve-focus-mode) .bottom-left-buttons {
     gap: 1rem;
 }
 
-.custom-phrases-list-head h3 {
+.custom-phrases-list-head [aria-level="3"] {
     color: var(--text-primary);
     font: 750 0.96rem var(--font-ui);
 }

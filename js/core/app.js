@@ -74,6 +74,14 @@ else startApp();
     const show = visible => {
         dropdown.classList.toggle('visible', visible);
         btn.setAttribute('aria-expanded', visible);
+        if (!visible) return;
+        // On a low screen the end of the list would be under the edge
+        dropdown.style.maxHeight = dropdown.style.overflowY = '';
+        const { top, bottom } = dropdown.getBoundingClientRect(), room = innerHeight - 10 - top;
+        if (bottom > innerHeight - 4 && room > 150) {
+            dropdown.style.maxHeight = `${room}px`;
+            dropdown.style.overflowY = 'auto';
+        }
     };
     btn.addEventListener('click', () => show(!dropdown.classList.contains('visible')));
     document.addEventListener('click', (e) => {

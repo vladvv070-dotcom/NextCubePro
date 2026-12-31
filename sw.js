@@ -17,6 +17,7 @@ const VERSION = new URL(self.location).searchParams.get('v');
 const PAGE_CACHE = `ncp-page-${VERSION}`;
 const FILE_CACHE = 'ncp-files-1'; // fonts, pictures, libraries: the same for all versions
 const HOME = new URL('./', self.location).href;
+const PAGES = [HOME, `${HOME}en/`]; // Russian and English: the same files, other texts
 const PAGE_WAIT_MS = 5000;
 
 const LIBRARY = [
@@ -76,11 +77,11 @@ async function keepOwn(cache, url) {
 }
 
 async function savePage() {
-    const response = await fetch(HOME, { cache: 'reload' });
-    const html = await response.clone().text();
+    const pages = await Promise.all(PAGES.map(url => fetch(url, { cache: 'reload' })));
+    const texts = await Promise.all(pages.map(response => response.clone().text()));
     // Right after an update the server may still give the old page: next visit
-    if (!response.ok || !html.includes(`class="version-display">${VERSION}<`)) throw new Error(`The page is not ${VERSION}`);
-    const own = [...html.matchAll(/ (?:src|href|data-file)="((?:js|css|vendor)\/[^"]+\?v=[^"]+)"/g)].map(match => match[1]);
+    if (!pages.every(({ ok }, i) => ok && texts[i].includes(`class="version-display">${VERSION}<`))) throw new Error(`The page is not ${VERSION}`);
+    const own = [...texts[0].matchAll(/ (?:src|href|data-file)="((?:js|css|vendor)\/[^"]+\?v=[^"]+)"/g)].map(match => match[1]);
     const cache = await caches.open(PAGE_CACHE);
     // The module for smart cubes is big and few need it: kept only when it was used
     const wanted = [...new Set(own)].filter(path => !path.startsWith('vendor/smartcube.js'));
@@ -94,7 +95,7 @@ async function savePage() {
     const files = await caches.open(FILE_CACHE);
     await Promise.all([...LIBRARY, ...LOOK].map(path => keepFile(files, new URL(path, HOME).href)));
     await Promise.allSettled(FIREBASE_FILES.map(url => keepFile(files, url)));
-    await cache.put(HOME, response);
+    await Promise.all(PAGES.map((url, i) => cache.put(url, pages[i])));
 }
 
 self.addEventListener('install', event => event.waitUntil(
@@ -120,8 +121,8 @@ function kindOf(url) {
     return null;
 }
 
-async function openPage(request) {
-    const saved = await (await caches.open(PAGE_CACHE)).match(HOME);
+async function openPage(request, page) {
+    const saved = await (await caches.open(PAGE_CACHE)).match(page);
     if (!saved) return fetch(request);
     const answer = fetch(request).then(response => response.status >= 500 ? saved : response, () => saved);
     // A connection so slow that it is as good as none
@@ -145,7 +146,8 @@ self.addEventListener('fetch', event => {
     const { request } = event, url = new URL(request.url);
     if (request.method !== 'GET' || request.headers.has('range')) return;
     if (request.mode === 'navigate') {
-        if ([HOME, `${HOME}index.html`].includes(url.origin + url.pathname)) event.respondWith(openPage(request));
+        const page = (url.origin + url.pathname).replace(/index\.html$/, '');
+        if (PAGES.includes(page)) event.respondWith(openPage(request, page));
         return;
     }
     const kind = kindOf(url);

@@ -20,7 +20,7 @@ class SettingsManager {
             showAo100: false,
             showSessionAvg: true,
             timerMood: 'friend',
-            language: /^ru\b/i.test(navigator.language || '') ? 'ru' : 'en', // until chosen by hand
+            language: this._firstLanguage(), // until chosen by hand
             inspection: false,
             inspectionMode: 'wca',  // 'wca' = +2 after 15 s, DNF after 17 s; 'training' = auto-start
             // Advanced Customization — reset when base theme changes
@@ -51,12 +51,21 @@ class SettingsManager {
         this.initEventListeners();
     }
 
+    // The page itself is in a language: "/" is Russian, "/en/" is English, so that search
+    // engines see one language at one address. Who has been here before and never chose
+    // one keeps the language of the browser.
+    _firstLanguage() {
+        if (document.documentElement.dataset.page === 'en') return 'en';
+        return AppStorage.getRaw('cubeTimerSessions') && !/^ru\b/i.test(navigator.language || '') ? 'en' : 'ru';
+    }
+
     // Static texts carry their key in the page itself: data-tr="key" for the
     // text, data-tr-attr="title:key;aria-label:key" for attributes.
     applyTranslations() {
         const lang = getLangOf(this.settings);
         const t = { ...translations.en, ...translations[lang] };
         document.documentElement.lang = lang;
+        document.title = t.pageTitle;
 
         document.querySelectorAll('[data-tr]').forEach(el => { el.textContent = t[el.dataset.tr]; });
         document.querySelectorAll('[data-tr-attr]').forEach(el => {
@@ -90,11 +99,13 @@ class SettingsManager {
         const saved = AppStorage.getJSON('cubeTimerSettings');
         if (saved) {
             this.settings = { ...this.settings, ...saved };
+            this.languageChosen = !!saved.language;
         }
     }
 
     saveSettings() {
-        AppStorage.setJSON('cubeTimerSettings', this.settings);
+        // A language that was not chosen is not saved: the other page has its own
+        AppStorage.setJSON('cubeTimerSettings', this.languageChosen ? this.settings : { ...this.settings, language: undefined });
         if (window.progression) {
             window.dispatchEvent(new CustomEvent('progressionevent', { detail: { type: 'settingsChanged' } }));
             const signature = JSON.stringify([this.settings.darkTheme, this.settings.accentColor, this.settings.customFont, this.settings.customBg]);
@@ -568,6 +579,7 @@ class SettingsManager {
             btn.addEventListener('click', () => {
                 const lang = btn.dataset.lang;
                 this.settings.language = lang;
+                this.languageChosen = true;
 
                 // Update UI
                 document.querySelectorAll('.lang-btn-new').forEach(b => b.classList.remove('active'));

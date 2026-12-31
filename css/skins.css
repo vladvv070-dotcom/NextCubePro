@@ -673,7 +673,7 @@ body.light-theme .skin-card {
     display: none;
 }
 
-.metal-editor h3 {
+.metal-editor [aria-level="3"] {
     color: var(--text-primary);
     font: 800 0.95rem var(--font-ui);
 }
@@ -745,7 +745,7 @@ body.light-theme .skin-card {
     padding: 1.4rem 1.4rem 0.9rem;
 }
 
-.metal-presets-head h3 {
+.metal-presets-head [aria-level="3"] {
     flex: 1;
 }
 
@@ -979,4 +979,4 @@ body.light-theme .skin-card {
 .skin-cube-soon { display: grid; justify-items: center; padding: 1.5rem 1rem 2rem; text-align: center; }
 .skin-cube-soon.hidden { display: none; }
 .skin-cube-soon canvas { width: 220px; height: 220px; }
-.skin-cube-soon h4 { margin: 0.8rem 0 0.4rem; color: var(--text-primary); font: 700 1.1rem var(--font-ui); }
+.skin-cube-soon [aria-level="4"] { margin: 0.8rem 0 0.4rem; color: var(--text-primary); font: 700 1.1rem var(--font-ui); }

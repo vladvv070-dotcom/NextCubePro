@@ -88,7 +88,7 @@ body.light-theme :is(.leaderboard-modal, .progression-modal, .shop-confirm-modal
 .algs-modal-title,
 .subsession-modal-title,
 .export-img-title,
-.leaderboard-header h2 {
+.leaderboard-header [aria-level="2"] {
     margin: 0;
     background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
     -webkit-background-clip: text;
@@ -100,7 +100,7 @@ body.light-theme :is(.leaderboard-modal, .progression-modal, .shop-confirm-modal
     letter-spacing: -0.01em;
 }
 
-body.light-theme:not(.custom-active) :is(.settings-title-new, .sessions-title, .statistics-title, .new-session-title:not(:has(.title-visual)), .algs-modal-title, .subsession-modal-title, .export-img-title, .leaderboard-header h2) {
+body.light-theme:not(.custom-active) :is(.settings-title-new, .sessions-title, .statistics-title, .new-session-title:not(:has(.title-visual)), .algs-modal-title, .subsession-modal-title, .export-img-title, .leaderboard-header [aria-level="2"]) {
     background: linear-gradient(135deg, #157fc1, #315fd1);
     -webkit-background-clip: text;
     background-clip: text;
@@ -756,7 +756,7 @@ body.light-theme .session-item.active {
     }
 
     :is(.settings-header-new, .sessions-header, .statistics-header, .leaderboard-header, .custom-phrases-header) { display: flex; padding: 0.7rem 0.9rem; }
-    :is(.settings-title-new, .sessions-title, .statistics-title, .leaderboard-header h2) { font-size: 1.15rem; }
+    :is(.settings-title-new, .sessions-title, .statistics-title, .leaderboard-header [aria-level="2"]) { font-size: 1.15rem; }
 
     :is(.settings-close-new, .sessions-close, .statistics-close, .streak-close-icon, .leaderboard-close, .subsession-modal-close, .export-img-close, .algs-modal-close, .window-close, .window-icon-btn) { width: 42px; height: 42px; }
     .window-close { top: 0.7rem; right: 0.7rem; }
@@ -994,6 +994,18 @@ body.light-theme .session-item.active {
     .bt-device { flex-wrap: wrap; }
     .bt-device .new-session-btn { width: 100%; }
 }
+
+/* ===== About the timer ===== */
+.about-modal { width: min(94vw, 640px); max-width: none; max-height: 90dvh; overflow-y: auto; }
+.about-text { color: var(--text-secondary); font: 500 0.95rem/1.6 var(--font-ui); }
+.about-text h2 { margin: 1.4rem 0 0.4rem; color: var(--text-primary); font: 700 1.08rem/1.35 var(--font-ui); }
+.about-text ol { display: grid; gap: 0.35rem; padding-left: 1.3rem; }
+.about-text dt { margin-top: 0.7rem; color: var(--text-primary); font-weight: 600; }
+.about-text > p:last-child { margin-top: 1.4rem; }
+.about-text a { color: var(--accent-primary); font-weight: 600; }
+.undo-bar.language-bar { top: calc(0.5rem + env(safe-area-inset-top, 0px)); bottom: auto; }
+.language-bar button { white-space: nowrap; }
+.language-bar [data-close] { padding: 0 0.8rem; background: none; color: var(--text-secondary); font-size: 1.3rem; }
 
 /* ===== Autosave ===== */
 .autosave-row, #autoSaveIosNote + .autoexport-folder-block { margin-top: 0.65rem; }

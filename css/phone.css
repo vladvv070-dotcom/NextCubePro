@@ -393,6 +393,11 @@
         position: relative;
     }
 
+    /* The last one is alone in its row */
+    #fireMenuAbout {
+        grid-column: 1 / -1;
+    }
+
     /* On the edge of the button, never over its text */
     .fire-menu-soon {
         position: absolute;
@@ -663,7 +668,7 @@
         max-height: calc(100dvh - var(--menu-height) - var(--safe-bottom) - 14px);
     }
 
-    /* Every section fills its row: four, four and two buttons */
+    /* Every section fills its row: four, four and three buttons */
     .fire-menu-item {
         grid-column: span 3;
         min-height: 40px;
@@ -671,8 +676,9 @@
     }
 
     #fireMenuBluetooth,
-    #fireMenuImportExport {
-        grid-column: span 6;
+    #fireMenuImportExport,
+    #fireMenuAbout {
+        grid-column: span 4;
     }
 }
 
