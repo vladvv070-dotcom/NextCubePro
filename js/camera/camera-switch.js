@@ -5,10 +5,14 @@
    ============================================================ */
 
 const CameraSwitch = (() => {
-    const KEY = 'cameraTimer'; // { on, deviceId, mirror, sensitivity, zones, aspect, model }
+    const KEY = 'cameraTimer'; // { on, deviceId, mirror, aspect, rest: how the hands lie }
     let saved = null;
 
-    const read = () => saved ||= { on: false, deviceId: '', mirror: true, sensitivity: 3, zones: null, aspect: 0, model: null, ...AppStorage.getJSON(KEY) };
+    function read() {
+        if (saved) return saved;
+        const { on = false, deviceId = '', mirror = true, aspect = 0, rest = null } = AppStorage.getJSON(KEY) || {};
+        return saved = { on, deviceId, mirror, aspect, rest };
+    }
     function save(change) {
         Object.assign(read(), change);
         AppStorage.setJSON(KEY, saved);

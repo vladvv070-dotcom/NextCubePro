@@ -1,301 +1,220 @@
 /* ============================================================
-   Next Cube Pro -- are there hands in the two frames?
-   No neural network. During the calibration the colours of the empty
-   table and of the hands are learned; later every picture is compared
-   with both. Only numbers here: no camera and no page.
+   Next Cube Pro -- do both hands lie on the table?
+   js/camera/hands-worker.js finds the hands: 21 points of each. Here is
+   decided what they do. Hands on the table lie apart, at their places
+   and with the fingers as they were shown once. Hands that solve hold the
+   cube: close to each other. Only numbers here: no camera and no page.
    ============================================================ */
 
 const HandsDetector = (() => {
-    const GRID = 8;                      // a frame is looked at as 8x8 cells
-    const BACK_X = 16, BACK_Y = 12;      // everything outside the frames, coarser
-    const PALM_MIN = 0.12;               // a hand has to fill this part of its frame
+    const PALM = [0, 5, 9, 13, 17], KNUCKLES = [5, 9, 13, 17], TIPS = [8, 12, 16, 20], OUTLINE = [0, 4, 5, 8, 12, 17, 20];
+    const APART = 1.35;       // between the fingers of both hands, in hands: closer is a hold of the cube
+    const DIFFERENT = 22;     // of 255: a point of the picture is another one
 
-    const dist = (a, i, b, j) => Math.hypot(a[i] - b[j], a[i + 1] - b[j + 1], a[i + 2] - b[j + 2]);
-    const median = list => list.sort((a, b) => a - b)[list.length >> 1];
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const median = list => [...list].sort((a, b) => a - b)[list.length >> 1];
+    const turn = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
 
-    // Mean colour of every cell of a rectangle given in parts of the picture
-    function cells({ data, width, height }, { x, y, w, h }, nx, ny, out = new Float32Array(nx * ny * 3)) {
-        for (let cy = 0, o = 0; cy < ny; cy++) {
-            const y0 = Math.floor((y + h * cy / ny) * height), y1 = Math.max(y0 + 1, Math.floor((y + h * (cy + 1) / ny) * height));
-            for (let cx = 0; cx < nx; cx++, o += 3) {
-                const x0 = Math.floor((x + w * cx / nx) * width), x1 = Math.max(x0 + 1, Math.floor((x + w * (cx + 1) / nx) * width));
-                let r = 0, g = 0, b = 0, n = 0;
-                for (let py = y0; py < y1 && py < height; py++) {
-                    for (let px = x0, i = (py * width + x0) * 4; px < x1 && px < width; px++, i += 4) {
-                        r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
-                    }
-                }
-                if (n) { out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; }
-            }
-        }
-        return out;
+    // Lengths are in heights of the picture, so that a wide picture does not stretch them
+    function describe(points, aspect) {
+        if (!points) return null;
+        const at = i => ({ x: points[i * 2] * aspect, y: points[i * 2 + 1] });
+        const mean = list => list.reduce((sum, i) => ({ x: sum.x + at(i).x / list.length, y: sum.y + at(i).y / list.length }), { x: 0, y: 0 });
+        const palm = mean(PALM), tips = mean(TIPS), knuckles = mean(KNUCKLES);
+        let size = 0;
+        for (const a of OUTLINE) for (const b of OUTLINE) size = Math.max(size, distance(at(a), at(b)));
+        const all = Array.from({ length: 21 }, (_, i) => at(i)), xs = all.map(({ x }) => x / aspect), ys = all.map(({ y }) => y);
+        return {
+            ...palm, tips, size,
+            turn: Math.atan2(tips.y - knuckles.y, tips.x - knuckles.x) * 180 / Math.PI,
+            long: distance(tips, knuckles) / size, // short: the fingers point at the camera
+            box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+        };
     }
 
-    // What is kept of one picture. closer: the frames cut out larger, for hands
-    // that are far from the camera
-    const WHOLE = { x: 0, y: 0, w: 1, h: 1 };
-    const sample = (picture, zones, closer) => ({
-        zones: zones.map((zone, z) => closer ? cells(closer[z], WHOLE, GRID, GRID) : cells(picture, zone, GRID, GRID)),
-        back: cells(picture, WHOLE, BACK_X, BACK_Y)
-    });
+    const gapOf = ([a, b]) => a && b ? distance(a.tips, b.tips) / ((a.size + b.size) / 2) : 0;
 
-    function mean(samples) {
-        const average = lists => lists[0].map((_, i) => lists.reduce((sum, list) => sum + list[i], 0) / lists.length);
-        return { zones: samples[0].zones.map((_, z) => average(samples.map(s => s.zones[z]))), back: average(samples.map(s => s.back)) };
+    // How the hands lie, from several pictures
+    function learn(pictures) {
+        const hands = [0, 1].map(z => {
+            const own = pictures.map(hands => hands[z]), of = name => median(own.map(hand => hand[name]));
+            return { x: of('x'), y: of('y'), size: of('size'), turn: own[own.length >> 1].turn, long: of('long') };
+        });
+        return { hands, gap: median(pictures.map(gapOf)) };
     }
+    const isApart = hands => gapOf(hands) >= APART;
 
-    // How much a frame changed between two pictures. With hits (cells with a
-    // hand) only there: the person behind the hands may move.
-    function motion(a, b, hitsA, hitsB) {
-        let sum = 0, count = 0;
-        for (let i = 0; i < a.length; i += 3) if (!hitsA || hitsA[i / 3] || hitsB[i / 3]) { sum += dist(a, i, b, i); count++; }
-        return count ? sum / count : 0;
-    }
-
-    // The cells of the background that no frame touches
-    function backCells(zones) {
-        const list = [];
-        for (let y = 0; y < BACK_Y; y++) {
-            for (let x = 0; x < BACK_X; x++) {
-                const inside = zones.some(z => (x + 1) / BACK_X > z.x && x / BACK_X < z.x + z.w && (y + 1) / BACK_Y > z.y && y / BACK_Y < z.y + z.h);
-                if (!inside) list.push((y * BACK_X + x) * 3);
-            }
-        }
-        return list;
-    }
-
-    // Hands make the camera change its brightness and tint: told by the background
-    function tint(model, back) {
-        return [0, 1, 2].map(channel => {
-            const ratios = [];
-            for (const i of model.outside) if (model.back[i + channel] > 20) ratios.push(back[i + channel] / model.back[i + channel]);
-            return ratios.length < 12 ? 1 : Math.min(1.7, Math.max(0.6, median(ratios)));
+    // The part of the picture around the place of each hand
+    function around({ hands }, aspect) {
+        return hands.map(({ x, y, size }) => {
+            const w = Math.min(1, size * 2.8 / aspect), h = Math.min(1, size * 2.8);
+            return { w, h, x: Math.min(1 - w, Math.max(0, x / aspect - w / 2)), y: Math.min(1 - h, Math.max(0, y - h / 2)) };
         });
     }
 
-    // Darker but of the same colour as the table
-    function isShadow(cell, table, i) {
-        const own = cell[0] * table[i] + cell[1] * table[i + 1] + cell[2] * table[i + 2];
-        const k = own / (table[i] ** 2 + table[i + 1] ** 2 + table[i + 2] ** 2 + 1);
-        return k > 0.45 && k < 1 && Math.hypot(cell[0] - k * table[i], cell[1] - k * table[i + 1], cell[2] - k * table[i + 2]) < 14;
-    }
-
-    // The part of a frame that is covered; with a palette only by what looks like a hand
-    function covered(model, zone, now, gain) {
-        const table = model.empty[zone], { palette } = model, cell = [0, 0, 0];
-        const hits = new Uint8Array(now.length / 3);
-        let hit = 0, changed = 0, shadows = 0;
-        for (let i = 0; i < now.length; i += 3) {
-            for (let c = 0; c < 3; c++) cell[c] = now[i + c] / gain[c];
-            const away = dist(cell, 0, table, i);
-            if (away <= model.noise) continue;
-            changed++;
-            const shadow = isShadow(cell, table, i);
-            if (shadow) shadows++;
-            if (!palette) continue;
-            if (shadow && model.shadows) continue;
-            let near = Infinity;
-            for (let p = 0; p < palette.length; p += 3) near = Math.min(near, dist(cell, 0, palette, p));
-            if (near < away && near < 70) { hits[i / 3] = 1; hit++; }
-        }
-        const all = now.length / 3;
-        return { hits, hit: hit / all, changed: changed / all, shadows: shadows / all };
-    }
-
-    // ── Calibration ──
-
-    // The empty table, from several pictures
-    function learnEmpty(samples, zones) {
-        const middle = mean(samples);
-        let noise = 0, tremble = 0;
-        samples.forEach((one, i) => one.zones.forEach((cellsNow, z) => {
-            noise = Math.max(noise, motion(cellsNow, middle.zones[z]));
-            if (i) tremble = Math.max(tremble, motion(cellsNow, samples[i - 1].zones[z]));
-        }));
-        return { empty: middle.zones, back: middle.back, outside: backCells(zones), noise: Math.min(40, Math.max(16, noise * 5)),
-            still: Math.min(9, Math.max(2.2, tremble * 1.7)), palette: null, shadows: true };
-    }
-
-    // How much of each frame differs from the empty table
-    const changes = (model, now) => {
-        const gain = tint(model, now.back);
-        return now.zones.map((cellsNow, z) => covered(model, z, cellsNow, gain).changed);
-    };
-
-    // The hands: their colours and how much of a frame they fill
-    function learnHands(model, samples) {
-        const now = mean(samples), gain = tint(model, now.back), palette = [];
-        const seen = now.zones.map((cellsNow, z) => covered(model, z, cellsNow, gain));
-        // On a wooden table, or in a picture without colours, a hand is like a
-        // shadow; then shadows can not be told apart
-        const shadows = seen.reduce((sum, s) => sum + s.shadows, 0) < 0.4 * seen.reduce((sum, s) => sum + s.changed, 0);
-        now.zones.forEach((cellsNow, z) => {
-            const cell = [0, 0, 0];
-            for (let i = 0; i < cellsNow.length; i += 3) {
-                for (let c = 0; c < 3; c++) cell[c] = cellsNow[i + c] / gain[c];
-                if (dist(cell, 0, model.empty[z], i) > model.noise && !(shadows && isShadow(cell, model.empty[z], i))) palette.push(...cell);
-            }
-        });
-        const ready = { ...model, palette, shadows };
-        const hands = now.zones.map((cellsNow, z) => covered(ready, z, cellsNow, gain));
-        ready.full = hands.map(({ hit }) => palette.length ? hit : 0);
-        ready.hand = hands.map(({ hits }) => Array.from(hits));
-        ready.near = ready.hand.map(around);
-        return ready;
-    }
-
-    // The place of the hand and one cell around it: it never lies exactly the same
-    const around = hand => hand.map((_, i) => {
-        const x = i % GRID, y = (i - x) / GRID;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-            if (x + dx >= 0 && x + dx < GRID && y + dy >= 0 && y + dy < GRID && hand[(y + dy) * GRID + x + dx]) return 1;
-        }
-        return 0;
-    });
-
-    const isGood = model => model.full.every(part => part >= PALM_MIN);
-
-    // ── Afterwards ──
-
-    // sensitivity 1..5: the more, the less of a hand is enough.
-    // before: the answer about the picture before this one.
-    function look(model, now, sensitivity, before) {
-        const gain = tint(model, now.back), need = 0.825 - 0.075 * sensitivity;
-        const hits = now.zones.map((cellsNow, z) => covered(model, z, cellsNow, gain).hits);
-        // An arm that only crosses the frame lies elsewhere than the hand did
-        const score = hits.map((list, z) => list.reduce((sum, hit, i) => sum + (hit ? model.near[z][i] ? 1 : -0.6 : 0), 0) / (GRID * GRID) / model.full[z]);
-        // Two levels, so that a hand on the edge does not blink
-        const on = score.map((value, z) => value >= (before?.on[z] ? need * 0.6 : need));
-        let strange = 0;
-        for (const i of model.outside) {
-            const cell = [0, 1, 2].map(c => now.back[i + c] / gain[c]);
-            if (dist(cell, 0, model.back, i) > 30) strange++;
-        }
-        return { on, score, hits, gain, strange: model.outside.length ? strange / model.outside.length : 0 };
-    }
-
-    // Which hands have left the place where they lay ("rest": the frames then).
-    // A lifted hand may still be inside of its frame.
-    const moved = (model, now, rest, seen) => now.zones.map((cellsNow, z) =>
-        motion(cellsNow.map((value, i) => value / seen.gain[i % 3]), rest.zones[z].map((value, i) => value / rest.gain[i % 3]), seen.hits[z], rest.hits[z]) > Math.max(24, model.still * 6));
-
-    // Do the hands lie still since the picture before?
-    const still = (model, now, before, seen, seenBefore) => now.zones.map((cellsNow, z) =>
-        !!before && !!seenBefore && motion(cellsNow, before.zones[z], seen.hits[z], seenBefore.hits[z]) < model.still * 1.4);
-
-    // The light of the day changes slowly: an empty frame is learned a little again
-    function follow(model, now, gain) {
-        now.zones.forEach((cellsNow, z) => {
-            const table = model.empty[z];
-            for (let i = 0; i < table.length; i += 3) {
-                const cell = [0, 1, 2].map(c => cellsNow[i + c] / gain[c]);
-                if (dist(cell, 0, table, i) < model.noise) for (let c = 0; c < 3; c++) table[i + c] += (cell[c] - table[i + c]) * 0.02;
-            }
+    // Which hands lie as they were shown. After a solve they never lie exactly the same.
+    function placed(model, hands) {
+        if (hands[0] && hands[1] && gapOf(hands) < Math.max(APART, model.gap * 0.5)) return [false, false];
+        return hands.map((hand, z) => {
+            const rest = model.hands[z];
+            if (!hand || hand.size < rest.size * 0.55 || hand.size > rest.size * 1.8) return false;
+            if (Math.abs(hand.y - rest.y) > rest.size * 0.6 || Math.abs(hand.x - rest.x) > rest.size * 1.4) return false;
+            return hand.long < 0.25 || rest.long < 0.25 || turn(hand.turn, rest.turn) < 65;
         });
     }
 
-    // Small enough for localStorage: colours of the cells, not a picture
-    const pack = model => {
-        const round = list => Array.from(list, Math.round);
-        return { empty: model.empty.map(round), back: round(model.back), palette: round(model.palette), full: model.full, hand: model.hand, noise: model.noise, still: model.still, shadows: model.shadows };
-    };
-    function unpack(saved, zones) {
-        const numbers = (list, length) => Array.isArray(list) && (!length || list.length === length) && list.every(Number.isFinite);
-        if (!saved || !Array.isArray(saved.empty) || saved.empty.length !== 2 || !saved.empty.every(list => numbers(list, GRID * GRID * 3))
-            || !numbers(saved.back, BACK_X * BACK_Y * 3) || !numbers(saved.palette) || !saved.palette.length || !numbers(saved.full, 2)
-            || !Array.isArray(saved.hand) || saved.hand.length !== 2 || !saved.hand.every(list => numbers(list, GRID * GRID)) || !(saved.noise > 0) || !(saved.still > 0)) return null;
-        return { ...saved, empty: saved.empty.map(list => Float32Array.from(list)), near: saved.hand.map(around), outside: backCells(zones) };
+    // Which part of the place under a hand looks different in two small pictures
+    function changed(a, b, [left, top, right, bottom]) {
+        const { width, height } = a;
+        const x0 = Math.max(0, Math.floor(left * width)), x1 = Math.min(width, Math.ceil(right * width));
+        const y0 = Math.max(0, Math.floor(top * height)), y1 = Math.min(height, Math.ceil(bottom * height));
+        const light = Math.min(1.4, Math.max(0.7, brightness(a) / brightness(b)));
+        let different = 0, all = 0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, all++) if (Math.abs(a.grey[y * width + x] - b.grey[y * width + x] * light) > DIFFERENT) different++;
+        return all ? different / all : 1;
+    }
+    // The camera changes it by itself
+    function brightness(picture) {
+        if (picture.mean) return picture.mean;
+        let sum = 0;
+        for (const value of picture.grey) sum += value;
+        return picture.mean = Math.max(1, sum / picture.grey.length);
     }
 
-    return { sample, motion, learnEmpty, changes, learnHands, isGood, look, moved, still, follow, pack, unpack };
+    // From localStorage
+    function unpack(saved) {
+        const good = hand => ['x', 'y', 'size', 'turn', 'long'].every(name => Number.isFinite(hand?.[name])) && hand.size > 0;
+        return saved && Array.isArray(saved.hands) && saved.hands.length === 2 && saved.hands.every(good) && saved.gap > 0 ? saved : null;
+    }
+
+    return { describe, learn, isApart, around, placed, changed, brightness, distance, unpack };
 })();
 
 /* ============================================================
-   From "hands are here" to start and stop, like a real mat:
-   both hands down and still -> hold; one of them leaves -> start;
-   both came back and lie still -> stop. The moment is taken from the
-   pictures before, not from when it became certain.
+   From hands to start and stop, like a real mat: both hands down and
+   still -> hold; one of them leaves -> start; both came back and lie
+   still -> stop. What happened is told by the hands, the exact moment by
+   the pictures before: when did the place under the hand change?
    ============================================================ */
 
 class HandsGate {
     static STILL_MS = 150;   // before the hold begins
-    static LANDED_MS = 200;  // before a stop is certain
-    static CLOSE_MS = 700;   // the same if the hands never left the frames
-    static FROZEN_MS = 300;  // without pictures for so long the start is not known
-    static BACK_MS = 400;    // how far back the start is looked for
+    static LANDED_MS = 250;  // before a stop is certain
+    static AWAY_MS = 250;    // after a stop the hands have to leave for so long
+    static LOST_MS = 300;    // a hand may be missed for so long
+    static FROZEN_MS = 600;  // without pictures for so long the start is not known
 
     constructor() { this.reset(); }
 
     reset() {
         this.frames = [];
         this.held = false;
-        this.armed = [0, 0];     // since the start each hand has moved (1) or left its frame (2)
-        this.mustLeave = true;   // both hands have to leave before a new hold
+        this.lying = [null, null];
+        this.rest = null;           // the picture with the hands that lie
+        this.left = [false, false]; // since the start
+        this.mustLeave = true;
+        this.awaySince = null;
+        this.stillSince = null;     // both lie and do not move
+        this.stillCount = 0;
         this.wasRunning = false;
         this.gone = null;
     }
 
-    // frame: { t, on: [2], still: [2], moved: [2] }. Returns null or { type, at }.
+    // frame: { t, hands: [2], placed: [2], grey, width, height }. Returns null or { type, at }.
     step(frame, { running, free }) {
-        const { frames } = this, { t, on, still, moved = [false, false] } = frame;
+        const { frames } = this, before = frames[frames.length - 1], { t, hands, placed } = frame;
+        // Not found in a picture or two, but nothing has changed there: the hand still lies
+        for (const z of [0, 1]) {
+            const lying = this.lying[z];
+            if (hands[z]) this.lying[z] = placed[z] ? { frame, hand: hands[z] } : null;
+            else if (lying && t - lying.frame.t < HandsGate.LOST_MS && HandsDetector.changed(frame, lying.frame, lying.hand.box) < 0.15) {
+                hands[z] = lying.hand;
+                placed[z] = true;
+            }
+        }
         frames.push(frame);
-        while (frames.length > 3 && t - frames[0].t > 2000) frames.shift();
-        const both = on[0] && on[1], away = !on[0] && !on[1];
+        while (frames.length > 3 && t - frames[0].t > 2500) frames.shift();
+        const both = placed[0] && placed[1];
+        const still = both && before?.placed[0] && before.placed[1] && [0, 1].every(z =>
+            HandsDetector.distance(hands[z], before.hands[z]) < hands[z].size * 0.25 && HandsDetector.changed(frame, before, hands[z].box) < 0.25);
+        if (still) { this.stillSince ??= before.t; this.stillCount++; } else { this.stillSince = null; this.stillCount = 0; }
 
         if (running) {
-            if (!this.wasRunning) { this.wasRunning = true; this.armed = [0, 0]; this.held = false; }
-            this.armed = this.armed.map((was, z) => Math.max(was, !on[z] ? 2 : moved[z] ? 1 : 0));
-            if (!both || this.armed.includes(0)) return null;
+            if (!this.wasRunning) { this.wasRunning = true; this.held = false; this.gone = null; this.left = [false, false]; }
+            this.left = this.left.map((was, z) => was || !placed[z]);
+            if (!still || this.left.includes(false) || this.stillCount < 2 || t - this.stillSince < HandsGate.LANDED_MS) return null;
             const at = this.landed();
-            if (at === null || t - at < (this.armed.includes(1) ? HandsGate.CLOSE_MS : HandsGate.LANDED_MS)) return null;
-            this.armed = [0, 0];
+            this.left = [false, false];
             this.mustLeave = true;
+            this.rest = frame;
             return { type: 'stop', at };
         }
-        if (this.wasRunning) { this.wasRunning = false; this.mustLeave = true; }
+        if (this.wasRunning) { this.wasRunning = false; this.mustLeave = true; this.awaySince = null; }
 
         if (this.held) {
-            const before = frames[frames.length - 2];
-            const lie = both && !moved[0] && !moved[1];
-            // Lifted while the camera gave no pictures
-            if (!free || (!lie && !this.gone && before && t - before.t > HandsGate.FROZEN_MS)) { this.held = false; this.mustLeave = true; return { type: 'cancel', at: t }; }
-            if (lie) { this.gone = null; return null; }
-            // One bad picture is not a start
-            this.gone ??= t;
-            if (this.gone === t) return null;
-            const at = this.left(this.gone);
+            if (!free) return this.cancel(t);
+            const change = [0, 1].map(z => HandsDetector.changed(frame, this.rest, this.rest.hands[z].box));
+            // A hand that got lost in the picture still lies there, if its place looks the same
+            const away = [0, 1].map(z => {
+                const off = !placed[z] || HandsDetector.distance(hands[z], this.rest.hands[z]) > hands[z].size * 0.25;
+                return off && change[z] > 0.25 || change[z] > 0.6;
+            });
+            if (!away[0] && !away[1]) {
+                this.gone = null;
+                // The light changes slowly. The places stay: hands that creep away are noticed.
+                if (still) this.rest = { ...frame, hands: this.rest.hands };
+                return null;
+            }
+            if (!this.gone) {
+                if (before && t - before.t > HandsGate.FROZEN_MS) return this.cancel(t);
+                this.gone = frame; // one bad picture is not a start
+                return null;
+            }
+            const at = this.lifted();
             this.held = false;
             this.gone = null;
             return { type: 'up', at };
         }
-        if (this.mustLeave) { if (away) this.mustLeave = false; return null; }
-        if (!both || !free || !still[0] || !still[1]) return null;
-        const at = this.landed();
-        if (at === null || t - at < HandsGate.STILL_MS) return null;
+
+        if (this.mustLeave) {
+            // Lost behind the cube is not gone: the place has to look different
+            const gone = [0, 1].some(z => !placed[z] && (hands[z] || !this.rest || HandsDetector.changed(frame, this.rest, this.rest.hands[z].box) > 0.25));
+            if (!gone) this.awaySince = null;
+            else if (t - (this.awaySince ??= t) >= HandsGate.AWAY_MS) { this.mustLeave = false; this.awaySince = null; }
+            return null;
+        }
+        if (!still || !free || t - this.stillSince < HandsGate.STILL_MS) return null;
         this.held = true;
         this.gone = null;
+        this.rest = frame;
         return { type: 'down', at: t };
     }
 
-    // Both lie still now: when did the last of them stop moving?
-    landed() {
-        const { frames } = this;
-        let i = frames.length - 1;
-        const quiet = frame => frame.on[0] && frame.on[1] && frame.still[0] && frame.still[1];
-        if (!quiet(frames[i])) return null;
-        while (i > 0 && quiet(frames[i - 1])) i--;
-        // "still" compares with the picture before, so the hands were there already
-        const there = Math.max(0, i - 1), before = Math.max(0, i - 2);
-        return (frames[there].t + frames[before].t) / 2;
+    cancel(t) {
+        this.held = false;
+        this.gone = null;
+        this.mustLeave = true;
+        return { type: 'cancel', at: t };
     }
 
-    // Since the picture "gone" a hand is missing or lies elsewhere: when did it begin to move?
-    left(gone) {
-        const { frames } = this;
-        let i = frames.findIndex(frame => frame.t === gone);
-        const which = [0, 1].filter(z => !frames[i].on[z] || frames[i].moved?.[z]);
-        const moves = frame => which.some(z => !frame.still[z]);
-        while (i > 1 && moves(frames[i - 1]) && gone - frames[i - 1].t < HandsGate.BACK_MS) i--;
+    // The first picture in which the place under a hand is another one
+    lifted() {
+        const { frames, rest, gone } = this;
+        let i = frames.indexOf(gone), from = i - 1;
+        while (from > 0 && gone.t - frames[from].t < 300) from--;
+        while (i - 1 > from && [0, 1].some(z => HandsDetector.changed(frames[i - 1], frames[Math.max(0, from)], rest.hands[z].box) > 0.15)) i--;
         return (frames[i].t + frames[Math.max(0, i - 1)].t) / 2;
+    }
+
+    // Both lie now. Since when does the place under the later hand look like this?
+    landed() {
+        const { frames } = this, now = frames[frames.length - 1];
+        const since = [0, 1].map(z => {
+            let i = frames.length - 1;
+            while (i > 0 && HandsDetector.changed(frames[i - 1], now, now.hands[z].box) < 0.3) i--;
+            return i;
+        });
+        const i = Math.max(...since);
+        return Math.min(this.stillSince, (frames[i].t + frames[Math.max(0, i - 1)].t) / 2);
     }
 }

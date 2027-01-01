@@ -80,7 +80,7 @@
     <link rel="stylesheet" href="css/tablet.css?v=0d6a1690cb">
     <link rel="stylesheet" href="css/analysis.css?v=91413cda6c">
     <link rel="stylesheet" href="css/live-cube.css?v=d585398ba2">
-    <link rel="stylesheet" href="css/camera.css?v=41ff5ba45e">
+    <link rel="stylesheet" href="css/camera.css?v=34837dcd92">
     <link rel="stylesheet" href="css/competition.css?v=901a6b7cf5">
     <link rel="stylesheet" href="css/site-pages.css?v=97306da926">
     <link rel="stylesheet" href="css/economy.css?v=a7910387e1">
@@ -691,7 +691,7 @@
                     <a class="site-footer-language" data-language href="algoritmy/" hreflang="ru" lang="ru">Русский</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.44.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.45.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
         </footer>
     </section>
 
@@ -756,7 +756,7 @@
                     <a class="site-footer-language" data-language href="algoritmy/" hreflang="ru" lang="ru">Русский</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.44.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.45.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
         </footer>
     </section>
 
@@ -791,7 +791,7 @@
                     <a class="site-footer-language" data-language href="algoritmy/" hreflang="ru" lang="ru">Русский</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.44.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.45.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
         </footer>
     </section>
 
@@ -826,7 +826,7 @@
                     <a class="site-footer-language" data-language href="algoritmy/" hreflang="ru" lang="ru">Русский</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.44.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.45.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
         </footer>
     </section>
 
@@ -1026,7 +1026,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.44.0</div>
+            <div class="version-display">2.45.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -1148,7 +1148,7 @@
                             <div class="setting-row">
                                 <div class="setting-info">
                                     <div class="setting-label-new" data-tr="camToggle">Start and stop with your hands</div>
-                                    <div class="setting-description" data-tr="camToggleDesc">The camera watches two frames on the table, like a real mat: put both hands down, wait for green, lift them, solve and put them back. An alpha version: mistakes are possible</div>
+                                    <div class="setting-description" data-tr="camToggleDesc">The camera recognises your hands, like a real mat: put both hands on the table, wait for green, lift them, solve and put them back. An alpha version: mistakes are possible</div>
                                     <div class="setting-description camera-phone-note" data-tr="camPhone">Works best on a computer. A phone has to stand on a holder so that it sees both hands.</div>
                                 </div>
                                 <button class="toggle-switch toggle-switch--noshrink" id="cameraToggle" type="button" role="switch" data-tr-attr="aria-label:camToggle" aria-label="Start and stop with your hands">
@@ -2318,8 +2318,7 @@
                 <div class="camera-stage" id="cameraStage">
                     <video id="cameraView" muted playsinline aria-hidden="true"></video>
                     <span class="ui-icon icon-camera" aria-hidden="true"></span>
-                    <div class="camera-zone" role="group" tabindex="0" data-tr-attr="aria-label:camFrame" aria-label="Frame for a hand. Arrows move it, with Shift they change its size"><i></i></div>
-                    <div class="camera-zone" role="group" tabindex="0" data-tr-attr="aria-label:camFrame" aria-label="Frame for a hand. Arrows move it, with Shift they change its size"><i></i></div>
+                    <canvas id="cameraHands" aria-hidden="true"></canvas>
                     <small id="cameraRate"></small>
                 </div>
                 <div class="camera-side">
@@ -2332,16 +2331,15 @@
             </div>
             <div class="camera-controls" id="cameraControls">
                 <label id="cameraSelectField"><span data-tr="camCamera">Camera</span><select id="cameraSelect"></select></label>
-                <label><span data-tr="camSensitivity">Sensitivity</span><input class="slider" id="cameraSensitivity" type="range" min="1" max="5" step="1" value="3"></label>
                 <div class="camera-row"><span data-tr="camMirror">Mirror the picture</span><button class="toggle-switch" id="cameraMirror" type="button" role="switch" data-tr-attr="aria-label:camMirror" aria-label="Mirror the picture"><span class="toggle-slider"></span></button></div>
             </div>
             <details class="settings-fold bt-how">
                 <summary><span class="settings-card-title" data-tr="camHow">How it works</span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
                 <div class="settings-fold-body">
-                    <p data-tr="camHowPlace">The camera may stand on any side: above, in front, at the side or at an angle. It only has to stand still and see both hands on the table. Put the frames where the hands lie, not where you solve. They can be made smaller by the corner. If the camera or the light changes, calibrate again.</p>
-                    <p data-tr="camHowUse">Both hands in the frames: the timer gets ready. Green: lift your hands, the time is running. Both hands back on the table: stop. Lifted before green: nothing happens. The space key works as before.</p>
-                    <p data-tr="camHowExact">The exactness depends on the camera, usually a few hundredths of a second. So these solves are marked with a camera and are not counted in the leaderboard.</p>
-                    <p data-tr="camHowPrivate">The video is not recorded and not sent anywhere. After the calibration only the places of the frames and a few colours are kept in this browser.</p>
+                    <p data-tr="camHowPlace">Put the camera opposite you or above the table. One hand has to be on the left of the picture and the other on the right, and the cube must not hide them. If you move the camera or sit in another place, press “Remember again”.</p>
+                    <p data-tr="camHowUse">Both hands lie on the table: the timer gets ready. Green: lift your hands, the time is running. Both hands back on the table: stop. Hands in the air, the cube and everything else do not count. Lifted before green: nothing happens. The space key works as before.</p>
+                    <p data-tr="camHowExact">The exactness depends on the camera: the more pictures per second, the better. In the dark it gives fewer, so add light. These solves are marked with a camera and are not counted in the leaderboard.</p>
+                    <p data-tr="camHowPrivate">The hands are found by a small neural network right in your browser. The video is not recorded and not sent anywhere. Only how your hands lie is kept in this browser: their places, size and direction.</p>
                 </div>
             </details>
         </div>
@@ -2693,7 +2691,7 @@
     <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
     <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
     <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
-    <script type="text/plain" data-start src="js/core/translations.js?v=6100c7bdd8"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=e1df29aa45"></script>
     <script type="text/plain" data-start src="js/core/windows.js?v=dd7283ea23"></script>
     <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
     <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
@@ -2704,7 +2702,7 @@
     <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
     <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=8b5d353b4c"></script>
     <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=598d30dfe9"></script>
-    <script type="text/plain" data-start src="js/camera/camera-switch.js?v=9fa4207d29"></script>
+    <script type="text/plain" data-start src="js/camera/camera-switch.js?v=184d4edb73"></script>
     <script type="text/plain" data-start src="js/cloud/sync.js?v=91e8251812"></script>
     <script type="text/plain" data-start src="js/settings/backgrounds-data.js?v=13033b31f6"></script>
     <script type="text/plain" data-start src="js/settings/settings-manager.js?v=5703ab45c4"></script>
@@ -2771,11 +2769,12 @@
     <script type="text/plain" data-later="algs" src="js/algs/algs-cube.js?v=3e9a2cccab"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-memory.js?v=0c30e1ae62"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-trainer.js?v=161490a2d7"></script>
-    <script type="text/plain" data-later="camera" src="js/camera/hands-detector.js?v=9d762a8cd2"></script>
-    <script type="text/plain" data-later="camera" src="js/camera/hands-camera.js?v=ea53b01a64"></script>
+    <script type="text/plain" data-later="camera" src="js/camera/hands-detector.js?v=8c0a80a399"></script>
+    <script type="text/plain" data-later="camera" src="js/camera/hands-camera.js?v=fc5a455953"></script>
     <script type="text/plain" data-later="charts" src="vendor/chart.umd.min.js?v=089cbc3fd4"></script>
     <!-- Taken by the code when they are needed -->
     <script type="text/plain" data-file="js/timer/scramble-444-worker.js?v=8fc2bd9368"></script>
+    <script type="text/plain" data-file="js/camera/hands-worker.js?v=4ebec20780"></script>
     <script type="text/plain" data-file="vendor/smartcube.js?v=277a9f6711"></script>
     <!-- A script waits for the styles above it. So the styles come first, the page is
          drawn, and only then the code starts to take the connection. -->
