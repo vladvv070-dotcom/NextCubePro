@@ -223,7 +223,6 @@ body.light-theme :is(#statBestSingle, #sessionBest) { color: #15803d; }
 .ie-menu-item,
 .auth-social-btn,
 .theme-gen-btn,
-.bg-show-more-btn,
 .custom-reset-btn,
 .leaderboard-footer button,
 .algs-back-btn {
@@ -237,7 +236,7 @@ body.light-theme :is(#statBestSingle, #sessionBest) { color: #15803d; }
     transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
 
-:is(.new-session-btn, .session-action-btn, .subsession-btn, .data-btn, .stats-export-img-btn, .chart-reset-btn, .ie-menu-item, .auth-social-btn, .theme-gen-btn, .bg-show-more-btn, .leaderboard-footer button, .algs-back-btn):hover:not(:disabled) {
+:is(.new-session-btn, .session-action-btn, .subsession-btn, .data-btn, .stats-export-img-btn, .chart-reset-btn, .ie-menu-item, .auth-social-btn, .theme-gen-btn, .leaderboard-footer button, .algs-back-btn):hover:not(:disabled) {
     border-color: var(--accent-primary);
     background: var(--window-field-hover);
     color: var(--text-primary);

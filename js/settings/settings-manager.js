@@ -105,6 +105,8 @@ class SettingsManager {
         const saved = AppStorage.getJSON('cubeTimerSettings');
         if (saved) {
             this.settings = { ...this.settings, ...saved, language: this._pageLanguage() };
+            const stands = Object.entries(REMOVED_BACKGROUNDS).find(([, removed]) => removed.split(' ').includes(this.settings.customBg));
+            if (stands) this.settings.customBg = stands[0];
         }
     }
 

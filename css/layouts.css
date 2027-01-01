@@ -971,17 +971,24 @@ body[data-layout="arena"] .control-btn {
         border-radius: var(--border-radius-sm);
     }
 
-    body[data-layout="arena"] .control-window,
+    /* The tools are one framed group: not to be taken for the sections of the site */
     body[data-layout="arena"] .header-icon-row {
         gap: 2px;
     }
 
     body[data-layout="arena"] .control-window {
+        gap: 2px;
+        height: 44px;
         margin-left: auto;
+        padding: 0 2px;
+        border: 1px solid color-mix(in srgb, var(--text-muted) 38%, transparent);
+        border-radius: var(--border-radius-sm);
+        background: var(--bg-primary);
     }
 
     body[data-layout="arena"] .icon-btn,
     body[data-layout="arena"] .more-btn {
+        height: 38px;
         border: 0;
         background: none;
         color: var(--text-secondary);
@@ -1045,21 +1052,6 @@ body[data-layout="arena"] .control-btn {
 
     body[data-layout="arena"] .solve-time {
         font-size: 1rem;
-    }
-}
-
-/* Wide enough for the names beside the icons of the menu */
-/* With names only where the tabs of the site leave room for them */
-@media (min-width: 1700px) {
-    body[data-layout="arena"] .icon-btn {
-        gap: 8px;
-        width: auto;
-        padding: 0 0.8rem;
-        font: 600 0.88rem 'Manrope', sans-serif;
-    }
-
-    body[data-layout="arena"] .icon-btn::after {
-        content: attr(title);
     }
 }
 

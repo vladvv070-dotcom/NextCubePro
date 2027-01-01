@@ -505,14 +505,6 @@ body.light-theme .bg-btn[data-bg="none"] {
 }
 
 body.light-theme .bg-btn .bg-btn-label           { color: rgba(30,30,30,0.7); text-shadow: none; }
-.bg-show-more-btn {
-    grid-column: 1 / -1;
-    padding: 0.4rem 1rem;
-    font-size: 0.75rem;
-    cursor: pointer;
-    margin-top: 2px;
-}
-.bg-show-more-btn:hover { background: rgba(74,158,255,0.14); }
 
 .custom-reset-btn {
     margin-top: 1rem;
