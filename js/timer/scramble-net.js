@@ -22,7 +22,6 @@ const ScrambleNet = (() => {
     };
 
     const center = points => scale(add(...points), 1 / points.length);
-    const center2 = points => [0, 1].map(i => points.reduce((sum, p) => sum + p[i], 0) / points.length);
 
     // A face: `origin` + a·right + b·down in space, at + a·x + b·y in the picture.
     // `cells` are the sticker outlines in (a, b).

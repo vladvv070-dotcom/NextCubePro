@@ -38,12 +38,6 @@ extendClass(CubeTimer, class {
         DOM('importExportOverlay').classList.add('visible');
     }
 
-    _escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = String(str);
-        return div.innerHTML;
-    }
-
     _ieT() {
         const lang = getLang();
         return translations[lang] || translations.en;

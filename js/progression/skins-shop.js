@@ -147,7 +147,7 @@ extendClass(ProgressionSystem, class {
         const name = !equipped ? (ru ? 'Обычные цифры' : 'Ordinary digits')
             : equipped.multiPurchase ? this._metalName(this._metalSlot().config.presetName) : this._text(equipped.name);
         this._draw(DOM('shopSkinsCurrent'), `<div class="skin-stage">${now}</div>
-            <div class="skin-now-copy"><span>${ru ? 'Сейчас на таймере' : 'On the timer now'}</span><strong>${this._escapeHtml(name)}</strong>
+            <div class="skin-now-copy"><span>${ru ? 'Сейчас на таймере' : 'On the timer now'}</span><strong>${escapeHtml(name)}</strong>
             ${equipped ? `<button class="skin-btn quiet" type="button" data-unequip-skin>${ru ? 'Снять скин' : 'Take off'}</button>` : `<small>${ru ? 'Выбери скин ниже' : 'Choose a skin below'}</small>`}</div>`);
         this._draw(DOM('shopSkinsFilter'), [['all', ru ? 'Все' : 'All', this._skins().length], ['mine', ru ? 'Мои' : 'Mine', mine]]
             .map(([id, label, count]) => `<button type="button" class="skin-chip${filter === id ? ' active' : ''}" data-skin-filter="${id}" ${count ? '' : 'disabled'}>${label}<small>${count}</small></button>`).join(''));
@@ -319,13 +319,13 @@ extendClass(ProgressionSystem, class {
         const ru = this._lang() === 'ru', skin = this._skin('legendary-metal-fx');
         const wearing = this._equippedSkin()?.id === skin.id ? this.state.equippedMetalSlotId : null;
         const slots = (this.state.legendaryMetalSlots || []).map((slot, index) => {
-            const config = slot.config || this._defaultMetalConfig(), id = this._escapeHtml(slot.id), ready = slot.configured !== false, active = wearing === slot.id;
+            const config = slot.config || this._defaultMetalConfig(), id = escapeHtml(slot.id), ready = slot.configured !== false, active = wearing === slot.id;
             const button = !ready ? `<button class="skin-btn buy" type="button" data-configure-metal-slot="${id}">${ru ? 'Настроить' : 'Set up'}</button>`
                 : active ? `<button class="skin-btn quiet" type="button" data-unequip-skin>${ru ? 'Снять' : 'Take off'}</button>`
                     : `<button class="skin-btn" type="button" data-equip-metal-slot="${id}">${ru ? 'Использовать' : 'Use'}</button>`;
             const state = !ready ? (ru ? 'Не настроена' : 'Not set up') : active ? (ru ? 'На таймере' : 'On the timer') : `${ru ? 'Ячейка' : 'Slot'} ${index + 1}`;
             return `<article class="skin-card${active ? ' is-active' : ''}"><div class="skin-stage">${SkinPreview.markup(skin, { metal: config })}</div>
-                <div class="skin-copy"><h5>${this._escapeHtml(this._metalName(config.presetName))}</h5></div>
+                <div class="skin-copy"><h5>${escapeHtml(this._metalName(config.presetName))}</h5></div>
                 <div class="skin-foot"><span class="skin-status${active ? ' active' : ''}">${active ? uiIcon('check-circle') : ''}${state}</span>${button}</div></article>`;
         }).join('');
         this._draw(host, `${slots}<article class="skin-card metal-new-slot"><span class="metal-new-slot-plus" aria-hidden="true">+</span><h5>${ru ? 'Новая ячейка' : 'New slot'}</h5>
@@ -345,8 +345,8 @@ extendClass(ProgressionSystem, class {
         DOM('metalFxEditorPanel').scrollTop = 0;
         DOM('metalFxSave').textContent = ru ? 'Сохранить металл' : 'Save the metal';
         DOM('metalFxSaveNote').textContent = ru ? 'После сохранения эту ячейку уже нельзя изменить.' : 'After saving, this slot can no longer be changed.';
-        this._draw(DOM('metalFxPresets'), this._metalPresets().map(preset => `<button class="metal-preset" type="button" data-metal-preset="${this._escapeHtml(preset.name)}">
-            <span class="skin-stage">${SkinPreview.markup(skin, { metal: this._metalPresetConfig(preset.name) })}</span><span class="metal-preset-name">${this._escapeHtml(this._metalName(preset.name))}</span></button>`).join(''));
+        this._draw(DOM('metalFxPresets'), this._metalPresets().map(preset => `<button class="metal-preset" type="button" data-metal-preset="${escapeHtml(preset.name)}">
+            <span class="skin-stage">${SkinPreview.markup(skin, { metal: this._metalPresetConfig(preset.name) })}</span><span class="metal-preset-name">${escapeHtml(this._metalName(preset.name))}</span></button>`).join(''));
         LegendaryMetalFx.attach(DOM('metalFxPreviewText'), this.metalFxDraft, { smooth: true });
         this._syncMetalFxControls();
         DOM('metalFxPresets').querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });

@@ -223,7 +223,7 @@ class SettingsManager {
         });
 
         // Update language selector
-        document.querySelectorAll('.lang-btn-new, .lang-btn').forEach(btn => {
+        document.querySelectorAll('.lang-btn-new').forEach(btn => {
             if (btn.dataset.lang === this.settings.language) {
                 btn.classList.add('active');
             } else {

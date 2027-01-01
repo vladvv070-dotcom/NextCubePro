@@ -48,17 +48,12 @@ html {
         padding: 1.2rem;
     }
 
-    .new-session-title {
-        margin-bottom: 0.9rem;
-    }
-
     .new-session-field {
         margin-bottom: 0.75rem;
     }
 
     .new-session-label {
         margin-bottom: 0.3rem;
-        font-size: 0.74rem;
     }
 
     .new-session-input {
@@ -79,9 +74,6 @@ html {
     }
 
     .color-option-new {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1;
         border-width: 2px;
         border-radius: 9px;
     }
@@ -99,11 +91,6 @@ html {
 
     /* Solve history: numbers in one line, the scramble under them;
        a tap on a solve opens its buttons */
-    .solve-history-section {
-        margin-top: 1.2rem;
-        padding: 0.9rem 0.8rem;
-        max-height: 70vh;
-    }
 
     .solve-history-table,
     .solve-history-table thead,
@@ -126,8 +113,6 @@ html {
 
     .solve-history-table thead th {
         position: static;
-        padding: 0.5rem 0.25rem;
-        font-size: 0.7rem;
         letter-spacing: 0;
     }
 
@@ -136,7 +121,6 @@ html {
     }
 
     .solve-history-table tbody td {
-        padding: 0.55rem 0.25rem 0.2rem;
         font-size: 0.82rem;
     }
 
@@ -180,6 +164,5 @@ html {
 
     .solve-action-btn {
         min-height: 38px;
-        padding: 0.4rem;
     }
 }

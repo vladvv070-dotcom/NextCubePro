@@ -24,8 +24,6 @@
 
 .segmented-control {
     display: flex;
-    background: #f3f4f6;
-    border-radius: 10px;
     padding: 3px;
     gap: 0;
     width: 100%;
@@ -39,7 +37,6 @@
     gap: 2px;
     padding: 0.6rem 0.75rem;
     border: none;
-    border-radius: 8px;
     background: transparent;
     cursor: pointer;
     font-family: var(--font-ui);
@@ -65,7 +62,6 @@
 .segmented-btn .seg-title {
     font-size: 0.85rem;
     font-weight: 700;
-    color: #6b7280;
     transition: color 0.2s ease;
     white-space: nowrap;
 }
@@ -77,7 +73,6 @@
 .segmented-btn .seg-desc {
     font-size: 0.72rem;
     font-weight: 400;
-    color: #9ca3af;
     text-align: center;
     line-height: 1.2;
     transition: color 0.2s ease;
@@ -89,11 +84,6 @@
 
 .segmented-btn.active {
     background: #ffffff;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
-}
-
-.segmented-btn:not(.active):hover {
-    background: rgba(0,0,0,0.04);
 }
 
 /* ── Keyboard Navigation Focus ── */
@@ -193,7 +183,6 @@ body.light-theme .solve-history-table tbody tr.kb-focus {
    override accent-primary with custom value */
 body.custom-active {
     --accent-primary: var(--custom-accent);
-    /* timer-glow is handled by JS applyCustomization() via inline style on :root */
 }
 
 /* ── Font variants ── */
@@ -317,10 +306,7 @@ body[data-font="rajdhani"] .best-value {
 .theme-gen-input {
     flex: 1;
     padding: 0.5rem 0.75rem;
-    border-radius: 8px;
-    border: 1px solid rgba(74,158,255,0.2);
     background: rgba(255,255,255,0.04);
-    color: inherit;
     font-size: 0.85rem;
     outline: none;
     transition: border-color 0.15s;
@@ -330,14 +316,8 @@ body[data-font="rajdhani"] .best-value {
 
 .theme-gen-btn {
     padding: 0.5rem 1rem;
-    border-radius: 8px;
-    border: 1px solid rgba(74,158,255,0.3);
-    background: rgba(74,158,255,0.1);
-    color: #4a9eff;
     font-size: 0.85rem;
-    font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s;
     white-space: nowrap;
 }
 .theme-gen-btn:hover { background: rgba(74,158,255,0.2); }
@@ -352,7 +332,6 @@ body[data-font="rajdhani"] .best-value {
     border-radius: 10px;
     border: 1px solid rgba(255,255,255,0.07);
     overflow: hidden;
-    background: rgba(255,255,255,0.03);
     transition: border-color 0.15s;
 }
 .theme-gen-card:hover { border-color: rgba(255,255,255,0.14); }
@@ -382,8 +361,6 @@ body[data-font="rajdhani"] .best-value {
     font-size: 0.7rem;
     padding: 2px 7px;
     border-radius: 99px;
-    background: rgba(255,255,255,0.06);
-    color: rgba(255,255,255,0.5);
     text-transform: capitalize;
 }
 .theme-gen-swatch {
@@ -413,15 +390,9 @@ body[data-font="rajdhani"] .best-value {
 .theme-gen-apply:hover { background: rgba(74,158,255,0.1); }
 
 /* ── Advanced Customization UI styles ── */
-.custom-divider {
-    height: 1px;
-    background: rgba(74, 158, 255, 0.12);
-    margin: 1.5rem 0;
-}
 
 .accent-palette {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
     gap: 8px;
     margin-top: 0.6rem;
 }
@@ -458,9 +429,6 @@ body.light-theme .accent-swatch.selected {
 
 .font-btn {
     padding: 0.65rem 0.75rem;
-    border: 2px solid #e5e7eb;
-    border-radius: 10px;
-    background: #f9fafb;
     cursor: pointer;
     transition: all 0.18s ease;
     text-align: left;
@@ -477,7 +445,6 @@ body.light-theme .accent-swatch.selected {
 .font-btn-name {
     font-size: 0.8rem;
     font-weight: 600;
-    color: #6b7280;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 3px;
@@ -487,7 +454,6 @@ body.light-theme .accent-swatch.selected {
 .font-btn-preview {
     font-size: 1rem;
     font-weight: 600;
-    color: #222;
     line-height: 1.2;
 }
 
@@ -542,32 +508,18 @@ body.light-theme .bg-btn .bg-btn-label           { color: rgba(30,30,30,0.7); te
 .bg-show-more-btn {
     grid-column: 1 / -1;
     padding: 0.4rem 1rem;
-    border-radius: 8px;
-    border: 1px solid rgba(74,158,255,0.2);
-    background: rgba(74,158,255,0.07);
-    color: rgba(255,255,255,0.6);
     font-size: 0.75rem;
-    font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s;
     margin-top: 2px;
 }
 .bg-show-more-btn:hover { background: rgba(74,158,255,0.14); }
 
 .custom-reset-btn {
-    margin-top: 1.5rem;
     margin-top: 1rem;
     width: 100%;
     padding: 0.55rem 1rem;
-    border-radius: 8px;
-    border: 1px solid rgba(239,68,68,0.3);
-    background: transparent;
-    color: #ef4444;
-    font-family: var(--font-ui);
     font-size: 0.82rem;
-    font-weight: 600;
     cursor: pointer;
-    transition: all 0.18s ease;
 }
 .custom-reset-btn:hover {
     background: rgba(239,68,68,0.08);
@@ -578,9 +530,6 @@ body.light-theme .bg-btn .bg-btn-label           { color: rgba(30,30,30,0.7); te
 .time-format-preview {
     margin-top: 0.85rem;
     padding: 0.7rem 1rem;
-    background: rgba(74, 158, 255, 0.07);
-    border: 1px solid rgba(74, 158, 255, 0.15);
-    border-radius: 10px;
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -595,7 +544,6 @@ body.light-theme .bg-btn .bg-btn-label           { color: rgba(30,30,30,0.7); te
 }
 
 .time-format-preview-value {
-    font-family: 'Manrope', monospace;
     font-size: 1.35rem;
     font-weight: 700;
     color: var(--accent-primary);
@@ -614,15 +562,11 @@ body.light-theme .bg-btn .bg-btn-label           { color: rgba(30,30,30,0.7); te
     background: rgba(74, 158, 255, 0.13);
     color: var(--accent-primary);
     border: 1px solid rgba(74, 158, 255, 0.22);
-    margin-left: 0.4rem;
     vertical-align: middle;
     flex-shrink: 0;
 }
 
 /* ── Interface tab: five versions with small pictures ── */
-.layout-hint {
-    margin: -0.9rem 0 1.4rem;
-}
 
 .layout-options {
     display: grid;
@@ -635,10 +579,6 @@ body.light-theme .bg-btn .bg-btn-label           { color: rgba(30,30,30,0.7); te
     align-content: start;
     gap: 0.25rem;
     padding: 0.8rem;
-    border: 2px solid color-mix(in srgb, var(--text-muted) 24%, transparent);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--text-muted) 7%, transparent);
-    color: var(--text-primary);
     font-family: var(--font-ui);
     text-align: left;
     cursor: pointer;

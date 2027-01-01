@@ -7,7 +7,6 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(8px);
     z-index: 2000;
     display: none;
     align-items: center;
@@ -47,7 +46,6 @@
     font-family: var(--font-ui);
     font-size: 0.9rem;
     font-weight: 600;
-    color: #111827;
 }
 
 .cst-import-dot {
@@ -76,7 +74,6 @@
     padding: 0.55rem 0.9rem;
     font-family: var(--font-ui);
     font-size: 0.85rem;
-    color: #4b5563;
 }
 
 .cst-import-session-row .name {
@@ -122,11 +119,6 @@
 }
 
 .ie-section-title {
-    font-family: var(--font-ui);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
     margin-bottom: 0.5rem;
 }
 
@@ -142,15 +134,8 @@
     justify-content: space-between;
     width: 100%;
     padding: 0.7rem 0.9rem;
-    border-radius: 10px;
-    border: 1px solid rgba(120, 130, 160, 0.18);
-    background: rgba(120, 130, 160, 0.06);
-    color: var(--text-primary);
-    font-family: var(--font-ui);
     font-size: 0.9rem;
-    font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
     text-align: left;
 }
 
@@ -175,8 +160,6 @@
 }
 
 .new-session-modal {
-    background: #ffffff;
-    border-radius: 20px;
     padding: 2rem;
     width: 100%;
     max-width: 420px;
@@ -184,11 +167,7 @@
 }
 
 .new-session-title {
-    font-family: var(--font-ui);
-    font-size: 1.3rem;
-    font-weight: 700;
     color: #111827;
-    margin-bottom: 1.5rem;
 }
 
 .new-session-field {
@@ -197,24 +176,14 @@
 
 .new-session-label {
     display: block;
-    font-family: var(--font-ui);
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #6b7280;
     margin-bottom: 0.5rem;
 }
 
 .new-session-input {
     width: 100%;
     padding: 0.75rem 1rem;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 10px;
-    font-family: var(--font-ui);
     font-size: 1rem;
     font-weight: 500;
-    color: #111827;
     background: #f9fafb;
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -234,12 +203,8 @@
 .discipline-select {
     width: 100%;
     padding: 0.75rem 2.5rem 0.75rem 1rem;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 10px;
-    font-family: var(--font-ui);
     font-size: 0.95rem;
     font-weight: 600;
-    color: #111827;
     background: #f9fafb;
     appearance: none;
     -webkit-appearance: none;
@@ -272,11 +237,6 @@
 .new-session-btn {
     flex: 1;
     padding: 0.75rem 1rem;
-    border-radius: 10px;
-    font-family: var(--font-ui);
     font-size: 0.9rem;
-    font-weight: 700;
     cursor: pointer;
-    transition: all 0.15s ease;
-    border: none;
 }

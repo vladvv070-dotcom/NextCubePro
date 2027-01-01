@@ -2,101 +2,6 @@
    Next Cube Pro -- switches, sliders, buttons, light theme
    ============================================================ */
 
-/* Statistics Overlay */
-
-.settings-header {
-    padding: 2rem;
-    border-bottom: 2px solid #e5e7eb;
-    position: sticky;
-    top: 0;
-    background: #ffffff;
-    z-index: 10;
-}
-
-.settings-title {
-    font-family: var(--font-ui);
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #222222;
-    margin: 0;
-}
-
-.settings-close {
-    position: absolute;
-    top: 2rem;
-    right: 2rem;
-    width: 36px;
-    height: 36px;
-    border: none;
-    background: #f3f4f6;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: #6b7280;
-    transition: all 0.2s ease;
-}
-
-.settings-close:hover {
-    background: #e5e7eb;
-    color: #222222;
-}
-
-.settings-content {
-    padding: 2rem;
-}
-
-.settings-section {
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-.settings-section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-}
-
-/* Language Selector */
-
-.lang-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    border: 2px solid #e5e7eb;
-    border-radius: 12px;
-    background: #f9fafb;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: var(--font-ui);
-}
-
-.lang-btn:hover {
-    border-color: var(--accent-primary);
-    background: rgba(74, 158, 255, 0.05);
-    transform: translateY(-2px);
-}
-
-.lang-btn.active {
-    border-color: var(--accent-primary);
-    background: rgba(74, 158, 255, 0.15);
-    box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
-}
-
-.lang-label {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: #4b5563;
-}
-
-.lang-btn.active .lang-label {
-    color: var(--accent-primary);
-}
-
 /* Slider */
 .slider-container {
     width: 100%;
@@ -155,46 +60,6 @@
     box-shadow: 0 4px 12px rgba(74, 158, 255, 0.6);
 }
 
-/* Color Picker */
-.color-picker {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-}
-
-.color-option {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 10px;
-    border: 3px solid transparent;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    position: relative;
-}
-
-.color-option:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.color-option.selected {
-    border-color: #222222;
-    transform: scale(1.05);
-}
-
-.color-option.selected::after {
-    content: '✓';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    font-size: 1.2rem;
-    font-weight: 700;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
 /* Toggle Switch */
 .toggle-switch {
     position: relative;
@@ -204,10 +69,6 @@
     border-radius: 14px;
     cursor: pointer;
     transition: background 0.3s ease;
-}
-
-.toggle-switch.active {
-    background: var(--accent-primary);
 }
 
 .toggle-slider {
@@ -238,7 +99,6 @@ body.light-theme {
     --text-primary: #172033;
     --text-secondary: #52627a;
     --text-muted: #71819a;
-    --timer-glow: rgba(14, 165, 233, 0.34);
     --shadow-sm: 0 2px 9px rgba(43, 73, 103, 0.09);
     --shadow-md: 0 7px 20px rgba(43, 73, 103, 0.12);
     --shadow-lg: 0 16px 42px rgba(43, 73, 103, 0.15);
@@ -246,7 +106,7 @@ body.light-theme {
 }
 
 body.light-theme::before {
-    background: 
+    background:
         radial-gradient(circle at 22% 28%, rgba(14, 165, 233, 0.08) 0%, transparent 43%),
         radial-gradient(circle at 78% 72%, rgba(59, 130, 246, 0.055) 0%, transparent 46%);
 }
@@ -359,7 +219,6 @@ body.light-theme .bottom-controls {
     border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-body.light-theme .session-select,
 body.light-theme .control-btn,
 body.light-theme .new-scramble-btn {
     background: rgba(255, 255, 255, 0.86);
@@ -368,7 +227,6 @@ body.light-theme .new-scramble-btn {
     box-shadow: 0 3px 10px rgba(43, 73, 103, 0.06);
 }
 
-body.light-theme .session-select:hover,
 body.light-theme .control-btn:hover,
 body.light-theme .new-scramble-btn:hover {
     background: #eaf6fd;
@@ -416,7 +274,6 @@ body.light-theme .version-display {
 .setting-hint {
     font-family: var(--font-ui);
     font-size: 0.8rem;
-    color: var(--text-secondary);
     line-height: 1.5;
     margin: 0;
 }
@@ -439,7 +296,6 @@ body.light-theme .version-display {
     color: #fff;
 }
 .analytics-offset-value {
-    font-family: var(--font-ui);
     font-size: 1rem;
     font-weight: 700;
     color: var(--text-primary);

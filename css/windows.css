@@ -587,7 +587,7 @@ body.light-theme .offline-status.is-set { color: #15803d; }
 .theme-gen-card { border-color: var(--window-line); background: var(--window-field); }
 .theme-gen-tag { background: var(--window-field-hover); color: var(--text-secondary); }
 .theme-gen-input { min-width: 0; min-height: 40px; }
-.layout-hint { margin: -0.55rem 0 0.9rem; }
+
 .custom-phrases-layer { background: var(--window-back); }
 .custom-phrases-open-btn { width: 100%; }
 
@@ -773,7 +773,7 @@ body.light-theme .session-item.active {
     .settings-content-area { min-height: 0; padding: 0.8rem; }
     .settings-card { padding: 1rem 0.9rem; }
     .setting-row { padding: 0.75rem 0.8rem; }
-    .setting-row--mb { flex-wrap: wrap; }
+
     .theme-gen-wrap { flex-direction: column; }
     .theme-gen-btn { min-height: 42px; }
 

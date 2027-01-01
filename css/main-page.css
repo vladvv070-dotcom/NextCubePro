@@ -175,30 +175,6 @@ body.light-theme .record-title {
     color: var(--text-primary);
 }
 
-.session-select {
-    background: var(--bg-card);
-    border: 1px solid rgba(74, 158, 255, 0.2);
-    border-radius: var(--border-radius-sm);
-    color: var(--text-primary);
-    padding: 0.6rem 1.2rem;
-    font-family: var(--font-ui);
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: var(--transition);
-    min-width: 180px;
-}
-
-.session-select:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--accent-primary);
-}
-
-.session-select:focus {
-    outline: none;
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
-}
-
 /* Scramble Section (now inline, above the timer digits) */
 .scramble-section {
     background: transparent;

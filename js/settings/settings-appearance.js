@@ -637,13 +637,9 @@ extendClass(SettingsManager, class {
             document.body.classList.remove('custom-active');
         }
 
-        // Accent + timer glow
+        // Accent
         const accent = accentColor || '#4a9eff';
         document.documentElement.style.setProperty('--custom-accent', accent);
-
-        // Compute timer-glow from accent hex → rgba(r,g,b, 0.3)
-        const glow = this._hexToRgba(accent, 0.3);
-        document.documentElement.style.setProperty('--timer-glow', glow);
 
         // Font
         document.body.dataset.font = customFont || 'default';
@@ -661,22 +657,6 @@ extendClass(SettingsManager, class {
 
         // Sync UI controls
         this._syncCustomUI();
-    }
-
-    // Convert #rrggbb / #rgb to rgba(r,g,b,a)
-    _hexToRgba(hex, alpha) {
-        const h = hex.replace('#', '');
-        let r, g, b;
-        if (h.length === 3) {
-            r = parseInt(h[0]+h[0], 16);
-            g = parseInt(h[1]+h[1], 16);
-            b = parseInt(h[2]+h[2], 16);
-        } else {
-            r = parseInt(h.slice(0,2), 16);
-            g = parseInt(h.slice(2,4), 16);
-            b = parseInt(h.slice(4,6), 16);
-        }
-        return `rgba(${r},${g},${b},${alpha})`;
     }
 
     _injectDynamicBackground(bgId) {
@@ -737,8 +717,6 @@ extendClass(SettingsManager, class {
         this.settings.accentColor = null;
         this.settings.customFont = 'default';
         this.settings.customBg = 'none';
-        // Restore default timer glow
-        document.documentElement.style.setProperty('--timer-glow', 'rgba(74, 158, 255, 0.3)');
         this.applyCustomization();
         this.saveSettings();
     }

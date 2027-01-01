@@ -205,9 +205,6 @@ const SyncTombstones = {
     },
 
     // Raw entries (with deletedAt) -- used locally for filtering merges.
-    getDeletedSolveEntries() {
-        return AppStorage.getJSON('deletedSolveIds', []);
-    },
     getDeletedSessionEntries() {
         return AppStorage.getJSON('deletedSessionIds', []);
     },
@@ -318,10 +315,6 @@ const PendingSync = {
     },
     hasPending() {
         return PendingSync.getPendingSolves().length > 0 || PendingSync.getPendingDeletes().length > 0;
-    },
-    clearAll() {
-        AppStorage.setJSON('pendingSolveIds', []);
-        AppStorage.setJSON('pendingDeleteIds', []);
     }
 };
 

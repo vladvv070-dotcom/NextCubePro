@@ -39,7 +39,6 @@
     --accent-warning: #fbbf24;
     --accent-danger: #ef4444;
     
-    --timer-glow: rgba(74, 158, 255, 0.3);
     --timer-panel-surface: color-mix(in srgb, var(--bg-card) 90%, var(--bg-primary));
     --timer-panel-surface-deep: color-mix(in srgb, var(--bg-card) 76%, var(--bg-primary));
     --timer-panel-accent-soft: color-mix(in srgb, var(--accent-primary) 12%, transparent);
