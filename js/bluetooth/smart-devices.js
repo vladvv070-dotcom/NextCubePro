@@ -3,7 +3,7 @@
    Connects a cube or a timer and lets it run the timer of the site.
    Cube: shows how much of the scramble is done, the first turn starts
    the timer, the solved cube stops it. Timer: its own time is saved.
-   The cubes themselves: vendor/smartcube.js, loaded with this window.
+   The cubes themselves: vendor/smartcube.js, loaded with this page.
    ============================================================ */
 
 const SmartDevices = (() => {
@@ -29,13 +29,18 @@ const SmartDevices = (() => {
     // The cube takes part only when the session is about such a cube
     const cubeFits = () => !!tracker && new RegExp(`^${tracker.name}(oh|bld)?$`).test(discipline());
 
-    // A start must not happen behind an open window, except this one: it closes
+    // A start must not happen behind an open window. From the page of the devices it leads to the timer
     function free() {
-        const top = AppWindows.top();
-        if (top?.id === 'liveCubeOverlay') return LiveCube.allowsSolve();
-        if (!['bluetoothOverlay', 'bluetoothPickOverlay'].includes(top?.id)) return !top;
+        const top = AppWindows.top(), here = SitePages.current() === 'bluetooth';
+        if (top?.id === 'liveCubeOverlay') {
+            if (!LiveCube.allowsSolve()) return false;
+            if (here) SitePages.go('home');
+            return true;
+        }
+        if (!['bluetoothPage', 'bluetoothPickOverlay'].includes(top?.id)) return !top;
         if (busy) return false;
-        for (const id of ['bluetoothPickOverlay', 'bluetoothOverlay']) if (DOM(id).classList.contains('visible')) AppWindows.close(DOM(id));
+        if (top.id === 'bluetoothPickOverlay') AppWindows.close(top);
+        SitePages.go('home');
         return !AppWindows.isOpen();
     }
 
@@ -241,8 +246,13 @@ const SmartDevices = (() => {
                 AppStorage.setJSON(KNOWN, { ...AppStorage.getJSON(KNOWN), [kind]: device.name });
             }
             showStep(kind, 'done', devices[kind]?.name);
+            // Back to where the person came from, unless the window was closed or "Stay here" was pressed
             const own = step;
-            setTimeout(() => { if (step === own && DOM('bluetoothPickOverlay').classList.contains('visible')) AppWindows.close(DOM('bluetoothPickOverlay')); }, 1300);
+            setTimeout(() => {
+                if (step !== own || AppWindows.top()?.id !== 'bluetoothPickOverlay') return;
+                AppWindows.close(DOM('bluetoothPickOverlay'));
+                if (SitePages.current() === 'bluetooth') SitePages.back();
+            }, 2200);
         } catch (error) {
             attempt++;
             devices[kind]?.link.disconnect();
@@ -279,7 +289,9 @@ const SmartDevices = (() => {
         DOM('btPickName').textContent = state === 'known' ? known[kind].name : name || '';
         DOM('btPickText').textContent = state === 'failed' ? tr('btPickError', { error })
             : state === 'picking' ? tr(kind === 'cube' ? 'btPickCube' : 'btPickTimer')
-                : state === 'connecting' ? tr('btPickWait') : '';
+                : state === 'connecting' ? tr('btPickWait')
+                    : state === 'done' ? tr(SitePages.cameFrom() === 'algs' ? 'btPickGoAlgs' : 'btPickGoTimer') : '';
+        DOM('btPickStay').classList.toggle('hidden', state !== 'done');
         DOM('btPickTips').classList.toggle('hidden', !['closed', 'failed'].includes(state));
         DOM('btPickWake').textContent = tr(kind === 'cube' ? 'btTipCube' : 'btTipTimer');
         const again = DOM('btPickAgain'), list = DOM('btPickList');
@@ -366,7 +378,7 @@ const SmartDevices = (() => {
         chip.classList.toggle('hidden', !connected.length);
         DOM('bluetoothChipText').textContent = connected.map(({ name, battery }) => name + (battery === null ? '' : ` ${battery}%`)).join(' · ');
 
-        if (!DOM('bluetoothOverlay').classList.contains('visible')) return;
+        if (SitePages.current() !== 'bluetooth') return;
         for (const kind of ['cube', 'timer']) {
             const row = document.querySelector(`[data-device="${kind}"]`), device = devices[kind], button = row.querySelector('button');
             row.classList.toggle('is-on', !!device);
@@ -385,16 +397,15 @@ const SmartDevices = (() => {
     }
 
     window.addEventListener('timer-ready', () => {
-        const open = () => {
-            DOM('bluetoothOverlay').classList.add('visible');
+        window.addEventListener('pagechange', event => {
+            if (event.detail.section !== 'bluetooth') return;
             render();
             // Loaded beforehand: the browser shows its list only right after a press
             if (!possible) return;
             loadLibrary().catch(() => {});
             recall().catch(() => {});
-        };
-        DOM('fireMenuBluetooth').addEventListener('click', open);
-        DOM('bluetoothChip').addEventListener('click', open);
+        });
+        DOM('bluetoothChip').addEventListener('click', () => SitePages.go('bluetooth'));
         for (const row of document.querySelectorAll('[data-device]')) {
             const kind = row.dataset.device;
             row.querySelector('button').addEventListener('click', () => {
@@ -408,6 +419,7 @@ const SmartDevices = (() => {
         }
         DOM('btPickAgain').addEventListener('click', () => connect(step.kind, known[step.kind]));
         DOM('btPickList').addEventListener('click', () => connect(step.kind));
+        DOM('btPickStay').addEventListener('click', () => AppWindows.close(DOM('bluetoothPickOverlay')));
         DOM('bluetoothSolved').addEventListener('click', () => {
             if (!tracker) return;
             tracker.corrected = true;
@@ -423,5 +435,7 @@ const SmartDevices = (() => {
     // A connected 3x3; until it has said its size, it is taken for one
     const hasCube = () => !!devices.cube && tracker?.size !== 2;
 
-    return { hint, hasCube };
+    const connected = () => !!(devices.cube || devices.timer);
+
+    return { hint, hasCube, connected };
 })();

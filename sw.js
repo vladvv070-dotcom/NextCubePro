@@ -17,7 +17,8 @@ const VERSION = new URL(self.location).searchParams.get('v');
 const PAGE_CACHE = `ncp-page-${VERSION}`;
 const FILE_CACHE = 'ncp-files-1'; // fonts, pictures, libraries: the same for all versions
 const HOME = new URL('./', self.location).href;
-const PAGES = [HOME, `${HOME}en/`]; // Russian and English: the same files, other texts
+// The same files in all pages, other texts. The list is checked by tools/stamp.js
+const PAGES = ['', 'en/', 'algoritmy/', 'en/algorithms/', 'bluetooth-taymer/', 'en/bluetooth-timer/'].map(path => HOME + path);
 const PAGE_WAIT_MS = 5000;
 
 const LIBRARY = [
@@ -145,11 +146,10 @@ async function openFile(request, kind) {
 self.addEventListener('fetch', event => {
     const { request } = event, url = new URL(request.url);
     if (request.method !== 'GET' || request.headers.has('range')) return;
-    if (request.mode === 'navigate') {
-        const page = (url.origin + url.pathname).replace(/index\.html$/, '');
-        if (PAGES.includes(page)) event.respondWith(openPage(request, page));
-        return;
-    }
+    // Also asked for by the code, for the text of another page: js/core/site-pages.js
+    const page = (url.origin + url.pathname).replace(/index\.html$/, '');
+    if (PAGES.includes(page)) return event.respondWith(openPage(request, page));
+    if (request.mode === 'navigate') return;
     const kind = kindOf(url);
     if (kind) event.respondWith(openFile(request, kind));
 });

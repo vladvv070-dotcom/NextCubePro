@@ -128,3 +128,11 @@ body::before {
 }
 
 .btn-primary .ui-icon { color: inherit; }
+
+.more {
+    display: flex;
+    justify-content: center;
+    gap: 1.4rem;
+    margin-top: 1.4rem;
+}
+.more a { color: #7fb8ff; }

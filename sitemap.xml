@@ -14,4 +14,32 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/"/>
   </url>
+  <url>
+    <loc>https://nextcubepro.com/algoritmy/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/algoritmy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/algorithms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/algorithms/"/>
+  </url>
+  <url>
+    <loc>https://nextcubepro.com/en/algorithms/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/algoritmy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/algorithms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/algorithms/"/>
+  </url>
+  <url>
+    <loc>https://nextcubepro.com/bluetooth-taymer/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/bluetooth-taymer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/bluetooth-timer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/bluetooth-timer/"/>
+  </url>
+  <url>
+    <loc>https://nextcubepro.com/en/bluetooth-timer/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/bluetooth-taymer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/bluetooth-timer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/bluetooth-timer/"/>
+  </url>
 </urlset>

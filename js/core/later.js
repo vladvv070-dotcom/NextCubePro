@@ -53,12 +53,15 @@ const Later = (() => {
 
     window.addEventListener('timer-ready', async () => {
         const quiet = group => load(group).catch(error => console.warn(error.message));
+        const loadTrainer = () => load('algs').catch(() => AppWindows.notice(tr('laterFailed')));
+        window.addEventListener('pagechange', event => { if (event.detail.section === 'algs') loadTrainer(); });
         // Pressed before it was loaded: the press is repeated when it is
-        DOM('fireMenuAlgsTrainer').addEventListener('click', event => {
-            if (loaded.has('algs')) return;
+        document.querySelector('.algs-modal').addEventListener('click', async event => {
+            const button = event.target.closest('button');
+            if (!button || loaded.has('algs')) return;
             event.stopImmediatePropagation();
-            DOM('fireMenuDropdown').classList.remove('visible');
-            load('algs').then(() => DOM('fireMenuAlgsTrainer').click(), () => AppWindows.notice(tr('laterFailed')));
+            await loadTrainer();
+            if (loaded.has('algs')) button.click();
         }, true);
         // One after another, so that a slow phone stays free for the timer
         await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 50)));

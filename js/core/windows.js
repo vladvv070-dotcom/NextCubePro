@@ -1,13 +1,14 @@
 /* ============================================================
    Next Cube Pro -- common behaviour of all windows
    One rule for every window: Escape, the cross and a press beside
-   the window close only the topmost one.
+   the window close only the topmost one. A page (js/core/site-pages.js)
+   counts as the lowest window: Escape leads from it to the timer.
    Also here: own questions and messages instead of those of the
    browser, small menus and "Deleted / Undo".
    ============================================================ */
 
 const AppWindows = (() => {
-    const SELECTOR = '.settings-overlay, .statistics-overlay, .sessions-overlay, .new-session-overlay, .algs-overlay, .subsession-overlay, .export-img-overlay, .menu-layer';
+    const SELECTOR = '.settings-overlay, .statistics-overlay, .sessions-overlay, .new-session-overlay, .site-page, .subsession-overlay, .export-img-overlay, .menu-layer';
 
     const press = id => () => DOM(id)?.click();
     // Windows that need more than taking away the class "visible".
@@ -26,11 +27,12 @@ const AppWindows = (() => {
             if (window.timer?.isSelectingSolves) window.timer.setSolveSelection(false);
             else hide(overlay);
         },
-        algsOverlay: () => {
+        algsPage: () => {
             const back = DOM('algsBackBtn');
-            if (back && getComputedStyle(back).visibility !== 'hidden') back.click();
-            else DOM('algsModalClose')?.click();
+            if (getComputedStyle(back).visibility !== 'hidden') back.click();
+            else SitePages.back();
         },
+        bluetoothPage: () => SitePages.back(),
         // Its inner pages (nickname, log out, deletion) go back to the first one.
         authAccountOverlay: overlay => {
             const page = [...overlay.querySelectorAll('.new-session-modal > div')].find(view => !view.classList.contains('hidden'));
@@ -95,7 +97,7 @@ const AppWindows = (() => {
     document.addEventListener('click', event => {
         const cross = event.target.closest?.('[data-close-window]');
         const overlay = cross ? cross.closest(SELECTOR) : event.target;
-        if (!overlay?.matches?.(SELECTOR) || !isVisible(overlay)) return;
+        if (!overlay?.matches?.(SELECTOR) || overlay.matches('.site-page') || !isVisible(overlay)) return;
         if (cross || pressedOn === overlay) close(overlay);
     });
 

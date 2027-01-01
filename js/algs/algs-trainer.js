@@ -1,8 +1,8 @@
 /* ============================================================
-   Next Cube Pro -- algorithm trainer: window and practice
+   Next Cube Pro -- algorithm trainer: page and practice
    ============================================================ */
 
-// ===================== Algs Trainer: modal / step logic =====================
+// ===================== Algs Trainer: steps =====================
 (function() {
     const LS_KEY = 'algsTrainerLearned';
     function getLearned() {
@@ -47,10 +47,8 @@
         PLL3: { label: '3-Look LL', data: () => PETRUS_LL.concat(EPLL()) },
     };
 
-    const overlay = document.getElementById('algsOverlay');
-    const modal = overlay ? overlay.querySelector('.algs-modal') : null;
+    const page = DOM('algsPage');
     const backBtn = document.getElementById('algsBackBtn');
-    const closeBtn = document.getElementById('algsModalClose');
     const titleEl = document.getElementById('algsModalTitle');
     const steps = {
         1: document.getElementById('algsStep1'),
@@ -73,16 +71,19 @@
     let currentSlot = null;
     let practiceActive = false;
 
+    // Every step is a step of the browser too: its button "Back" works inside the trainer
     function showStep(key, pushHistory = true) {
         key = String(key);
-        if (pushHistory) {
-            if (stepHistory[stepHistory.length - 1] !== key) stepHistory.push(key);
+        if (pushHistory && stepHistory.at(-1) !== key) {
+            stepHistory.push(key);
+            if (location.protocol !== 'file:') history.pushState({ section: 'algs', steps: [...stepHistory], set: currentSet, slot: currentSlot }, '');
         }
         Object.keys(steps).forEach(k => {
             steps[k].classList.toggle('hidden', k !== key);
         });
         backBtn.style.visibility = stepHistory.length <= 1 ? 'hidden' : 'visible';
-        modal.classList.toggle('algs-fullscreen', key !== '1');
+        page.dataset.step = key;
+        if (pushHistory) page.scrollTop = 0;
         const T = algsT();
         const setLabel = currentSet === 'F2L' && currentSlot ? `F2L · ${currentSlot}` : (SETS[currentSet]?.label || T.algorithms);
         const titles = {1: T.modalTitle, 2: T.chooseMethod, '2b': T.chooseMethod, '2c': T.chooseMethod, '2d': T.chooseMethod, '2e': T.chooseSet, '2f': T.chooseSet, '2g': T.chooseSet, '2h': T.chooseSet, '2i': T.chooseSet, 3: T.chooseSet, '3b': T.chooseSet, 4: setLabel, 5: T.practicePrefix + setLabel};
@@ -94,38 +95,26 @@
 
     function goBack() {
         if (stepHistory.length <= 1) return;
+        if (history.state?.steps) return SitePages.stepBack(); // restore() follows
         stepHistory.pop();
-        const prev = stepHistory[stepHistory.length - 1];
-        showStep(prev, false);
+        showStep(stepHistory.at(-1), false);
     }
 
-    function applyAlgsStaticI18n() {
-        const T = algsT();
-        document.querySelectorAll('#algsOverlay [data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (T[key]) el.textContent = T[key];
-        });
-        document.querySelectorAll('#algsOverlay [data-cases]').forEach(el => { el.textContent = T.cases(el.dataset.cases); });
+    // The place that the browser remembers. A practice itself can not be continued: its list is shown
+    function restore(state) {
+        stepHistory = state?.steps ? [...state.steps] : ['1'];
+        if (stepHistory.at(-1) === '5') stepHistory.pop();
+        if (state?.steps) ({ set: currentSet, slot: currentSlot } = state);
+        showStep(stepHistory.at(-1), false);
     }
 
-    function openAlgs() {
-        overlay.classList.add('visible');
-        applyAlgsStaticI18n();
-        stepHistory = ['1'];
-        showStep('1', false);
-    }
-    function closeAlgs() {
-        overlay.classList.remove('visible');
-        practiceActive = false; // or Space would go on driving the hidden practice
-        Practice.stop();
-    }
-
-    document.getElementById('fireMenuAlgsTrainer')?.addEventListener('click', () => {
-        DOM('fireMenuDropdown')?.classList.remove('visible');
-        openAlgs();
+    window.addEventListener('pagechange', ({ detail: { section, from } }) => {
+        if (section === 'algs') restore(history.state);
+        else if (from === 'algs') {
+            practiceActive = false; // or Space would go on driving the hidden practice
+            Practice.stop();
+        }
     });
-    closeBtn?.addEventListener('click', closeAlgs);
-    overlay?.addEventListener('click', (e) => { if (e.target === overlay) closeAlgs(); });
     backBtn?.addEventListener('click', goBack);
 
     steps[1]?.querySelectorAll('.algs-card[data-puzzle]').forEach(card => {
@@ -575,12 +564,8 @@
                 : T.sessionComplete(sessionCount, avgStr);
             showPhase(phaseDoneEl);
         });
-        doneClose?.addEventListener('click', () => {
-            showStepRef && showStepRef(4);
-        });
-        phase0Back?.addEventListener('click', () => {
-            showStepRef && showStepRef(4);
-        });
+        doneClose?.addEventListener('click', goBack);
+        phase0Back?.addEventListener('click', goBack);
 
         function stop() {
             current = null;
@@ -589,12 +574,8 @@
             if (metroTimeoutId) clearTimeout(metroTimeoutId);
         }
 
-        let showStepRef = null;
-        function setShowStepRef(fn) { showStepRef = fn; }
-
-        return { start, startSingle, stop, setShowStepRef };
+        return { start, startSingle, stop };
     })();
-    Practice.setShowStepRef(showStep);
 
     document.getElementById('algsStartPractice')?.addEventListener('click', () => {
         if (!currentSet) return;
@@ -609,4 +590,6 @@
     for (const id of ['algsPracticeUnlearnedOnly', 'algsWeakFirst']) DOM(id).addEventListener('change', () => {
         if (currentSet) renderAlgList(currentSet);
     });
+
+    if (SitePages.current() === 'algs') restore(history.state);
 })();

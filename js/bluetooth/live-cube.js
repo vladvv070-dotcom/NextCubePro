@@ -297,10 +297,7 @@ const LiveCube = (() => {
     }
 
     window.addEventListener('timer-ready', () => {
-        DOM('liveCubeFromDevices').addEventListener('click', () => {
-            AppWindows.close(DOM('bluetoothOverlay'));
-            open();
-        });
+        DOM('liveCubeFromDevices').addEventListener('click', open);
         DOM('liveCubeAlign').addEventListener('click', event => {
             align();
             event.currentTarget.blur(); // the space bar belongs to the timer

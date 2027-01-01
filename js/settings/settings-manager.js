@@ -20,7 +20,7 @@ class SettingsManager {
             showAo100: false,
             showSessionAvg: true,
             timerMood: 'friend',
-            language: this._firstLanguage(), // until chosen by hand
+            language: this._pageLanguage(),
             inspection: false,
             inspectionMode: 'wca',  // 'wca' = +2 after 15 s, DNF after 17 s; 'training' = auto-start
             // Advanced Customization — reset when base theme changes
@@ -51,12 +51,20 @@ class SettingsManager {
         this.initEventListeners();
     }
 
-    // The page itself is in a language: "/" is Russian, "/en/" is English, so that search
-    // engines see one language at one address. Who has been here before and never chose
-    // one keeps the language of the browser.
-    _firstLanguage() {
-        if (document.documentElement.dataset.page === 'en') return 'en';
-        return AppStorage.getRaw('cubeTimerSessions') && !/^ru\b/i.test(navigator.language || '') ? 'en' : 'ru';
+    // The language is that of the address: "/" is Russian, "/en/" is English, so that search
+    // engines and people see one language at one address. The saved one is the choice of
+    // the person, it only leads from "/" to the English page (the first script of index.html).
+    _pageLanguage() {
+        return document.documentElement.dataset.page;
+    }
+
+    hasChosenLanguage() {
+        return !!AppStorage.getJSON('cubeTimerSettings')?.language;
+    }
+
+    // The page of the other language opens next: js/core/site-pages.js
+    chooseOtherLanguage() {
+        AppStorage.setJSON('cubeTimerSettings', { ...this.settings, language: this.settings.language === 'ru' ? 'en' : 'ru' });
     }
 
     // Static texts carry their key in the page itself: data-tr="key" for the
@@ -65,7 +73,6 @@ class SettingsManager {
         const lang = getLangOf(this.settings);
         const t = { ...translations.en, ...translations[lang] };
         document.documentElement.lang = lang;
-        document.title = t.pageTitle;
 
         document.querySelectorAll('[data-tr]').forEach(el => { el.textContent = t[el.dataset.tr]; });
         document.querySelectorAll('[data-tr-attr]').forEach(el => {
@@ -98,14 +105,13 @@ class SettingsManager {
     loadSettings() {
         const saved = AppStorage.getJSON('cubeTimerSettings');
         if (saved) {
-            this.settings = { ...this.settings, ...saved };
-            this.languageChosen = !!saved.language;
+            this.settings = { ...this.settings, ...saved, language: this._pageLanguage() };
         }
     }
 
     saveSettings() {
-        // A language that was not chosen is not saved: the other page has its own
-        AppStorage.setJSON('cubeTimerSettings', this.languageChosen ? this.settings : { ...this.settings, language: undefined });
+        // The saved language is a choice, not the language of this page
+        AppStorage.setJSON('cubeTimerSettings', { ...this.settings, language: AppStorage.getJSON('cubeTimerSettings')?.language });
         if (window.progression) {
             window.dispatchEvent(new CustomEvent('progressionevent', { detail: { type: 'settingsChanged' } }));
             const signature = JSON.stringify([this.settings.darkTheme, this.settings.accentColor, this.settings.customFont, this.settings.customBg]);
@@ -577,20 +583,7 @@ class SettingsManager {
         // Language Selector (New Settings)
         document.querySelectorAll('.lang-btn-new').forEach(btn => {
             btn.addEventListener('click', () => {
-                const lang = btn.dataset.lang;
-                this.settings.language = lang;
-                this.languageChosen = true;
-
-                // Update UI
-                document.querySelectorAll('.lang-btn-new').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                // Apply translations
-                this.applyTranslations();
-                this._applyCustomPhrasesCopy();
-
-                this.saveSettings();
-
+                if (btn.dataset.lang !== this.settings.language) SitePages.changeLanguage();
             });
         });
 

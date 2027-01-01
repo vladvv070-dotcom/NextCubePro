@@ -1,8 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-page="en">
+<html lang="en" data-page="en" data-section="home">
 <head>
     <meta charset="UTF-8">
     <base href="../">
+    <script>
+        // "/" is the address without a language: who chose English goes on from it to the English page.
+        // A link from the site itself is a choice of its own and stays where it leads.
+        (({ page, section }) => {
+            if (page !== 'ru' || section !== 'home' || location.protocol === 'file:' || document.referrer.startsWith(`${location.origin}/`)) return;
+            try {
+                const { language } = JSON.parse(localStorage.getItem('cubeTimerSettings')) || {};
+                // Who was here before the English page and never chose a language had that of the browser
+                const old = !language && localStorage.getItem('cubeTimerSessions') && !/^ru\b/i.test(navigator.language || '');
+                if (language === 'en' || old) location.replace(new URL(`en/${location.search}${location.hash}`, document.baseURI));
+            } catch { /* no storage: nothing was chosen */ }
+        })(document.documentElement.dataset);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="description" content="Free speedcubing timer: WCA scrambles, Ao5 and Ao12 statistics, OLL and PLL trainer, smart cubes. Works offline, on phones and computers.">
@@ -42,7 +55,7 @@
     <link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/fonts.css?v=9ec5f6c57e">
     <link rel="stylesheet" href="css/icons.css?v=f97065c987">
-    <link rel="stylesheet" href="css/base.css?v=4b29882ebb">
+    <link rel="stylesheet" href="css/base.css?v=d1bb8431e1">
     <link rel="stylesheet" href="css/main-page.css?v=2fa9ba2d9b">
     <link rel="stylesheet" href="css/timer.css?v=e1e8a9a165">
     <link rel="stylesheet" href="css/settings.css?v=2eab512a07">
@@ -51,7 +64,7 @@
     <link rel="stylesheet" href="css/sessions.css?v=2501f5af0d">
     <link rel="stylesheet" href="css/customization.css?v=c3c16c08af">
     <link rel="stylesheet" href="css/dialogs.css?v=df81b50b24">
-    <link rel="stylesheet" href="css/algs-trainer.css?v=1b10ae83ba">
+    <link rel="stylesheet" href="css/algs-trainer.css?v=135515f069">
     <link rel="stylesheet" href="css/scramble-net.css?v=b46380da06">
     <link rel="stylesheet" href="css/mobile.css?v=b2be4ba6fb">
     <link rel="stylesheet" href="css/account.css?v=61a0e87dc9">
@@ -63,12 +76,13 @@
     <link rel="stylesheet" href="css/leaderboard.css?v=23a2aa9f0e">
     <link rel="stylesheet" href="css/phone.css?v=903a242343">
     <link rel="stylesheet" href="css/layouts.css?v=1b88c8bbf5">
-    <link rel="stylesheet" href="css/windows.css?v=5886a855b3">
+    <link rel="stylesheet" href="css/windows.css?v=5aa38ed326">
     <link rel="stylesheet" href="css/tablet.css?v=6551b8ea0f">
     <link rel="stylesheet" href="css/analysis.css?v=91413cda6c">
     <link rel="stylesheet" href="css/live-cube.css?v=d585398ba2">
     <link rel="stylesheet" href="css/camera.css?v=41ff5ba45e">
     <link rel="stylesheet" href="css/competition.css?v=901a6b7cf5">
+    <link rel="stylesheet" href="css/site-pages.css?v=f3600683b4">
     <link rel="stylesheet" href="css/economy.css?v=a7910387e1">
 
     <script type="application/ld+json">
@@ -100,6 +114,12 @@
     </script>
 </head>
 <body class="is-starting" data-layout="classic">
+    <script>
+        // The colours of the page before the code of the site is loaded
+        try { if (JSON.parse(localStorage.getItem('cubeTimerSettings'))?.darkTheme === false) document.body.classList.add('light-theme'); } catch { /* the usual ones */ }
+    </script>
+    <!-- Addresses and titles of the pages in this language, written by tools/stamp.js for js/core/site-pages.js -->
+    <script type="application/json" id="sitePages">{"home":{"address":"en/","other":"./","canonical":"https://nextcubepro.com/en/","title":"Online Rubik's Cube Timer for Speedcubing | Next Cube Pro","description":"Free speedcubing timer: WCA scrambles, Ao5 and Ao12 statistics, OLL and PLL trainer, smart cubes. Works offline, on phones and computers."},"algs":{"address":"en/algorithms/","other":"algoritmy/","canonical":"https://nextcubepro.com/en/algorithms/","title":"Rubik's Cube Algorithms 3x3: OLL, PLL, F2L | Next Cube Pro","description":"Rubik's Cube algorithms with pictures and a trainer: every OLL and PLL, F2L pairs, Roux, ZZ and ZBLL. Mark what you know and drill your weak cases for free."},"bluetooth":{"address":"en/bluetooth-timer/","other":"bluetooth-taymer/","canonical":"https://nextcubepro.com/en/bluetooth-timer/","title":"Bluetooth Cube Timer for GAN, MoYu, QiYi | Next Cube Pro","description":"Connect a GAN, MoYu, QiYi or GoCube smart cube or a speedcubing timer over Bluetooth: the time starts and stops by itself. In the browser, no app needed."}}</script>
     <svg class="title-texture-filters" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
             <filter id="lava-texture" x="0%" y="0%" width="100%" height="100%">
@@ -123,7 +143,435 @@
     </svg>
     <div class="app-background-image"></div>
     <!-- For search engines and screen readers -->
-    <h1 class="visually-hidden" data-tr="pageHeading">Rubik's Cube Timer</h1>
+    <!-- Pages with an address of their own. They lie over the timer: js/core/site-pages.js -->
+    <section class="site-page" id="algsPage" data-step="1" tabindex="-1">
+        <header class="site-top">
+            <a class="site-top-home" data-go="home" href="en/"><span class="ui-icon icon-timer" aria-hidden="true"></span><span data-tr="menuTimer">Timer</span></a>
+            <nav class="site-top-nav">
+                <a data-go="algs" href="en/algorithms/" data-tr="menuAlgs">Algorithms</a>
+                <a data-go="bluetooth" href="en/bluetooth-timer/">Bluetooth</a>
+            </nav>
+            <a class="site-top-language" data-language href="./" hreflang="ru" lang="ru">Русский</a>
+        </header>
+        <div class="site-heading" role="heading" aria-level="1" data-heading="algs">Rubik's Cube Algorithms</div>
+        <p class="site-lead" data-lead="algs">Pictures, sequences and a trainer for CFOP, Roux, ZZ and Petrus. Choose what you want to learn.</p>
+        <div class="algs-modal">
+            <div class="algs-modal-header">
+                <button class="algs-back-btn" id="algsBackBtn">&larr; <span data-i18n="back">Back</span></button>
+                <div role="heading" aria-level="2" class="algs-modal-title" id="algsModalTitle">Algorithm trainer</div>
+            </div>
+
+            <!-- Step 1: puzzle -->
+            <div class="algs-step" id="algsStep1">
+                <div class="algs-grid">
+                    <button class="algs-card" data-puzzle="3x3">
+                        <div class="algs-card-label">3x3</div>
+                    </button>
+                    <button class="algs-card algs-card-locked" disabled>
+                        <div class="algs-card-label">2x2</div>
+                        <span class="algs-card-soon" data-i18n="soon">Soon</span>
+                    </button>
+                    <button class="algs-card algs-card-locked" disabled>
+                        <div class="algs-card-label">4x4</div>
+                        <span class="algs-card-soon" data-i18n="soon">Soon</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: method -->
+            <div class="algs-step hidden" id="algsStep2">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-method="cfop">
+                        <div class="algs-card-label">CFOP</div>
+                    </button>
+                    <button class="algs-card" data-method="roux">
+                        <div class="algs-card-label">Roux</div>
+                    </button>
+                    <button class="algs-card" data-method="zz">
+                        <div class="algs-card-label">ZZ</div>
+                    </button>
+                    <button class="algs-card" data-method="petrus">
+                        <div class="algs-card-label">Petrus</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2b: ZZ variant (only shown when ZZ is chosen) -->
+            <div class="algs-step hidden" id="algsStep2b">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-method="zz-a">
+                        <div class="algs-card-label">ZZ-A</div>
+                        <div class="algs-card-note" data-i18n="noteA">Finished pairs, then the last layer</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-b">
+                        <div class="algs-card-label">ZZ-B</div>
+                        <div class="algs-card-note" data-i18n="noteB">Edges are phased with the last pair</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-c">
+                        <div class="algs-card-label">ZZ-C</div>
+                        <div class="algs-card-note" data-i18n="noteC">Corners are oriented with the last pair</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-d">
+                        <div class="algs-card-label">ZZ-D</div>
+                        <div class="algs-card-note" data-i18n="noteD">Corners are permuted with the last pair, the end is R and U only</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-ct">
+                        <div class="algs-card-label">ZZ-CT</div>
+                        <div class="algs-card-note" data-i18n="noteCT">Last edge and corner twist, then everything else at once</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2c: ZZ-A sub-variant choice -->
+            <div class="algs-step hidden" id="algsStep2c">
+                <div class="algs-grid">
+                    <button class="algs-card" data-method="zz-2828">
+                        <div class="algs-card-label">OCLL + PLL</div>
+                        <div class="algs-card-sub" data-cases="28">28 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-coll">
+                        <div class="algs-card-label">COLL + EPLL</div>
+                        <div class="algs-card-sub" data-cases="51">51 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-full">
+                        <div class="algs-card-label">Full ZBLL</div>
+                        <div class="algs-card-sub" id="algsFullZZCount" data-cases="472 / 472">472 / 472 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-ocell">
+                        <div class="algs-card-label">OCELL + CPLL</div>
+                        <div class="algs-card-sub" data-cases="44 / 44">44 / 44 cases</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2d: ZZ-B sub-variant choice -->
+            <div class="algs-step hidden" id="algsStep2d">
+                <div class="algs-grid">
+                    <button class="algs-card" data-method="zz-zzll">
+                        <div class="algs-card-label">ZZLL</div>
+                        <div class="algs-card-sub" data-cases="173">173 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-r">
+                        <div class="algs-card-label">ZZ-R</div>
+                        <div class="algs-card-sub" data-cases="16 / 16">16 / 16 cases</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2e: ZZ-C, corners are oriented together with the last pair -->
+            <div class="algs-step hidden" id="algsStep2e">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="ZZWV">
+                        <div class="algs-card-label">WV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteWV">Joined pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZSV">
+                        <div class="algs-card-label">SV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSV">Split pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZWVCP">
+                        <div class="algs-card-label">WVCP</div>
+                        <div class="algs-card-sub" data-cases="162">162 cases</div>
+                        <div class="algs-card-note" data-i18n="noteWVCP">Joined pair, EPLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZOLS">
+                        <div class="algs-card-label">Full OLS</div>
+                        <div class="algs-card-sub" data-cases="502">502 cases</div>
+                        <div class="algs-card-note" data-i18n="noteOLS">Any pair, PLL is left</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2f: ZZ-D, corners are permuted together with the last pair -->
+            <div class="algs-step hidden" id="algsStep2f">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="ZZCPLS">
+                        <div class="algs-card-label">CPLS</div>
+                        <div class="algs-card-sub" data-cases="116">116 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCPLS">Last pair and corner permutation</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ2GLL">
+                        <div class="algs-card-label">2GLL</div>
+                        <div class="algs-card-sub" data-cases="84">84 cases</div>
+                        <div class="algs-card-note" data-i18n="note2GLL">Last layer with R and U</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2g: ZZ-CT, last edge and corner twist, then everything else -->
+            <div class="algs-step hidden" id="algsStep2g">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="ZZTSLE">
+                        <div class="algs-card-label">TSLE</div>
+                        <div class="algs-card-sub" data-cases="104">104 cases</div>
+                        <div class="algs-card-note" data-i18n="noteTSLE">Last edge and corner orientation</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZTTLL">
+                        <div class="algs-card-label">TTLL</div>
+                        <div class="algs-card-sub" data-cases="72">72 cases</div>
+                        <div class="algs-card-note" data-i18n="noteTTLL">Last corner and the whole layer, PLL if the corner is in place</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2h: Roux -->
+            <div class="algs-step hidden" id="algsStep2h">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="SBF">
+                        <div class="algs-card-label">SB Front Pair</div>
+                        <div class="algs-card-sub" data-cases="65">65 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSBF">Second block, last pair in front</div>
+                    </button>
+                    <button class="algs-card" data-set="SBB">
+                        <div class="algs-card-label">SB Back Pair</div>
+                        <div class="algs-card-sub" data-cases="65">65 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSBB">Second block, last pair at the back</div>
+                    </button>
+                    <button class="algs-card" data-set="CMLL">
+                        <div class="algs-card-label">CMLL</div>
+                        <div class="algs-card-sub" data-cases="42">42 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCMLL">All corners in one step</div>
+                    </button>
+                    <button class="algs-card" data-set="CMLL2">
+                        <div class="algs-card-label">2-Look CMLL</div>
+                        <div class="algs-card-sub" data-cases="9">9 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCMLL2">Corners in two steps, for a start</div>
+                    </button>
+                    <button class="algs-card" data-set="LSEEO">
+                        <div class="algs-card-label">EO</div>
+                        <div class="algs-card-sub" data-cases="11">11 cases</div>
+                        <div class="algs-card-note" data-i18n="noteEO">LSE: edge orientation</div>
+                    </button>
+                    <button class="algs-card" data-set="LSEEOLR">
+                        <div class="algs-card-label">EOLR</div>
+                        <div class="algs-card-sub" data-cases="123">123 cases</div>
+                        <div class="algs-card-note" data-i18n="noteEOLR">LSE: orientation, UL and UR go to the bottom</div>
+                    </button>
+                    <button class="algs-card" data-set="LSELR">
+                        <div class="algs-card-label">UL + UR</div>
+                        <div class="algs-card-sub" data-cases="16">16 cases</div>
+                        <div class="algs-card-note" data-i18n="noteLR">LSE: UL and UR to their places</div>
+                    </button>
+                    <button class="algs-card" data-set="LSEEP">
+                        <div class="algs-card-label">EP</div>
+                        <div class="algs-card-sub" data-cases="13">13 cases</div>
+                        <div class="algs-card-note" data-i18n="noteEP">LSE: the last four edges</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2i: Petrus -->
+            <div class="algs-step hidden" id="algsStep2i">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="PEO">
+                        <div class="algs-card-label">EO</div>
+                        <div class="algs-card-sub" data-cases="23">23 cases</div>
+                        <div class="algs-card-note" data-i18n="notePEO">Step 3: bad edges are pink</div>
+                    </button>
+                    <button class="algs-card" data-set="PLL3">
+                        <div class="algs-card-label">3-Look LL</div>
+                        <div class="algs-card-sub" data-cases="13">13 cases</div>
+                        <div class="algs-card-note" data-i18n="notePLL3">Steps 5, 6, 7: corners, twist, edges</div>
+                    </button>
+                    <button class="algs-card" data-set="PFRONT">
+                        <div class="algs-card-label">F2L Front Pair</div>
+                        <div class="algs-card-sub" data-cases="20">20 cases</div>
+                        <div class="algs-card-note" data-i18n="notePFront">Step 4: last pair in front, R and U only</div>
+                    </button>
+                    <button class="algs-card" data-set="PBACK">
+                        <div class="algs-card-label">F2L Back Pair</div>
+                        <div class="algs-card-sub" data-cases="20">20 cases</div>
+                        <div class="algs-card-note" data-i18n="notePBack">Step 4: last pair at the back, R and U only</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZWV">
+                        <div class="algs-card-label">WV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteWV">Joined pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZSV">
+                        <div class="algs-card-label">SV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSV">Split pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ28">
+                        <div class="algs-card-label">OCLL + PLL</div>
+                        <div class="algs-card-sub" data-cases="28">28 cases</div>
+                        <div class="algs-card-note" data-i18n="noteOCLL">Last layer in two steps</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZCOLL">
+                        <div class="algs-card-label">COLL + EPLL</div>
+                        <div class="algs-card-sub" data-cases="51">51 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCOLL">All corners, then edges</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ2GLL">
+                        <div class="algs-card-label">2GLL</div>
+                        <div class="algs-card-sub" data-cases="84">84 cases</div>
+                        <div class="algs-card-note" data-i18n="note2GLL">Last layer with R and U</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ">
+                        <div class="algs-card-label">ZBLL</div>
+                        <div class="algs-card-sub" data-cases="472">472 cases</div>
+                        <div class="algs-card-note" data-i18n="noteZBLL">Last layer in one algorithm</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: set -->
+            <div class="algs-step hidden" id="algsStep3">
+                <div class="algs-grid">
+                    <button class="algs-card" data-set="OLL">
+                        <div class="algs-card-label">OLL</div>
+                        <div class="algs-card-sub" data-cases="57">57 cases</div>
+                    </button>
+                    <button class="algs-card" data-set="PLL">
+                        <div class="algs-card-label">PLL</div>
+                        <div class="algs-card-sub" data-cases="21">21 cases</div>
+                    </button>
+                    <button class="algs-card" data-set="F2L">
+                        <div class="algs-card-label">F2L</div>
+                        <div class="algs-card-sub" data-cases="188">188 cases</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3b: F2L slot angle (only shown when F2L is chosen) -->
+            <div class="algs-step hidden" id="algsStep3b">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-slot="FR">
+                        <div class="algs-card-label" data-i18n="slotFR">Front-Right</div>
+                    </button>
+                    <button class="algs-card" data-slot="BR">
+                        <div class="algs-card-label" data-i18n="slotBR">Back-Right</div>
+                    </button>
+                    <button class="algs-card" data-slot="FL">
+                        <div class="algs-card-label" data-i18n="slotFL">Front-Left</div>
+                    </button>
+                    <button class="algs-card" data-slot="BL">
+                        <div class="algs-card-label" data-i18n="slotBL">Back-Left</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: alg list -->
+            <div class="algs-step hidden algs-step-fullscreen" id="algsStep4">
+                <div class="algs-list-toolbar">
+                    <span id="algsListCount" class="algs-list-count">0 / 0 learned</span>
+                    <label class="algs-toolbar-check">
+                        <input type="checkbox" id="algsPracticeUnlearnedOnly"> <span data-i18n="onlyNotLearned">only not-learned</span>
+                    </label>
+                    <label class="algs-toolbar-check">
+                        <input type="checkbox" id="algsWeakFirst"> <span data-i18n="weakFirst">weak first</span>
+                    </label>
+                    <button class="algs-alg-practice-row-btn algs-weak-btn hidden" id="algsStartWeak" data-i18n="weakBtn">Weak cases</button>
+                    <button class="algs-practice-btn" id="algsStartPractice"><span class="ui-icon icon-play" aria-hidden="true"></span> <span data-i18n="practiceBtn">Practice</span></button>
+                </div>
+                <div class="algs-cards-grid" id="algsCardsGrid"></div>
+            </div>
+
+            <!-- Step 5: practice / drilling -->
+            <div class="algs-step hidden algs-step-fullscreen" id="algsStepPractice">
+                <!-- Phase 0: warning -->
+                <div class="algs-phase" id="algsPhase0">
+                    <div class="algs-phase0-wrap">
+                        <p class="algs-phase0-text" id="algsPhase0Text">Mastering this algorithm will take about 10 focused minutes. Ready to succeed? Let's go!</p>
+                        <div class="algs-phase0-btns">
+                            <button class="algs-phase-btn-secondary" id="algsPhase0Back" data-i18n="back">Back</button>
+                            <button class="algs-phase-btn-primary" id="algsPhase0Continue" data-i18n="continueBtn">Continue</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 1: metronome drilling -->
+                <div class="algs-phase hidden" id="algsPhase1">
+                    <div class="algs-metronome-wrap">
+                        <div class="algs-metronome-move" id="algsMetronomeMove">R</div>
+                        <div class="algs-metronome-progress" id="algsMetronomeProgress">Cycle 1 / 10</div>
+                        <div class="algs-metronome-controls">
+                            <button class="algs-phase-btn-secondary" id="algsMetroPrev"><span class="ui-icon icon-skip-back" aria-hidden="true"></span> <span data-i18n="metroPrev">Prev</span></button>
+                            <button class="algs-phase-btn-secondary" id="algsMetroPause"><span class="ui-icon icon-pause" aria-hidden="true"></span> <span data-i18n="metroPause">Pause</span></button>
+                            <button class="algs-phase-btn-secondary" id="algsMetroSkip"><span data-i18n="metroSkip">Skip</span> <span class="ui-icon icon-skip-forward" aria-hidden="true"></span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2: timed drill (no scramble, static full algorithm text) -->
+                <div class="algs-phase hidden" id="algsPhase2">
+                    <div class="algs-practice-wrap">
+                        <div class="algs-alg-diagram algs-practice-diagram" id="algsPracticeDiagram"></div>
+                        <div class="algs-practice-setup" id="algsPracticeSetup"></div>
+                        <div class="algs-practice-answer">
+                            <div class="algs-practice-scramble" id="algsPracticeScramble"></div>
+                            <button class="algs-phase-btn-secondary algs-peek-btn" id="algsPeek" type="button" data-i18n="peek">Show the algorithm</button>
+                        </div>
+                        <div class="algs-practice-timer" id="algsPracticeTimer">0.00</div>
+                        <div class="algs-practice-hint" id="algsPracticeHint">Press Space to start</div>
+                        <div class="algs-practice-case" id="algsPracticeCase"></div>
+                        <div class="algs-practice-stats" id="algsPracticeStats"></div>
+                        <button class="algs-phase-btn-secondary algs-finish-btn" id="algsFinishPractice" data-i18n="finish">Finish</button>
+                    </div>
+                </div>
+
+                <!-- Completion summary -->
+                <div class="algs-phase hidden" id="algsPhaseDone">
+                    <div class="algs-phase0-wrap">
+                        <p class="algs-phase0-text" id="algsPhaseDoneText">Congratulations! You mastered it!</p>
+                        <div class="algs-phase0-btns">
+                            <button class="algs-phase-btn-primary" id="algsPhaseDoneClose" data-i18n="done">Done</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <article class="about-text site-text" data-page-text="algs"></article>
+    </section>
+
+    <section class="site-page" id="bluetoothPage" tabindex="-1">
+        <header class="site-top">
+            <a class="site-top-home" data-go="home" href="en/"><span class="ui-icon icon-timer" aria-hidden="true"></span><span data-tr="menuTimer">Timer</span></a>
+            <nav class="site-top-nav">
+                <a data-go="algs" href="en/algorithms/" data-tr="menuAlgs">Algorithms</a>
+                <a data-go="bluetooth" href="en/bluetooth-timer/">Bluetooth</a>
+            </nav>
+            <a class="site-top-language" data-language href="./" hreflang="ru" lang="ru">Русский</a>
+        </header>
+        <div class="site-heading" role="heading" aria-level="1" data-heading="bluetooth">Bluetooth Cube Timer</div>
+        <p class="site-lead" data-lead="bluetooth">Connect a smart cube or a speedcubing timer, and the time starts and stops by itself.</p>
+        <div class="bt-panel">
+            <div class="bt-device" data-device="cube">
+                <span class="ui-icon icon-cube" aria-hidden="true"></span>
+                <div class="bt-about">
+                    <strong data-tr="btCube">Smart cube</strong>
+                    <span class="bt-state" role="status"></span>
+                    <small data-tr="btCubeText">GAN, MoYu, QiYi, GoCube, Rubik’s Connected, Giiker</small>
+                </div>
+                <button class="new-session-btn create" type="button"></button>
+            </div>
+            <div class="bt-device" data-device="timer">
+                <span class="ui-icon icon-timer" aria-hidden="true"></span>
+                <div class="bt-about">
+                    <strong data-tr="btTimer">Timer</strong>
+                    <span class="bt-state" role="status"></span>
+                    <small data-tr="btTimerText">GAN Smart Timer and Halo, QiYi Smart Timer and adapter</small>
+                </div>
+                <button class="new-session-btn create" type="button"></button>
+            </div>
+            <p class="bt-message hidden" id="bluetoothMessage" role="alert"></p>
+            <div class="bt-cube hidden" id="bluetoothCube">
+                <div class="bt-net" id="bluetoothCubeNet"></div>
+                <div>
+                    <p class="setting-description" data-tr="btSolvedText">Press this if the picture differs from the cube in your hands. Solve the cube first.</p>
+                    <button class="new-session-btn cancel" id="bluetoothSolved" type="button" data-tr="btSolved">My cube is solved</button>
+                </div>
+            </div>
+            <button class="new-session-btn cancel bt-sample" id="liveCubeFromDevices" type="button" data-tr="lcShow">See the live 3D cube</button>
+            <button class="new-session-btn cancel bt-sample" type="button" data-analysis-sample data-tr="saShowSample">Show a sample analysis</button>
+        </div>
+        <article class="about-text site-text" data-page-text="bluetooth"></article>
+    </section>
+
+    <h1 class="visually-hidden" data-heading="home" data-tr="pageHeading">Rubik's Cube Timer</h1>
     <div class="app-container">
         <!-- Header -->
         <header class="header">
@@ -164,9 +612,9 @@
                             <button class="fire-menu-item" id="fireMenuCompetition">
                                 <span class="ui-icon icon-ranking" aria-hidden="true"></span><span data-tr="compTitle">Competition</span>
                             </button>
-                            <button class="fire-menu-item" id="fireMenuAlgsTrainer">
-                                <span class="ui-icon icon-puzzle-piece" aria-hidden="true"></span><span data-tr="algsTrainer">Algs Trainer</span>
-                            </button>
+                            <a class="fire-menu-item" id="fireMenuAlgs" data-go="algs" href="en/algorithms/">
+                                <span class="ui-icon icon-puzzle-piece" aria-hidden="true"></span><span data-tr="menuAlgs">Algorithms</span>
+                            </a>
                             <div class="fire-menu-title" data-tr="menuGame">Progress</div>
                             <button class="fire-menu-item" id="fireMenuAchievements">
                                 <span class="ui-icon icon-trophy" aria-hidden="true"></span><span data-tr="achievementsMenu">Achievements</span>
@@ -182,10 +630,10 @@
                                 <span class="fire-menu-soon" data-tr="soon">Soon</span>
                             </button>
                             <div class="fire-menu-title" data-tr="menuService">Service</div>
-                            <button class="fire-menu-item" id="fireMenuBluetooth">
-                                <span class="ui-icon icon-bluetooth" aria-hidden="true"></span><span data-tr="btTitle">Smart cube and timer</span>
+                            <a class="fire-menu-item" id="fireMenuBluetooth" data-go="bluetooth" href="en/bluetooth-timer/">
+                                <span class="ui-icon icon-bluetooth" aria-hidden="true"></span><span>Bluetooth</span>
                                 <span class="fire-menu-soon" data-tr="btBeta">Beta</span>
-                            </button>
+                            </a>
                             <button class="fire-menu-item" id="fireMenuImportExport">
                                 <span class="ui-icon icon-arrows-down-up" aria-hidden="true"></span><span data-tr="importExport">Import / Export</span>
                             </button>
@@ -258,7 +706,7 @@
                     <div class="device-line">
                         <button class="bluetooth-chip camera-chip hidden" id="cameraChip" type="button" data-tr-attr="title:camTitle" title="Camera timer"><span class="ui-icon icon-camera" aria-hidden="true"></span><i></i><i></i><span id="cameraChipText"></span></button>
                         <button class="bluetooth-chip competition-chip hidden" id="competitionChip" type="button" data-tr-attr="title:compTitle" title="Competition"><span class="ui-icon icon-ranking" aria-hidden="true"></span><b id="competitionChipText"></b></button>
-                        <button class="bluetooth-chip hidden" id="bluetoothChip" type="button" data-tr-attr="title:btTitle" title="Smart cube and timer"><span class="ui-icon icon-bluetooth" aria-hidden="true"></span><span id="bluetoothChipText"></span></button>
+                        <button class="bluetooth-chip hidden" id="bluetoothChip" type="button" title="Bluetooth"><span class="ui-icon icon-bluetooth" aria-hidden="true"></span><span id="bluetoothChipText"></span></button>
                         <button class="bluetooth-chip solve-splits hidden" id="solveSplits" type="button" data-tr-attr="title:saOpen" title="Solve analysis"></button>
                     </div>
                     <div class="target-time-goal-label" id="targetTimeGoalLabel"></div>
@@ -326,7 +774,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.40.1</div>
+            <div class="version-display">2.41.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -353,7 +801,7 @@
         <div class="new-session-modal about-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
             <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
             <div class="new-session-title" id="aboutTitle" data-tr="aboutTitle">About the timer and how to use it</div>
-            <article class="about-text">
+            <article class="about-text" data-page-text="home">
                 <p data-tr="aboutLead">Next Cube Pro is a free timer for speedcubing. It times your Rubik's Cube solves, gives an honest scramble and shows how your speed grows. It suits a first solve in five minutes and one in five seconds.</p>
                 <h2 data-tr="aboutUse">How to use the timer</h2>
                 <ol>
@@ -368,8 +816,10 @@
                 <p data-tr="aboutStatsText">An average of five drops the best and the worst solve, so it shows your real level better than a record. Charts, history and sessions for every puzzle are in the statistics window.</p>
                 <h2 data-tr="aboutAlgs">OLL and PLL algorithm trainer</h2>
                 <p data-tr="aboutAlgsText">Pictures and sequences for CFOP, Roux, ZZ and Petrus, F2L pairs and ZBLL too. Mark what you have learned and practise the cases that come out slower.</p>
+                <p><a data-go="algs" href="en/algorithms/" data-tr="aboutAlgsLink">All algorithms with pictures</a></p>
                 <h2 data-tr="aboutCubes">Smart cubes over Bluetooth</h2>
                 <p data-tr="aboutCubesText">GAN, MoYu, QiYi, GoCube and others start and stop the time themselves. You see the cube live in 3D, and after the solve every move and pause by stages. It works in Chrome and Edge.</p>
+                <p><a data-go="bluetooth" href="en/bluetooth-timer/" data-tr="aboutCubesLink">Connect a cube or a timer</a></p>
                 <h2 data-tr="aboutFaq">Questions and answers</h2>
                 <dl>
                     <dt data-tr="aboutQ1">Is it free?</dt>
@@ -381,7 +831,7 @@
                     <dt data-tr="aboutQ4">I have only just learned to solve it. Where do I begin?</dt>
                     <dd data-tr="aboutA4">Make a few solves without hurry and look at your average of five. Then learn two-look OLL and PLL in the trainer: this saves the most time at the start.</dd>
                 </dl>
-                <p><a id="aboutLanguage" href="./" hreflang="ru" lang="ru">Русская версия</a></p>
+                <p><a data-language href="./" hreflang="ru" lang="ru">Русская версия</a></p>
             </article>
         </div>
     </div>
@@ -1644,52 +2094,6 @@
     </div>
 
     <!-- Smart cubes and timers: js/bluetooth/smart-devices.js -->
-    <div class="new-session-overlay" id="bluetoothOverlay">
-        <div class="new-session-modal bt-modal">
-            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
-            <div class="new-session-title"><span data-tr="btTitle">Smart cube and timer</span> <span class="bt-beta" data-tr="btBeta">Beta</span></div>
-            <div class="bt-device" data-device="cube">
-                <span class="ui-icon icon-cube" aria-hidden="true"></span>
-                <div class="bt-about">
-                    <strong data-tr="btCube">Smart cube</strong>
-                    <span class="bt-state" role="status"></span>
-                    <small data-tr="btCubeText">GAN, MoYu, QiYi, GoCube, Rubik’s Connected, Giiker</small>
-                </div>
-                <button class="new-session-btn create" type="button"></button>
-            </div>
-            <div class="bt-device" data-device="timer">
-                <span class="ui-icon icon-timer" aria-hidden="true"></span>
-                <div class="bt-about">
-                    <strong data-tr="btTimer">Timer</strong>
-                    <span class="bt-state" role="status"></span>
-                    <small data-tr="btTimerText">GAN Smart Timer and Halo, QiYi Smart Timer and adapter</small>
-                </div>
-                <button class="new-session-btn create" type="button"></button>
-            </div>
-            <p class="bt-message hidden" id="bluetoothMessage" role="alert"></p>
-            <div class="bt-cube hidden" id="bluetoothCube">
-                <div class="bt-net" id="bluetoothCubeNet"></div>
-                <div>
-                    <p class="setting-description" data-tr="btSolvedText">Press this if the picture differs from the cube in your hands. Solve the cube first.</p>
-                    <button class="new-session-btn cancel" id="bluetoothSolved" type="button" data-tr="btSolved">My cube is solved</button>
-                </div>
-            </div>
-            <button class="new-session-btn cancel bt-sample" id="liveCubeFromDevices" type="button" data-tr="lcShow">See the live 3D cube</button>
-            <button class="new-session-btn cancel bt-sample" type="button" data-analysis-sample data-tr="saShowSample">Show a sample analysis</button>
-            <details class="settings-fold bt-how">
-                <summary><span class="settings-card-title" data-tr="btHow">How it works</span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
-                <div class="settings-fold-body">
-                    <p data-tr="btHowCube">Turn any side to wake the cube, then press "Connect" and choose it in the list. Hold it with white on top and green in front and follow the scramble. The first turn starts the timer, the solved cube stops it.</p>
-                    <p data-tr="btHowTimer">Switch Bluetooth on in the timer, then press "Connect". The time of the timer itself is saved. With inspection on, a short touch starts it.</p>
-                    <p data-tr="btHowSessions">A cube works in sessions of the same puzzle: 3x3, one-handed, blindfolded or 2x2. A timer works with any puzzle.</p>
-                    <p data-tr="btHowLive">A connected cube is shown on the screen in 3D and repeats every turn. If it has a gyroscope, it also turns the way you hold it.</p>
-                    <p data-tr="btHowStages">After a 3x3 solve the stages appear above the timer. Press them to see the analysis and the replay. The averages are in “Statistics” → “Stages”.</p>
-                    <p data-tr="btHowBeta">This is a beta: models differ. Some may not work yet.</p>
-                </div>
-            </details>
-        </div>
-    </div>
-
     <!-- Around the list of the browser: js/bluetooth/smart-devices.js -->
     <div class="new-session-overlay bt-pick" id="bluetoothPickOverlay">
         <div class="new-session-modal bt-pick-modal" role="dialog" aria-modal="true" aria-labelledby="btPickTitle">
@@ -1703,6 +2107,7 @@
                 <li data-tr="btTipApps">Close other apps that use it, for example the GAN app.</li>
                 <li data-tr="btTipPhone">Switch on Bluetooth, and on Android also the location: older phones find no devices without it.</li>
             </ul>
+            <button class="new-session-btn cancel hidden" id="btPickStay" type="button" data-tr="btPickStay">Stay here</button>
             <button class="new-session-btn create" id="btPickAgain" type="button"></button>
             <button class="new-session-btn create" id="btPickList" type="button"></button>
         </div>
@@ -2088,13 +2493,13 @@
 
     <script type="text/plain" data-start src="js/core/storage.js?v=b5ae3b8cd8"></script>
     <script type="text/plain" data-start src="js/core/extend-class.js?v=d47786d021"></script>
-    <script type="text/plain" data-start src="js/core/later.js?v=3a7f25940d"></script>
+    <script type="text/plain" data-start src="js/core/later.js?v=5489ba6cd3"></script>
     <script type="text/plain" data-start src="js/core/economy.js?v=48abf5bbf5"></script>
     <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
     <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
     <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
-    <script type="text/plain" data-start src="js/core/translations.js?v=f28f5aa7c8"></script>
-    <script type="text/plain" data-start src="js/core/windows.js?v=53a057b0af"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=3f551086f6"></script>
+    <script type="text/plain" data-start src="js/core/windows.js?v=37fe15d28d"></script>
     <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
     <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
     <script type="text/plain" data-start src="js/bluetooth/cube-tracker.js?v=1365e63c55"></script>
@@ -2102,12 +2507,12 @@
     <script type="text/plain" data-start src="js/bluetooth/solve-analysis.js?v=53c30fa53d"></script>
     <script type="text/plain" data-start src="js/bluetooth/solve-replay.js?v=8724d7a122"></script>
     <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
-    <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=e87193ff28"></script>
-    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=1483963c75"></script>
+    <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=8b5d353b4c"></script>
+    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=598d30dfe9"></script>
     <script type="text/plain" data-start src="js/camera/camera-switch.js?v=9fa4207d29"></script>
     <script type="text/plain" data-start src="js/cloud/sync.js?v=91e8251812"></script>
     <script type="text/plain" data-start src="js/settings/backgrounds-data.js?v=3946331d9d"></script>
-    <script type="text/plain" data-start src="js/settings/settings-manager.js?v=505c98216e"></script>
+    <script type="text/plain" data-start src="js/settings/settings-manager.js?v=675a4e1b57"></script>
     <script type="text/plain" data-start src="js/settings/settings-appearance.js?v=15fc413ea1"></script>
     <script type="text/plain" data-start src="js/settings/settings-layout.js?v=8aad3a6b77"></script>
     <script type="text/plain" data-start src="js/settings/settings-phrases.js?v=74e9a6c81f"></script>
@@ -2156,7 +2561,9 @@
     <script type="text/plain" data-start src="js/cloud/sync-indicator.js?v=24bde37c24"></script>
     <script type="text/plain" data-start src="js/core/hotkeys.js?v=87c582411d"></script>
     <script type="text/plain" data-start src="js/algs/algs-database.js?v=1ca4ffcecc"></script>
-    <script type="text/plain" data-start src="js/core/about.js?v=5a342a1671"></script>
+    <script type="text/plain" data-start src="js/algs/algs-tables.js?v=9158052cd6"></script>
+    <script type="text/plain" data-start src="js/core/site-pages.js?v=e821cf27e9"></script>
+    <script type="text/plain" data-start src="js/core/about.js?v=2717311409"></script>
     <script type="text/plain" data-start src="js/core/app.js?v=0b61e7fbb0"></script>
     <!-- Loaded after the timer: js/core/later.js -->
     <script type="text/plain" data-later="account" data-module src="js/cloud/firebase-init.js?v=d2016c3fd2"></script>
@@ -2165,391 +2572,17 @@
     <script type="text/plain" data-later="algs" src="js/algs/algs-zz.js?v=458c4bf7b4"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-roux.js?v=a1a60ede64"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-petrus.js?v=addc6cdb4c"></script>
-    <script type="text/plain" data-later="algs" src="js/algs/algs-i18n.js?v=0c1a895c65"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-i18n.js?v=d76d2fd4cc"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-diagram.js?v=0d9f8849ea"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-cube.js?v=3e9a2cccab"></script>
     <script type="text/plain" data-later="algs" src="js/algs/algs-memory.js?v=0c30e1ae62"></script>
-    <script type="text/plain" data-later="algs" src="js/algs/algs-trainer.js?v=687e07e289"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-trainer.js?v=161490a2d7"></script>
     <script type="text/plain" data-later="camera" src="js/camera/hands-detector.js?v=9d762a8cd2"></script>
     <script type="text/plain" data-later="camera" src="js/camera/hands-camera.js?v=ea53b01a64"></script>
     <script type="text/plain" data-later="charts" src="vendor/chart.umd.min.js?v=089cbc3fd4"></script>
     <!-- Taken by the code when they are needed -->
     <script type="text/plain" data-file="js/timer/scramble-444-worker.js?v=8fc2bd9368"></script>
     <script type="text/plain" data-file="vendor/smartcube.js?v=277a9f6711"></script>
-    <!-- Algs Trainer Modal -->
-    <div class="algs-overlay" id="algsOverlay">
-        <div class="algs-modal">
-            <div class="algs-modal-header">
-                <button class="algs-back-btn" id="algsBackBtn">&larr; <span data-i18n="back">Back</span></button>
-                <div role="heading" aria-level="2" class="algs-modal-title" id="algsModalTitle">Algs Trainer</div>
-                <button class="algs-modal-close" id="algsModalClose">&times;</button>
-            </div>
-
-            <!-- Step 1: puzzle -->
-            <div class="algs-step" id="algsStep1">
-                <div class="algs-grid">
-                    <button class="algs-card" data-puzzle="3x3">
-                        <div class="algs-card-label">3x3</div>
-                    </button>
-                    <button class="algs-card algs-card-locked" disabled>
-                        <div class="algs-card-label">2x2</div>
-                        <span class="algs-card-soon" data-i18n="soon">Soon</span>
-                    </button>
-                    <button class="algs-card algs-card-locked" disabled>
-                        <div class="algs-card-label">4x4</div>
-                        <span class="algs-card-soon" data-i18n="soon">Soon</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2: method -->
-            <div class="algs-step hidden" id="algsStep2">
-                <div class="algs-grid algs-grid-2x2">
-                    <button class="algs-card" data-method="cfop">
-                        <div class="algs-card-label">CFOP</div>
-                    </button>
-                    <button class="algs-card" data-method="roux">
-                        <div class="algs-card-label">Roux</div>
-                    </button>
-                    <button class="algs-card" data-method="zz">
-                        <div class="algs-card-label">ZZ</div>
-                    </button>
-                    <button class="algs-card" data-method="petrus">
-                        <div class="algs-card-label">Petrus</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2b: ZZ variant (only shown when ZZ is chosen) -->
-            <div class="algs-step hidden" id="algsStep2b">
-                <div class="algs-grid algs-grid-2x2">
-                    <button class="algs-card" data-method="zz-a">
-                        <div class="algs-card-label">ZZ-A</div>
-                        <div class="algs-card-note" data-i18n="noteA">Finished pairs, then the last layer</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-b">
-                        <div class="algs-card-label">ZZ-B</div>
-                        <div class="algs-card-note" data-i18n="noteB">Edges are phased with the last pair</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-c">
-                        <div class="algs-card-label">ZZ-C</div>
-                        <div class="algs-card-note" data-i18n="noteC">Corners are oriented with the last pair</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-d">
-                        <div class="algs-card-label">ZZ-D</div>
-                        <div class="algs-card-note" data-i18n="noteD">Corners are permuted with the last pair, the end is R and U only</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-ct">
-                        <div class="algs-card-label">ZZ-CT</div>
-                        <div class="algs-card-note" data-i18n="noteCT">Last edge and corner twist, then everything else at once</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2c: ZZ-A sub-variant choice -->
-            <div class="algs-step hidden" id="algsStep2c">
-                <div class="algs-grid">
-                    <button class="algs-card" data-method="zz-2828">
-                        <div class="algs-card-label">OCLL + PLL</div>
-                        <div class="algs-card-sub" data-cases="28">28 cases</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-coll">
-                        <div class="algs-card-label">COLL + EPLL</div>
-                        <div class="algs-card-sub" data-cases="51">51 cases</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-full">
-                        <div class="algs-card-label">Full ZBLL</div>
-                        <div class="algs-card-sub" id="algsFullZZCount" data-cases="472 / 472">472 / 472 cases</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-ocell">
-                        <div class="algs-card-label">OCELL + CPLL</div>
-                        <div class="algs-card-sub" data-cases="44 / 44">44 / 44 cases</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2d: ZZ-B sub-variant choice -->
-            <div class="algs-step hidden" id="algsStep2d">
-                <div class="algs-grid">
-                    <button class="algs-card" data-method="zz-zzll">
-                        <div class="algs-card-label">ZZLL</div>
-                        <div class="algs-card-sub" data-cases="173">173 cases</div>
-                    </button>
-                    <button class="algs-card" data-method="zz-r">
-                        <div class="algs-card-label">ZZ-R</div>
-                        <div class="algs-card-sub" data-cases="16 / 16">16 / 16 cases</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2e: ZZ-C, corners are oriented together with the last pair -->
-            <div class="algs-step hidden" id="algsStep2e">
-                <div class="algs-grid algs-grid-2x2">
-                    <button class="algs-card" data-set="ZZWV">
-                        <div class="algs-card-label">WV</div>
-                        <div class="algs-card-sub" data-cases="27">27 cases</div>
-                        <div class="algs-card-note" data-i18n="noteWV">Joined pair, PLL is left</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZSV">
-                        <div class="algs-card-label">SV</div>
-                        <div class="algs-card-sub" data-cases="27">27 cases</div>
-                        <div class="algs-card-note" data-i18n="noteSV">Split pair, PLL is left</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZWVCP">
-                        <div class="algs-card-label">WVCP</div>
-                        <div class="algs-card-sub" data-cases="162">162 cases</div>
-                        <div class="algs-card-note" data-i18n="noteWVCP">Joined pair, EPLL is left</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZOLS">
-                        <div class="algs-card-label">Full OLS</div>
-                        <div class="algs-card-sub" data-cases="502">502 cases</div>
-                        <div class="algs-card-note" data-i18n="noteOLS">Any pair, PLL is left</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2f: ZZ-D, corners are permuted together with the last pair -->
-            <div class="algs-step hidden" id="algsStep2f">
-                <div class="algs-grid algs-grid-2x2">
-                    <button class="algs-card" data-set="ZZCPLS">
-                        <div class="algs-card-label">CPLS</div>
-                        <div class="algs-card-sub" data-cases="116">116 cases</div>
-                        <div class="algs-card-note" data-i18n="noteCPLS">Last pair and corner permutation</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZ2GLL">
-                        <div class="algs-card-label">2GLL</div>
-                        <div class="algs-card-sub" data-cases="84">84 cases</div>
-                        <div class="algs-card-note" data-i18n="note2GLL">Last layer with R and U</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2g: ZZ-CT, last edge and corner twist, then everything else -->
-            <div class="algs-step hidden" id="algsStep2g">
-                <div class="algs-grid algs-grid-2x2">
-                    <button class="algs-card" data-set="ZZTSLE">
-                        <div class="algs-card-label">TSLE</div>
-                        <div class="algs-card-sub" data-cases="104">104 cases</div>
-                        <div class="algs-card-note" data-i18n="noteTSLE">Last edge and corner orientation</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZTTLL">
-                        <div class="algs-card-label">TTLL</div>
-                        <div class="algs-card-sub" data-cases="72">72 cases</div>
-                        <div class="algs-card-note" data-i18n="noteTTLL">Last corner and the whole layer, PLL if the corner is in place</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2h: Roux -->
-            <div class="algs-step hidden" id="algsStep2h">
-                <div class="algs-grid algs-grid-2x2">
-                    <button class="algs-card" data-set="SBF">
-                        <div class="algs-card-label">SB Front Pair</div>
-                        <div class="algs-card-sub" data-cases="65">65 cases</div>
-                        <div class="algs-card-note" data-i18n="noteSBF">Second block, last pair in front</div>
-                    </button>
-                    <button class="algs-card" data-set="SBB">
-                        <div class="algs-card-label">SB Back Pair</div>
-                        <div class="algs-card-sub" data-cases="65">65 cases</div>
-                        <div class="algs-card-note" data-i18n="noteSBB">Second block, last pair at the back</div>
-                    </button>
-                    <button class="algs-card" data-set="CMLL">
-                        <div class="algs-card-label">CMLL</div>
-                        <div class="algs-card-sub" data-cases="42">42 cases</div>
-                        <div class="algs-card-note" data-i18n="noteCMLL">All corners in one step</div>
-                    </button>
-                    <button class="algs-card" data-set="CMLL2">
-                        <div class="algs-card-label">2-Look CMLL</div>
-                        <div class="algs-card-sub" data-cases="9">9 cases</div>
-                        <div class="algs-card-note" data-i18n="noteCMLL2">Corners in two steps, for a start</div>
-                    </button>
-                    <button class="algs-card" data-set="LSEEO">
-                        <div class="algs-card-label">EO</div>
-                        <div class="algs-card-sub" data-cases="11">11 cases</div>
-                        <div class="algs-card-note" data-i18n="noteEO">LSE: edge orientation</div>
-                    </button>
-                    <button class="algs-card" data-set="LSEEOLR">
-                        <div class="algs-card-label">EOLR</div>
-                        <div class="algs-card-sub" data-cases="123">123 cases</div>
-                        <div class="algs-card-note" data-i18n="noteEOLR">LSE: orientation, UL and UR go to the bottom</div>
-                    </button>
-                    <button class="algs-card" data-set="LSELR">
-                        <div class="algs-card-label">UL + UR</div>
-                        <div class="algs-card-sub" data-cases="16">16 cases</div>
-                        <div class="algs-card-note" data-i18n="noteLR">LSE: UL and UR to their places</div>
-                    </button>
-                    <button class="algs-card" data-set="LSEEP">
-                        <div class="algs-card-label">EP</div>
-                        <div class="algs-card-sub" data-cases="13">13 cases</div>
-                        <div class="algs-card-note" data-i18n="noteEP">LSE: the last four edges</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2i: Petrus -->
-            <div class="algs-step hidden" id="algsStep2i">
-                <div class="algs-grid algs-grid-2x2">
-                    <button class="algs-card" data-set="PEO">
-                        <div class="algs-card-label">EO</div>
-                        <div class="algs-card-sub" data-cases="23">23 cases</div>
-                        <div class="algs-card-note" data-i18n="notePEO">Step 3: bad edges are pink</div>
-                    </button>
-                    <button class="algs-card" data-set="PLL3">
-                        <div class="algs-card-label">3-Look LL</div>
-                        <div class="algs-card-sub" data-cases="13">13 cases</div>
-                        <div class="algs-card-note" data-i18n="notePLL3">Steps 5, 6, 7: corners, twist, edges</div>
-                    </button>
-                    <button class="algs-card" data-set="PFRONT">
-                        <div class="algs-card-label">F2L Front Pair</div>
-                        <div class="algs-card-sub" data-cases="20">20 cases</div>
-                        <div class="algs-card-note" data-i18n="notePFront">Step 4: last pair in front, R and U only</div>
-                    </button>
-                    <button class="algs-card" data-set="PBACK">
-                        <div class="algs-card-label">F2L Back Pair</div>
-                        <div class="algs-card-sub" data-cases="20">20 cases</div>
-                        <div class="algs-card-note" data-i18n="notePBack">Step 4: last pair at the back, R and U only</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZWV">
-                        <div class="algs-card-label">WV</div>
-                        <div class="algs-card-sub" data-cases="27">27 cases</div>
-                        <div class="algs-card-note" data-i18n="noteWV">Joined pair, PLL is left</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZSV">
-                        <div class="algs-card-label">SV</div>
-                        <div class="algs-card-sub" data-cases="27">27 cases</div>
-                        <div class="algs-card-note" data-i18n="noteSV">Split pair, PLL is left</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZ28">
-                        <div class="algs-card-label">OCLL + PLL</div>
-                        <div class="algs-card-sub" data-cases="28">28 cases</div>
-                        <div class="algs-card-note" data-i18n="noteOCLL">Last layer in two steps</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZCOLL">
-                        <div class="algs-card-label">COLL + EPLL</div>
-                        <div class="algs-card-sub" data-cases="51">51 cases</div>
-                        <div class="algs-card-note" data-i18n="noteCOLL">All corners, then edges</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZ2GLL">
-                        <div class="algs-card-label">2GLL</div>
-                        <div class="algs-card-sub" data-cases="84">84 cases</div>
-                        <div class="algs-card-note" data-i18n="note2GLL">Last layer with R and U</div>
-                    </button>
-                    <button class="algs-card" data-set="ZZ">
-                        <div class="algs-card-label">ZBLL</div>
-                        <div class="algs-card-sub" data-cases="472">472 cases</div>
-                        <div class="algs-card-note" data-i18n="noteZBLL">Last layer in one algorithm</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 3: set -->
-            <div class="algs-step hidden" id="algsStep3">
-                <div class="algs-grid">
-                    <button class="algs-card" data-set="OLL">
-                        <div class="algs-card-label">OLL</div>
-                        <div class="algs-card-sub" data-cases="57">57 cases</div>
-                    </button>
-                    <button class="algs-card" data-set="PLL">
-                        <div class="algs-card-label">PLL</div>
-                        <div class="algs-card-sub" data-cases="21">21 cases</div>
-                    </button>
-                    <button class="algs-card" data-set="F2L">
-                        <div class="algs-card-label">F2L</div>
-                        <div class="algs-card-sub" data-cases="188">188 cases</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 3b: F2L slot angle (only shown when F2L is chosen) -->
-            <div class="algs-step hidden" id="algsStep3b">
-                <div class="algs-grid">
-                    <button class="algs-card" data-slot="FR">
-                        <div class="algs-card-label" data-i18n="slotFR">Front-Right</div>
-                    </button>
-                    <button class="algs-card" data-slot="BR">
-                        <div class="algs-card-label" data-i18n="slotBR">Back-Right</div>
-                    </button>
-                    <button class="algs-card" data-slot="FL">
-                        <div class="algs-card-label" data-i18n="slotFL">Front-Left</div>
-                    </button>
-                    <button class="algs-card" data-slot="BL">
-                        <div class="algs-card-label" data-i18n="slotBL">Back-Left</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 4: alg list -->
-            <div class="algs-step hidden algs-step-fullscreen" id="algsStep4">
-                <div class="algs-list-toolbar">
-                    <span id="algsListCount" class="algs-list-count">0 / 0 learned</span>
-                    <label class="algs-toolbar-check">
-                        <input type="checkbox" id="algsPracticeUnlearnedOnly"> <span data-i18n="onlyNotLearned">only not-learned</span>
-                    </label>
-                    <label class="algs-toolbar-check">
-                        <input type="checkbox" id="algsWeakFirst"> <span data-i18n="weakFirst">weak first</span>
-                    </label>
-                    <button class="algs-alg-practice-row-btn algs-weak-btn hidden" id="algsStartWeak" data-i18n="weakBtn">Weak cases</button>
-                    <button class="algs-practice-btn" id="algsStartPractice"><span class="ui-icon icon-play" aria-hidden="true"></span> <span data-i18n="practiceBtn">Practice</span></button>
-                </div>
-                <div class="algs-cards-grid" id="algsCardsGrid"></div>
-            </div>
-
-            <!-- Step 5: practice / drilling -->
-            <div class="algs-step hidden algs-step-fullscreen" id="algsStepPractice">
-                <!-- Phase 0: warning -->
-                <div class="algs-phase" id="algsPhase0">
-                    <div class="algs-phase0-wrap">
-                        <p class="algs-phase0-text" id="algsPhase0Text">Mastering this algorithm will take about 10 focused minutes. Ready to succeed? Let's go!</p>
-                        <div class="algs-phase0-btns">
-                            <button class="algs-phase-btn-secondary" id="algsPhase0Back" data-i18n="back">Back</button>
-                            <button class="algs-phase-btn-primary" id="algsPhase0Continue" data-i18n="continueBtn">Continue</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Phase 1: metronome drilling -->
-                <div class="algs-phase hidden" id="algsPhase1">
-                    <div class="algs-metronome-wrap">
-                        <div class="algs-metronome-move" id="algsMetronomeMove">R</div>
-                        <div class="algs-metronome-progress" id="algsMetronomeProgress">Cycle 1 / 10</div>
-                        <div class="algs-metronome-controls">
-                            <button class="algs-phase-btn-secondary" id="algsMetroPrev"><span class="ui-icon icon-skip-back" aria-hidden="true"></span> <span data-i18n="metroPrev">Prev</span></button>
-                            <button class="algs-phase-btn-secondary" id="algsMetroPause"><span class="ui-icon icon-pause" aria-hidden="true"></span> <span data-i18n="metroPause">Pause</span></button>
-                            <button class="algs-phase-btn-secondary" id="algsMetroSkip"><span data-i18n="metroSkip">Skip</span> <span class="ui-icon icon-skip-forward" aria-hidden="true"></span></button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Phase 2: timed drill (no scramble, static full algorithm text) -->
-                <div class="algs-phase hidden" id="algsPhase2">
-                    <div class="algs-practice-wrap">
-                        <div class="algs-alg-diagram algs-practice-diagram" id="algsPracticeDiagram"></div>
-                        <div class="algs-practice-setup" id="algsPracticeSetup"></div>
-                        <div class="algs-practice-answer">
-                            <div class="algs-practice-scramble" id="algsPracticeScramble"></div>
-                            <button class="algs-phase-btn-secondary algs-peek-btn" id="algsPeek" type="button" data-i18n="peek">Show the algorithm</button>
-                        </div>
-                        <div class="algs-practice-timer" id="algsPracticeTimer">0.00</div>
-                        <div class="algs-practice-hint" id="algsPracticeHint">Press Space to start</div>
-                        <div class="algs-practice-case" id="algsPracticeCase"></div>
-                        <div class="algs-practice-stats" id="algsPracticeStats"></div>
-                        <button class="algs-phase-btn-secondary algs-finish-btn" id="algsFinishPractice" data-i18n="finish">Finish</button>
-                    </div>
-                </div>
-
-                <!-- Completion summary -->
-                <div class="algs-phase hidden" id="algsPhaseDone">
-                    <div class="algs-phase0-wrap">
-                        <p class="algs-phase0-text" id="algsPhaseDoneText">Congratulations! You mastered it!</p>
-                        <div class="algs-phase0-btns">
-                            <button class="algs-phase-btn-primary" id="algsPhaseDoneClose" data-i18n="done">Done</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- A script waits for the styles above it. So the styles come first, the page is
          drawn, and only then the code starts to take the connection. -->
     <script>

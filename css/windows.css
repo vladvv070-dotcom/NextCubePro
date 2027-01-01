@@ -32,14 +32,13 @@ body.light-theme {
 .sessions-overlay,
 .statistics-overlay,
 .new-session-overlay,
-.algs-overlay,
 .subsession-overlay,
 .export-img-overlay {
     background: color-mix(in srgb, #050810 66%, transparent);
     backdrop-filter: blur(10px);
 }
 
-body.light-theme :is(.settings-overlay, .sessions-overlay, .statistics-overlay, .new-session-overlay, .algs-overlay, .subsession-overlay, .export-img-overlay) {
+body.light-theme :is(.settings-overlay, .sessions-overlay, .statistics-overlay, .new-session-overlay, .subsession-overlay, .export-img-overlay) {
     background: rgba(43, 73, 103, 0.34);
 }
 
@@ -122,7 +121,6 @@ body.light-theme:not(.custom-active) :is(.settings-title-new, .sessions-title, .
 .leaderboard-close,
 .subsession-modal-close,
 .export-img-close,
-.algs-modal-close,
 .window-close,
 .window-icon-btn {
     position: static;
@@ -144,7 +142,7 @@ body.light-theme:not(.custom-active) :is(.settings-title-new, .sessions-title, .
 
 .window-close { position: absolute; z-index: 2; top: 1rem; right: 1rem; }
 
-:is(.settings-close-new, .sessions-close, .statistics-close, .streak-close-icon, .leaderboard-close, .subsession-modal-close, .export-img-close, .algs-modal-close, .window-close, .window-icon-btn):hover {
+:is(.settings-close-new, .sessions-close, .statistics-close, .streak-close-icon, .leaderboard-close, .subsession-modal-close, .export-img-close, .window-close, .window-icon-btn):hover {
     border-color: var(--accent-primary);
     background: var(--window-field-hover);
     color: var(--text-primary);
@@ -758,7 +756,7 @@ body.light-theme .session-item.active {
     :is(.settings-header-new, .sessions-header, .statistics-header, .leaderboard-header, .custom-phrases-header) { display: flex; padding: 0.7rem 0.9rem; }
     :is(.settings-title-new, .sessions-title, .statistics-title, .leaderboard-header [aria-level="2"]) { font-size: 1.15rem; }
 
-    :is(.settings-close-new, .sessions-close, .statistics-close, .streak-close-icon, .leaderboard-close, .subsession-modal-close, .export-img-close, .algs-modal-close, .window-close, .window-icon-btn) { width: 42px; height: 42px; }
+    :is(.settings-close-new, .sessions-close, .statistics-close, .streak-close-icon, .leaderboard-close, .subsession-modal-close, .export-img-close, .window-close, .window-icon-btn) { width: 42px; height: 42px; }
     .window-close { top: 0.7rem; right: 0.7rem; }
 
     /* Smaller text makes iPhones zoom the page when a field is pressed */
@@ -932,7 +930,6 @@ body.light-theme .session-item.active {
 }
 
 /* ===== Smart cubes and timers ===== */
-.bt-modal { width: min(94vw, 520px); max-width: none; max-height: 90vh; overflow-y: auto; }
 .bt-beta { padding: 0.15rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent-primary) 18%, transparent); color: var(--accent-primary); font: 700 0.66rem var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle; }
 .bt-device { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.65rem; padding: 0.8rem; border: 1px solid var(--window-line); border-radius: var(--border-radius-sm); background: var(--window-field); }
 .bt-device.is-on { border-color: var(--accent-primary); }

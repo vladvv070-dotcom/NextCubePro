@@ -32,7 +32,7 @@ const ALGS_I18N = {
         note2GLL: 'Last layer with R and U',
         noteTSLE: 'Last edge and corner orientation',
         noteTTLL: 'Last corner and the whole layer, PLL if the corner is in place',
-        modalTitle: 'Algs Trainer', chooseMethod: 'Choose method', chooseSet: 'Choose set',
+        modalTitle: 'Algorithm trainer', chooseMethod: 'Choose method', chooseSet: 'Choose set',
         algorithms: 'Algorithms', practicePrefix: 'Practice: ',
         soon: 'Soon', learned: 'Learned', practiceThis: 'Practice this',
         onlyNotLearned: 'only not-learned', practiceBtn: 'Practice',
