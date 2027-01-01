@@ -13,6 +13,11 @@ extendClass(CubeTimer, class {
             const t = translations[lang];
             const authUser = AppStorage.getJSON('authUser');
             const btn = document.getElementById('authBtn');
+            // The same button in the header of the other pages
+            for (const same of document.querySelectorAll('[data-account]')) {
+                same.lastElementChild.textContent = authUser ? (authUser.nickname || authUser.email) : t.authBtn;
+                same.onclick = () => btn.click();
+            }
             if (btn) {
                 const equippedTitle=authUser?window.progression?.getEquippedTitle?.():null;
                 btn.innerHTML=`<span class="auth-profile-icon">${uiIcon('user-circle')}</span><span class="auth-profile-copy"><strong></strong><small></small></span>`;

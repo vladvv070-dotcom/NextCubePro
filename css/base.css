@@ -152,3 +152,4 @@ body::after {
 
 /* Until the code has come: no texts in a wrong language and no example numbers */
 .is-starting :is(.app-container [data-tr], .scramble-text, .timer-hint, .commentary-text, .session-switch-btn, .auth-profile-btn, .version-display, .control-window button) { visibility: hidden; }
+[data-section="home"] .is-starting .site-nav { visibility: hidden; }

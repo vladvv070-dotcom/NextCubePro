@@ -71,7 +71,7 @@
         position: absolute;
         z-index: 101;
         top: calc(8px + env(safe-area-inset-top, 0px));
-        right: calc(12px + env(safe-area-inset-right, 0px));
+        right: calc(56px + env(safe-area-inset-right, 0px)); /* the button of the site menu stands at the edge */
     }
 
     .bottom-left-buttons .auth-profile-btn,
@@ -390,8 +390,8 @@
         position: relative;
     }
 
-    /* The last one is alone in its row */
-    #fireMenuAbout {
+    /* The third one is alone in its row */
+    #fireMenuCompetition {
         grid-column: 1 / -1;
     }
 
@@ -656,17 +656,22 @@
         max-height: calc(100dvh - var(--menu-height) - var(--safe-bottom) - 14px);
     }
 
-    /* Every section fills its row: four, four and three buttons */
+    /* Every section fills its row: three, four and two buttons */
     .fire-menu-item {
         grid-column: span 3;
         min-height: 40px;
         padding-block: 4px;
     }
 
-    #fireMenuBluetooth,
+    #targetTimeBtn,
+    #honestModeBtn,
+    #fireMenuCompetition {
+        grid-column: span 4;
+    }
+
     #fireMenuImportExport,
     #fireMenuAbout {
-        grid-column: span 4;
+        grid-column: span 6;
     }
 }
 

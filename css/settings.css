@@ -47,6 +47,7 @@
 }
 
 body.solve-focus-mode .header,
+body.is-solving .site-nav,
 body.solve-focus-mode .left-column,
 body.solve-focus-mode .right-column,
 body.solve-focus-mode .scramble-section,

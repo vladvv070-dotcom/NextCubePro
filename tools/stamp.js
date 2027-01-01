@@ -37,6 +37,18 @@ const article = (section, lang) => read(`tools/articles/${section}.${lang}.html`
     .replace(/\{\{(\w+)_COUNT\}\}/g, (_, name) => sets[name].length)
     .replace(/\{\{(\w+)\}\}/g, (_, name) => table(name, lang));
 
+// The same header and footer for every section
+function part(name, html, lang) {
+    const now = new Date();
+    const values = {
+        VERSION: /class="version-display">([^<]*)/.exec(html)[1],
+        YEAR: now.getFullYear(),
+        DAY: now.toISOString().slice(0, 10),
+        DATE: now.toLocaleDateString(locales[lang].replace('_', '-'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/ г\.$/, '')
+    };
+    return read(`tools/parts/${name}.html`).replace(/\r\n/g, '\n').trim().replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
+}
+
 function makePage(html, lang, section) {
     const t = { ...texts.en, ...texts[lang] }, own = sections[section], other = lang === 'ru' ? 'en' : 'ru';
     const h = { ...own[lang], url: site + own[lang].address, image: site + own[lang].image, locale: locales[lang] };
@@ -67,6 +79,7 @@ function makePage(html, lang, section) {
             name: h.heading,
             description: h.description,
             inLanguage: lang,
+            dateModified: new Date().toISOString().slice(0, 10),
             primaryImageOfPage: h.image,
             isPartOf: { '@type': 'WebSite', name: 'Next Cube Pro', url: site + sections.home[lang].address }
         }, {
@@ -111,6 +124,8 @@ function makePage(html, lang, section) {
         if (name === 'home') return section === 'home' ? all : start + end;
         return start + (name === section ? `\n${article(name, lang).replace(/^(?=.)/gm, '            ')}\n        ` : '') + end;
     });
+    html = html.replace(/(<(header|footer) [^>]*data-part="(\w+)">)[\s\S]*?(<\/\2>)/g, (_, start, tag, name, end) =>
+        `${start}\n${part(name, html, lang).replace(/^(?=.)/gm, '            ')}\n        ${end}`);
     html = html.replace(/<a ([^>]*)data-go="(\w+)" href="[^"]*"/g, (_, before, name) => `<a ${before}data-go="${name}" href="${sections[name][lang].address || './'}"`);
     html = html.replace(/<a ([^>]*)data-language href="[^"]*" hreflang="\w+" lang="\w+">[^<]*/g, (_, before) =>
         `<a ${before}data-language href="${own[other].address || './'}" hreflang="${other}" lang="${other}">${before ? { ru: 'Русский', en: 'English' }[other] : { ru: 'Русская версия', en: 'English version' }[other]}`);

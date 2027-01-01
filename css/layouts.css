@@ -333,6 +333,15 @@ body[data-layout="arena"] {
     }
 }
 
+/* The button of the site menu stands at the edge of the line */
+@media (min-width: 701px) and (min-height: 501px) {
+    [data-tabs="menu"] body:not([data-layout="classic"]) .bottom-left-buttons { padding-right: 52px; }
+    [data-tabs="menu"] body[data-layout="arena"] .bottom-left-buttons { padding-right: 72px; }
+}
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+    [data-tabs="menu"] body:not([data-layout="classic"]) .bottom-left-buttons .export-btn { max-width: 140px; overflow: hidden; }
+}
+
 /* ───────────────────────── Minimal ───────────────────────── */
 body[data-layout="minimal"] .card,
 body[data-layout="minimal"] .right-column .card:nth-child(n),
@@ -1040,7 +1049,8 @@ body[data-layout="arena"] .control-btn {
 }
 
 /* Wide enough for the names beside the icons of the menu */
-@media (min-width: 1280px) {
+/* With names only where the tabs of the site leave room for them */
+@media (min-width: 1700px) {
     body[data-layout="arena"] .icon-btn {
         gap: 8px;
         width: auto;

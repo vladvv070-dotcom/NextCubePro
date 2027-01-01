@@ -23,6 +23,8 @@
             calc(18px + env(safe-area-inset-left, 0px));
     }
 
+    [data-tabs="menu"] body[data-layout="classic"] .bottom-left-buttons { padding-right: 52px; }
+
     /* ── Top line ── */
     body[data-layout="classic"] .header {
         grid-area: 1 / 1;

@@ -12,6 +12,7 @@ const SitePages = (() => {
     const pages = JSON.parse(DOM('sitePages').textContent); // section -> { address, other, title, description }
     const ownAddress = location.protocol !== 'file:';       // a file on the disk can not change it
     let current = document.documentElement.dataset.section;
+    const tabs = DOM('siteTabs'), menuButton = DOM('siteMenuBtn');
 
     const addressOf = section => new URL(pages[section].address || './', document.baseURI).href;
     const otherOf = section => new URL(pages[section].other, document.baseURI).href;
@@ -43,20 +44,39 @@ const SitePages = (() => {
         document.querySelector('link[rel="canonical"]').href = pages[section].canonical;
         document.querySelector('meta[name="description"]').content = pages[section].description;
         for (const link of document.querySelectorAll('[data-language]')) link.href = otherOf(section);
+        for (const link of tabs.children) {
+            if (link.dataset.go === section) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        }
         if (from !== section) {
             document.activeElement?.blur?.(); // the space bar belongs to the page that is seen
             if (section !== 'home') fillText(section);
         }
         pageOf(section)?.focus({ preventScroll: true }); // the arrows and the space bar scroll it
+        placeTabs();
         window.dispatchEvent(new CustomEvent('pagechange', { detail: { section, from } }));
     }
 
     function go(section) {
-        if (section === current) return;
+        if (section === current) return toBeginning();
+        if (timer.isRunning) return; // a solve is not interrupted
         if (ownAddress) history.pushState({ section, from: current }, '', addressOf(section));
         const page = pageOf(section);
         if (page) page.scrollTop = 0;
         show(section);
+    }
+
+    // A press on the section that is open already
+    function toBeginning() {
+        document.activeElement?.blur?.();
+        const page = pageOf(current);
+        if (!page) return;
+        // Deeper in the trainer: its first step, and "Back" leads to where the person was
+        if (ownAddress && history.state?.steps) {
+            history.pushState({ section: current, from: 'home' }, '', addressOf(current));
+            show(current);
+        }
+        page.scrollTop = 0;
     }
 
     const cameFrom = () => history.state?.from || 'home';
@@ -108,6 +128,56 @@ const SitePages = (() => {
         if (around && !around.matches('.site-page')) AppWindows.close(around);
         if (link.dataset.go === cameFrom() && history.state?.from) back();
         else go(link.dataset.go);
+    });
+
+    // ── The header: tabs of the sections, in the middle if nothing is in the way ──
+
+    const PHONE = matchMedia('(max-width: 700px), (max-width: 1000px) and (max-height: 500px)');
+    const NEIGHBOURS = {
+        home: '.title-badge, #streakButton, .control-window, #authBtn, .left-column, .right-column',
+        page: '.site-page.visible .site-top-logo, .site-page.visible .site-top-side'
+    };
+
+    // All, without the pictures, or one button with a menu: what fits between the neighbours
+    function placeTabs() {
+        const root = document.documentElement, gap = 16;
+        for (const look of PHONE.matches ? [] : ['full', 'short']) {
+            root.dataset.tabs = look;
+            const width = tabs.offsetWidth, row = tabs.getBoundingClientRect();
+            let from = 0, to = root.clientWidth;
+            for (const element of document.querySelectorAll(NEIGHBOURS[current === 'home' ? 'home' : 'page'])) {
+                const box = element.getBoundingClientRect();
+                if (!box.width || box.top >= row.bottom || box.bottom <= row.top) continue;
+                if (box.left + box.right < root.clientWidth) from = Math.max(from, box.right);
+                else to = Math.min(to, box.left);
+            }
+            if (to - from < width + 2 * gap) continue;
+            tabs.style.left = `${Math.round(Math.max(from + gap, Math.min((root.clientWidth - width) / 2, to - gap - width)))}px`;
+            return;
+        }
+        root.dataset.tabs = 'menu';
+    }
+
+    menuButton.addEventListener('click', () => {
+        const item = (section, label, icon, note) => ({ label, icon, note, active: section === current, run: () => go(section) });
+        AppWindows.openMenu(menuButton, [
+            item('home', tr('menuTimer'), 'timer'),
+            item('algs', tr('menuAlgs'), 'puzzle-piece'),
+            item('bluetooth', 'Bluetooth', 'bluetooth', tr('btBeta')),
+            { separator: true, label: getLang() === 'ru' ? 'English' : 'Русский', icon: 'globe', run: changeLanguage }
+        ], { className: 'site-menu' });
+    });
+
+    // The neighbours change with the layout, the font and the name of the player
+    const watcher = new ResizeObserver(placeTabs);
+    for (const element of [document.body, tabs, ...document.querySelectorAll('.title-badge, #streakButton, .control-window, #authBtn, .site-top-side')]) watcher.observe(element);
+    window.addEventListener('resize', placeTabs);
+    new MutationObserver(placeTabs).observe(document.body, { attributes: true, attributeFilter: ['data-layout'] });
+
+    // The buttons of the footer open the windows that have no page of their own yet
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-open-window]');
+        if (button) DOM({ about: 'fireMenuAbout', privacy: 'openPrivacyPolicy' }[button.dataset.openWindow]).click();
     });
 
     window.addEventListener('timer-ready', () => show(current));

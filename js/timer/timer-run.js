@@ -83,6 +83,7 @@ extendClass(CubeTimer, class {
         }
 
         this.isRunning = true;
+        document.body.classList.add('is-solving'); // the links to other pages step aside
         this.usesCamera = false; // js/camera/hands-camera.js
         this.startTime = at;
         this.time = 0;
@@ -179,6 +180,7 @@ extendClass(CubeTimer, class {
     // turns: what a smart cube has seen, see js/bluetooth/solve-analysis.js
     stopTimer(at = performance.now(), turns = null) {
         this.isRunning = false;
+        document.body.classList.remove('is-solving');
         KeepAwake.solve(false);
         cancelAnimationFrame(this.animationFrame);
         this.time = CubeStats.truncate(Math.max(0, at - this.startTime) / 1000);
