@@ -159,6 +159,7 @@ const HandsCamera = (() => {
         const hands = points.map(hand => HandsDetector.describe(hand, aspect()));
         const frame = { t, hands, points, grey, width, height, placed: calibrated() ? HandsDetector.placed(model, hands) : [0, 0] };
         frame.away = calibrated() ? HandsDetector.away(model, hands, frame.placed) : [false, false];
+        frame.even = calibrated() && HandsDetector.even(model, hands);
         const before = seen;
         seen = frame;
         if (task) { task(frame, before); return renderLive(); }

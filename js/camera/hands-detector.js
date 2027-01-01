@@ -75,6 +75,15 @@ const HandsDetector = (() => {
         });
     }
 
+    // Is one hand as large next to the other one as it was shown? The hand that puts the
+    // cube in its place is near the camera and looks several times larger: not a start yet.
+    const SKEWED = 1.7;
+    function even(model, [a, b]) {
+        if (!a || !b) return false;
+        const skew = a.size / b.size / (model.hands[0].size / model.hands[1].size);
+        return skew < SKEWED && skew > 1 / SKEWED;
+    }
+
     // Which hands are certainly somewhere else. Not found, or something too small: not known.
     const away = (model, hands, placed) => hands.map((hand, z) => !!hand && !placed[z] && hand.size > model.hands[z].size * 0.65);
 
@@ -118,7 +127,7 @@ const HandsDetector = (() => {
         return saved && Array.isArray(saved.hands) && saved.hands.length === 2 && saved.hands.every(good) && saved.gap > 0 ? saved : null;
     }
 
-    return { describe, learn, isPair, around, placed, away, follow, changed, isOther, brightness, distance, unpack };
+    return { describe, learn, isPair, around, placed, even, away, follow, changed, isOther, brightness, distance, unpack };
 })();
 
 /* ============================================================
@@ -154,7 +163,7 @@ class HandsGate {
         this.touched = null;        // when both came back, not certain yet
     }
 
-    // frame: { t, hands: [2], placed: [2] (0, 1 or 2), away: [2], grey, width, height }. Returns null or { type, at }.
+    // frame: { t, hands: [2], placed: [2] (0, 1 or 2), away: [2], even, grey, width, height }. Returns null or { type, at }.
     step(frame, { running, free }) {
         const { frames } = this, before = frames[frames.length - 1], { t, hands, placed } = frame;
         // Not found in a picture or two, but nothing has changed there: the hand still lies
@@ -228,7 +237,7 @@ class HandsGate {
             else if (t - (this.awaySince ??= t) >= HandsGate.AWAY_MS) { this.mustLeave = false; this.awaySince = null; }
             return null;
         }
-        if (!still || !free || placed[0] + placed[1] < 4 || t - this.stillSince < HandsGate.STILL_MS) return null;
+        if (!still || !free || !frame.even || placed[0] + placed[1] < 4 || t - this.stillSince < HandsGate.STILL_MS) return null;
         this.held = true;
         this.gone = null;
         this.rest = frame;
