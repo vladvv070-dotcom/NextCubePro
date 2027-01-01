@@ -99,6 +99,60 @@ exports.sections.bluetooth = {
     }
 };
 
+exports.sections.about = {
+    type: 'AboutPage',
+    ru: {
+        address: 'o-proekte/',
+        title: 'О проекте Next Cube Pro: бесплатный таймер для спидкубинга',
+        description: 'Что такое Next Cube Pro: таймер со скрамблами, тренажёр алгоритмов и умные кубы на одном сайте. Сколько стоит, где хранятся сборки, как связаться.',
+        keywords: 'Next Cube Pro, о проекте, таймер для спидкубинга, связаться с поддержкой',
+        ogTitle: 'О проекте Next Cube Pro',
+        ogDescription: 'Таймер, тренажёр алгоритмов и умные кубы на одном бесплатном сайте.',
+        image: 'images/share-ru.jpg',
+        name: 'О проекте',
+        heading: 'О проекте Next Cube Pro',
+        lead: 'Бесплатный сайт для спидкубинга: таймер, тренажёр алгоритмов и умные кубы.'
+    },
+    en: {
+        address: 'en/about/',
+        title: 'About Next Cube Pro: a Free Speedcubing Timer and Trainer',
+        description: 'What Next Cube Pro is: a timer with scrambles, an algorithm trainer and smart cubes on one site. What it costs, where solves are kept and how to contact us.',
+        keywords: 'Next Cube Pro, about, speedcubing timer, contact support',
+        ogTitle: 'About Next Cube Pro',
+        ogDescription: 'A timer, an algorithm trainer and smart cubes on one free site.',
+        image: 'images/share-en.jpg',
+        name: 'About',
+        heading: 'About Next Cube Pro',
+        lead: 'A free site for speedcubing: a timer, an algorithm trainer and smart cubes.'
+    }
+};
+exports.sections.privacy = {
+    ru: {
+        address: 'politika-konfidencialnosti/',
+        title: 'Политика конфиденциальности | Next Cube Pro',
+        description: 'Какие данные хранит Next Cube Pro и зачем: сборки, аккаунт, таблица лидеров, камера. Где они лежат, как их удалить и куда написать с вопросом.',
+        keywords: 'Next Cube Pro, политика конфиденциальности, удаление аккаунта, персональные данные',
+        ogTitle: 'Политика конфиденциальности Next Cube Pro',
+        ogDescription: 'Какие данные хранит сайт, зачем и как их удалить.',
+        image: 'images/share-ru.jpg',
+        name: 'Политика конфиденциальности',
+        heading: 'Политика конфиденциальности',
+        lead: 'Какие данные хранит Next Cube Pro, зачем они нужны и как ими управлять.'
+    },
+    en: {
+        address: 'en/privacy-policy/',
+        title: 'Privacy Policy | Next Cube Pro',
+        description: 'What data Next Cube Pro keeps and why: solves, the account, the leaderboard, the camera. Where it is stored, how to delete it and whom to ask.',
+        keywords: 'Next Cube Pro, privacy policy, delete account, personal data',
+        ogTitle: 'Next Cube Pro Privacy Policy',
+        ogDescription: 'What data the site keeps, why, and how to delete it.',
+        image: 'images/share-en.jpg',
+        name: 'Privacy Policy',
+        heading: 'Privacy Policy',
+        lead: 'What data Next Cube Pro keeps, what it is for and how to manage it.'
+    }
+};
+
 // id: [Russian, English]
 exports.byId = {
     targetTimeBtnLabel: ['Цель по времени', 'Target Time'],
@@ -106,8 +160,6 @@ exports.byId = {
     leaderboardMenuLabel: ['Таблица лидеров', 'Leaderboard'],
     sessionSwitchName: ['Без сессии', 'No Session'],
     commentaryText: ['Давай покажем, на что способен!', 'Let\'s show what you\'re capable of!'],
-    privacyPolicyTitle: ['Политика конфиденциальности', 'Privacy Policy'],
-    privacyPolicyCloseBtn: ['Закрыть', 'Close'],
     holdDelayValue: ['Задержка удержания: 600 ms', 'Hold delay: 600 ms'],
     customPhrasesOpenTitle: ['Добавить свои фразы', 'Add your own phrases'],
     customPhrasesOpenDesc: ['Личные реплики для каждого режима и события', 'Personal replies for every bot mood and event'],

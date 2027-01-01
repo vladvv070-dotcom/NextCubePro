@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="en" data-page="en" data-section="about">
+<head>
+    <meta charset="UTF-8">
+    <base href="../../">
+    <script>
+        // "/" is the address without a language: who chose English goes on from it to the English page.
+        // A link from the site itself is a choice of its own and stays where it leads.
+        (({ page, section }) => {
+            if (page !== 'ru' || section !== 'home' || location.protocol === 'file:' || document.referrer.startsWith(`${location.origin}/`)) return;
+            try {
+                const { language } = JSON.parse(localStorage.getItem('cubeTimerSettings')) || {};
+                // Who was here before the English page and never chose a language had that of the browser
+                const old = !language && localStorage.getItem('cubeTimerSessions') && !/^ru\b/i.test(navigator.language || '');
+                if (language === 'en' || old) location.replace(new URL(`en/${location.search}${location.hash}`, document.baseURI));
+            } catch { /* no storage: nothing was chosen */ }
+        })(document.documentElement.dataset);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="description" content="What Next Cube Pro is: a timer with scrambles, an algorithm trainer and smart cubes on one site. What it costs, where solves are kept and how to contact us.">
+    <meta name="keywords" content="Next Cube Pro, about, speedcubing timer, contact support">
+    <meta name="google-site-verification" content="_Y6OSl5EY9Ym_5p1YvXY4qH5Q0gwGWQWGid2E5WpXlM" />
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Next Cube Pro">
+    <meta property="og:title" content="About Next Cube Pro">
+    <meta property="og:description" content="A timer, an algorithm trainer and smart cubes on one free site.">
+    <meta property="og:url" content="https://nextcubepro.com/en/about/">
+    <meta property="og:image" content="https://nextcubepro.com/images/share-en.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="About Next Cube Pro">
+    <meta name="twitter:description" content="A timer, an algorithm trainer and smart cubes on one free site.">
+    <meta property="twitter:url" content="https://nextcubepro.com/en/about/">
+    <meta name="twitter:image" content="https://nextcubepro.com/images/share-en.jpg">
+    <link rel="canonical" href="https://nextcubepro.com/en/about/">
+    <link rel="alternate" hreflang="ru" href="https://nextcubepro.com/o-proekte/">
+    <link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/about/">
+    <link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/about/">
+
+    <title>About Next Cube Pro: a Free Speedcubing Timer and Trainer</title>
+
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="./images/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./images/android-chrome-192x192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0d0f14">
+
+    <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/fonts.css?v=9ec5f6c57e">
+    <link rel="stylesheet" href="css/icons.css?v=7b906ef763">
+    <link rel="stylesheet" href="css/base.css?v=450c630909">
+    <link rel="stylesheet" href="css/main-page.css?v=2fa9ba2d9b">
+    <link rel="stylesheet" href="css/timer.css?v=e1e8a9a165">
+    <link rel="stylesheet" href="css/settings.css?v=ae458575a2">
+    <link rel="stylesheet" href="css/controls.css?v=95d275f58b">
+    <link rel="stylesheet" href="css/statistics.css?v=e236421609">
+    <link rel="stylesheet" href="css/sessions.css?v=2501f5af0d">
+    <link rel="stylesheet" href="css/customization.css?v=c3c16c08af">
+    <link rel="stylesheet" href="css/dialogs.css?v=df81b50b24">
+    <link rel="stylesheet" href="css/algs-trainer.css?v=135515f069">
+    <link rel="stylesheet" href="css/scramble-net.css?v=b46380da06">
+    <link rel="stylesheet" href="css/mobile.css?v=b2be4ba6fb">
+    <link rel="stylesheet" href="css/account.css?v=0f7954c9eb">
+    <link rel="stylesheet" href="css/progression.css?v=e315749f2b">
+    <link rel="stylesheet" href="css/skins.css?v=659cf6e937">
+    <link rel="stylesheet" href="css/items-shop.css?v=ace6c9aa8b">
+    <link rel="stylesheet" href="css/effects.css?v=50a3aa3ea2">
+    <link rel="stylesheet" href="css/streak-rewards.css?v=11853b1a84">
+    <link rel="stylesheet" href="css/leaderboard.css?v=23a2aa9f0e">
+    <link rel="stylesheet" href="css/phone.css?v=10c2916c8f">
+    <link rel="stylesheet" href="css/layouts.css?v=fd48cdeaa4">
+    <link rel="stylesheet" href="css/windows.css?v=0247be6088">
+    <link rel="stylesheet" href="css/tablet.css?v=0d6a1690cb">
+    <link rel="stylesheet" href="css/analysis.css?v=91413cda6c">
+    <link rel="stylesheet" href="css/live-cube.css?v=d585398ba2">
+    <link rel="stylesheet" href="css/camera.css?v=41ff5ba45e">
+    <link rel="stylesheet" href="css/competition.css?v=901a6b7cf5">
+    <link rel="stylesheet" href="css/site-pages.css?v=97306da926">
+    <link rel="stylesheet" href="css/economy.css?v=a7910387e1">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "AboutPage",
+          "@id": "https://nextcubepro.com/en/about/",
+          "url": "https://nextcubepro.com/en/about/",
+          "name": "About Next Cube Pro",
+          "description": "What Next Cube Pro is: a timer with scrambles, an algorithm trainer and smart cubes on one site. What it costs, where solves are kept and how to contact us.",
+          "inLanguage": "en",
+          "dateModified": "2027-01-01",
+          "primaryImageOfPage": "https://nextcubepro.com/images/share-en.jpg",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Next Cube Pro",
+            "url": "https://nextcubepro.com/en/"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Next Cube Pro",
+              "item": "https://nextcubepro.com/en/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "About",
+              "item": "https://nextcubepro.com/en/about/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="is-starting" data-layout="classic">
+    <script>
+        // The colours of the page before the code of the site is loaded
+        try { if (JSON.parse(localStorage.getItem('cubeTimerSettings'))?.darkTheme === false) document.body.classList.add('light-theme'); } catch { /* the usual ones */ }
+    </script>
+    <!-- Addresses and titles of the pages in this language, written by tools/stamp.js for js/core/site-pages.js -->
+    <script type="application/json" id="sitePages">{"home":{"address":"en/","other":"./","canonical":"https://nextcubepro.com/en/","title":"Online Rubik's Cube Timer for Speedcubing | Next Cube Pro","description":"Free speedcubing timer: WCA scrambles, Ao5 and Ao12 statistics, OLL and PLL trainer, smart cubes. Works offline, on phones and computers."},"algs":{"address":"en/algorithms/","other":"algoritmy/","canonical":"https://nextcubepro.com/en/algorithms/","title":"Rubik's Cube Algorithms 3x3: OLL, PLL, F2L | Next Cube Pro","description":"Rubik's Cube algorithms with pictures and a trainer: every OLL and PLL, F2L pairs, Roux, ZZ and ZBLL. Mark what you know and drill your weak cases for free."},"bluetooth":{"address":"en/bluetooth-timer/","other":"bluetooth-taymer/","canonical":"https://nextcubepro.com/en/bluetooth-timer/","title":"Bluetooth Cube Timer for GAN, MoYu, QiYi | Next Cube Pro","description":"Connect a GAN, MoYu, QiYi or GoCube smart cube or a speedcubing timer over Bluetooth: the time starts and stops by itself. In the browser, no app needed."},"about":{"address":"en/about/","other":"o-proekte/","canonical":"https://nextcubepro.com/en/about/","title":"About Next Cube Pro: a Free Speedcubing Timer and Trainer","description":"What Next Cube Pro is: a timer with scrambles, an algorithm trainer and smart cubes on one site. What it costs, where solves are kept and how to contact us."},"privacy":{"address":"en/privacy-policy/","other":"politika-konfidencialnosti/","canonical":"https://nextcubepro.com/en/privacy-policy/","title":"Privacy Policy | Next Cube Pro","description":"What data Next Cube Pro keeps and why: solves, the account, the leaderboard, the camera. Where it is stored, how to delete it and whom to ask."}}</script>
+    <svg class="title-texture-filters" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="lava-texture" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" result="noise"></feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+            </filter>
+            <filter id="gold-texture" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" result="noise"></feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+            </filter>
+            <filter id="skin-spectrum-glow" x="-30%" y="-60%" width="160%" height="220%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blurred"></feGaussianBlur>
+                <feColorMatrix in="blurred" type="saturate" values="1.6" result="glow"></feColorMatrix>
+                <feMerge><feMergeNode in="glow"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+            </filter>
+            <filter id="crystal-texture" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="3" result="noise"></feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+            </filter>
+        </defs>
+    </svg>
+    <div class="app-background-image"></div>
+    <!-- For search engines and screen readers -->
+    <!-- Pages with an address of their own. They lie over the timer: js/core/site-pages.js -->
+    <!-- The same on every page: the sections, or one button for them where there is no room -->
+    <div class="site-nav" id="siteNav">
+        <nav class="site-tabs" id="siteTabs" data-tr-attr="aria-label:siteMenu" aria-label="Site menu">
+            <a data-go="home" href="en/"><span class="ui-icon icon-timer" aria-hidden="true"></span><span data-tr="menuTimer">Timer</span></a>
+            <a data-go="algs" href="en/algorithms/"><span class="ui-icon icon-puzzle-piece" aria-hidden="true"></span><span data-tr="menuAlgs">Algorithms</span></a>
+            <a data-go="bluetooth" href="en/bluetooth-timer/"><span class="ui-icon icon-bluetooth" aria-hidden="true"></span><span>Bluetooth</span></a>
+            <a data-go="about" href="en/about/"><span class="ui-icon icon-info" aria-hidden="true"></span><span data-tr="menuProject">About</span></a>
+            <div class="site-language" id="siteLanguage" role="group" data-tr-attr="aria-label:sidebarLanguage" aria-label="Language"><a data-language href="o-proekte/" hreflang="ru" lang="ru" title="Русский">RU</a><span aria-hidden="true">/</span><b lang="en" title="English">EN</b></div>
+        </nav>
+        <button class="site-menu-btn" id="siteMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" data-tr-attr="title:siteMenu;aria-label:siteMenu" title="Site menu" aria-label="Site menu"><span class="ui-icon icon-list" aria-hidden="true"></span></button>
+    </div>
+    <section class="site-page" id="algsPage" data-step="1" tabindex="-1">
+        <header class="site-top" data-part="top">
+            <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+            <div class="site-top-side">
+                <button class="site-top-account" type="button" data-account><span class="ui-icon icon-user-circle" aria-hidden="true"></span><span data-tr="authBtn">Log in</span></button>
+            </div>
+        </header>
+        <div class="site-heading" role="heading" aria-level="1" data-heading="algs">Rubik's Cube Algorithms</div>
+        <p class="site-lead" data-lead="algs">Pictures, sequences and a trainer for CFOP, Roux, ZZ and Petrus. Choose what you want to learn.</p>
+        <div class="algs-modal">
+            <div class="algs-modal-header">
+                <button class="algs-back-btn" id="algsBackBtn">&larr; <span data-i18n="back">Back</span></button>
+                <div role="heading" aria-level="2" class="algs-modal-title" id="algsModalTitle">Algorithm trainer</div>
+            </div>
+
+            <!-- Step 1: puzzle -->
+            <div class="algs-step" id="algsStep1">
+                <div class="algs-grid">
+                    <button class="algs-card" data-puzzle="3x3">
+                        <div class="algs-card-label">3x3</div>
+                    </button>
+                    <button class="algs-card algs-card-locked" disabled>
+                        <div class="algs-card-label">2x2</div>
+                        <span class="algs-card-soon" data-i18n="soon">Soon</span>
+                    </button>
+                    <button class="algs-card algs-card-locked" disabled>
+                        <div class="algs-card-label">4x4</div>
+                        <span class="algs-card-soon" data-i18n="soon">Soon</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: method -->
+            <div class="algs-step hidden" id="algsStep2">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-method="cfop">
+                        <div class="algs-card-label">CFOP</div>
+                    </button>
+                    <button class="algs-card" data-method="roux">
+                        <div class="algs-card-label">Roux</div>
+                    </button>
+                    <button class="algs-card" data-method="zz">
+                        <div class="algs-card-label">ZZ</div>
+                    </button>
+                    <button class="algs-card" data-method="petrus">
+                        <div class="algs-card-label">Petrus</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2b: ZZ variant (only shown when ZZ is chosen) -->
+            <div class="algs-step hidden" id="algsStep2b">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-method="zz-a">
+                        <div class="algs-card-label">ZZ-A</div>
+                        <div class="algs-card-note" data-i18n="noteA">Finished pairs, then the last layer</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-b">
+                        <div class="algs-card-label">ZZ-B</div>
+                        <div class="algs-card-note" data-i18n="noteB">Edges are phased with the last pair</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-c">
+                        <div class="algs-card-label">ZZ-C</div>
+                        <div class="algs-card-note" data-i18n="noteC">Corners are oriented with the last pair</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-d">
+                        <div class="algs-card-label">ZZ-D</div>
+                        <div class="algs-card-note" data-i18n="noteD">Corners are permuted with the last pair, the end is R and U only</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-ct">
+                        <div class="algs-card-label">ZZ-CT</div>
+                        <div class="algs-card-note" data-i18n="noteCT">Last edge and corner twist, then everything else at once</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2c: ZZ-A sub-variant choice -->
+            <div class="algs-step hidden" id="algsStep2c">
+                <div class="algs-grid">
+                    <button class="algs-card" data-method="zz-2828">
+                        <div class="algs-card-label">OCLL + PLL</div>
+                        <div class="algs-card-sub" data-cases="28">28 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-coll">
+                        <div class="algs-card-label">COLL + EPLL</div>
+                        <div class="algs-card-sub" data-cases="51">51 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-full">
+                        <div class="algs-card-label">Full ZBLL</div>
+                        <div class="algs-card-sub" id="algsFullZZCount" data-cases="472 / 472">472 / 472 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-ocell">
+                        <div class="algs-card-label">OCELL + CPLL</div>
+                        <div class="algs-card-sub" data-cases="44 / 44">44 / 44 cases</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2d: ZZ-B sub-variant choice -->
+            <div class="algs-step hidden" id="algsStep2d">
+                <div class="algs-grid">
+                    <button class="algs-card" data-method="zz-zzll">
+                        <div class="algs-card-label">ZZLL</div>
+                        <div class="algs-card-sub" data-cases="173">173 cases</div>
+                    </button>
+                    <button class="algs-card" data-method="zz-r">
+                        <div class="algs-card-label">ZZ-R</div>
+                        <div class="algs-card-sub" data-cases="16 / 16">16 / 16 cases</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2e: ZZ-C, corners are oriented together with the last pair -->
+            <div class="algs-step hidden" id="algsStep2e">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="ZZWV">
+                        <div class="algs-card-label">WV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteWV">Joined pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZSV">
+                        <div class="algs-card-label">SV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSV">Split pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZWVCP">
+                        <div class="algs-card-label">WVCP</div>
+                        <div class="algs-card-sub" data-cases="162">162 cases</div>
+                        <div class="algs-card-note" data-i18n="noteWVCP">Joined pair, EPLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZOLS">
+                        <div class="algs-card-label">Full OLS</div>
+                        <div class="algs-card-sub" data-cases="502">502 cases</div>
+                        <div class="algs-card-note" data-i18n="noteOLS">Any pair, PLL is left</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2f: ZZ-D, corners are permuted together with the last pair -->
+            <div class="algs-step hidden" id="algsStep2f">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="ZZCPLS">
+                        <div class="algs-card-label">CPLS</div>
+                        <div class="algs-card-sub" data-cases="116">116 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCPLS">Last pair and corner permutation</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ2GLL">
+                        <div class="algs-card-label">2GLL</div>
+                        <div class="algs-card-sub" data-cases="84">84 cases</div>
+                        <div class="algs-card-note" data-i18n="note2GLL">Last layer with R and U</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2g: ZZ-CT, last edge and corner twist, then everything else -->
+            <div class="algs-step hidden" id="algsStep2g">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="ZZTSLE">
+                        <div class="algs-card-label">TSLE</div>
+                        <div class="algs-card-sub" data-cases="104">104 cases</div>
+                        <div class="algs-card-note" data-i18n="noteTSLE">Last edge and corner orientation</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZTTLL">
+                        <div class="algs-card-label">TTLL</div>
+                        <div class="algs-card-sub" data-cases="72">72 cases</div>
+                        <div class="algs-card-note" data-i18n="noteTTLL">Last corner and the whole layer, PLL if the corner is in place</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2h: Roux -->
+            <div class="algs-step hidden" id="algsStep2h">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="SBF">
+                        <div class="algs-card-label">SB Front Pair</div>
+                        <div class="algs-card-sub" data-cases="65">65 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSBF">Second block, last pair in front</div>
+                    </button>
+                    <button class="algs-card" data-set="SBB">
+                        <div class="algs-card-label">SB Back Pair</div>
+                        <div class="algs-card-sub" data-cases="65">65 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSBB">Second block, last pair at the back</div>
+                    </button>
+                    <button class="algs-card" data-set="CMLL">
+                        <div class="algs-card-label">CMLL</div>
+                        <div class="algs-card-sub" data-cases="42">42 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCMLL">All corners in one step</div>
+                    </button>
+                    <button class="algs-card" data-set="CMLL2">
+                        <div class="algs-card-label">2-Look CMLL</div>
+                        <div class="algs-card-sub" data-cases="9">9 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCMLL2">Corners in two steps, for a start</div>
+                    </button>
+                    <button class="algs-card" data-set="LSEEO">
+                        <div class="algs-card-label">EO</div>
+                        <div class="algs-card-sub" data-cases="11">11 cases</div>
+                        <div class="algs-card-note" data-i18n="noteEO">LSE: edge orientation</div>
+                    </button>
+                    <button class="algs-card" data-set="LSEEOLR">
+                        <div class="algs-card-label">EOLR</div>
+                        <div class="algs-card-sub" data-cases="123">123 cases</div>
+                        <div class="algs-card-note" data-i18n="noteEOLR">LSE: orientation, UL and UR go to the bottom</div>
+                    </button>
+                    <button class="algs-card" data-set="LSELR">
+                        <div class="algs-card-label">UL + UR</div>
+                        <div class="algs-card-sub" data-cases="16">16 cases</div>
+                        <div class="algs-card-note" data-i18n="noteLR">LSE: UL and UR to their places</div>
+                    </button>
+                    <button class="algs-card" data-set="LSEEP">
+                        <div class="algs-card-label">EP</div>
+                        <div class="algs-card-sub" data-cases="13">13 cases</div>
+                        <div class="algs-card-note" data-i18n="noteEP">LSE: the last four edges</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2i: Petrus -->
+            <div class="algs-step hidden" id="algsStep2i">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-set="PEO">
+                        <div class="algs-card-label">EO</div>
+                        <div class="algs-card-sub" data-cases="23">23 cases</div>
+                        <div class="algs-card-note" data-i18n="notePEO">Step 3: bad edges are pink</div>
+                    </button>
+                    <button class="algs-card" data-set="PLL3">
+                        <div class="algs-card-label">3-Look LL</div>
+                        <div class="algs-card-sub" data-cases="13">13 cases</div>
+                        <div class="algs-card-note" data-i18n="notePLL3">Steps 5, 6, 7: corners, twist, edges</div>
+                    </button>
+                    <button class="algs-card" data-set="PFRONT">
+                        <div class="algs-card-label">F2L Front Pair</div>
+                        <div class="algs-card-sub" data-cases="20">20 cases</div>
+                        <div class="algs-card-note" data-i18n="notePFront">Step 4: last pair in front, R and U only</div>
+                    </button>
+                    <button class="algs-card" data-set="PBACK">
+                        <div class="algs-card-label">F2L Back Pair</div>
+                        <div class="algs-card-sub" data-cases="20">20 cases</div>
+                        <div class="algs-card-note" data-i18n="notePBack">Step 4: last pair at the back, R and U only</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZWV">
+                        <div class="algs-card-label">WV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteWV">Joined pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZSV">
+                        <div class="algs-card-label">SV</div>
+                        <div class="algs-card-sub" data-cases="27">27 cases</div>
+                        <div class="algs-card-note" data-i18n="noteSV">Split pair, PLL is left</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ28">
+                        <div class="algs-card-label">OCLL + PLL</div>
+                        <div class="algs-card-sub" data-cases="28">28 cases</div>
+                        <div class="algs-card-note" data-i18n="noteOCLL">Last layer in two steps</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZCOLL">
+                        <div class="algs-card-label">COLL + EPLL</div>
+                        <div class="algs-card-sub" data-cases="51">51 cases</div>
+                        <div class="algs-card-note" data-i18n="noteCOLL">All corners, then edges</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ2GLL">
+                        <div class="algs-card-label">2GLL</div>
+                        <div class="algs-card-sub" data-cases="84">84 cases</div>
+                        <div class="algs-card-note" data-i18n="note2GLL">Last layer with R and U</div>
+                    </button>
+                    <button class="algs-card" data-set="ZZ">
+                        <div class="algs-card-label">ZBLL</div>
+                        <div class="algs-card-sub" data-cases="472">472 cases</div>
+                        <div class="algs-card-note" data-i18n="noteZBLL">Last layer in one algorithm</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: set -->
+            <div class="algs-step hidden" id="algsStep3">
+                <div class="algs-grid">
+                    <button class="algs-card" data-set="OLL">
+                        <div class="algs-card-label">OLL</div>
+                        <div class="algs-card-sub" data-cases="57">57 cases</div>
+                    </button>
+                    <button class="algs-card" data-set="PLL">
+                        <div class="algs-card-label">PLL</div>
+                        <div class="algs-card-sub" data-cases="21">21 cases</div>
+                    </button>
+                    <button class="algs-card" data-set="F2L">
+                        <div class="algs-card-label">F2L</div>
+                        <div class="algs-card-sub" data-cases="188">188 cases</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3b: F2L slot angle (only shown when F2L is chosen) -->
+            <div class="algs-step hidden" id="algsStep3b">
+                <div class="algs-grid algs-grid-2x2">
+                    <button class="algs-card" data-slot="FR">
+                        <div class="algs-card-label" data-i18n="slotFR">Front-Right</div>
+                    </button>
+                    <button class="algs-card" data-slot="BR">
+                        <div class="algs-card-label" data-i18n="slotBR">Back-Right</div>
+                    </button>
+                    <button class="algs-card" data-slot="FL">
+                        <div class="algs-card-label" data-i18n="slotFL">Front-Left</div>
+                    </button>
+                    <button class="algs-card" data-slot="BL">
+                        <div class="algs-card-label" data-i18n="slotBL">Back-Left</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: alg list -->
+            <div class="algs-step hidden algs-step-fullscreen" id="algsStep4">
+                <div class="algs-list-toolbar">
+                    <span id="algsListCount" class="algs-list-count">0 / 0 learned</span>
+                    <label class="algs-toolbar-check">
+                        <input type="checkbox" id="algsPracticeUnlearnedOnly"> <span data-i18n="onlyNotLearned">only not-learned</span>
+                    </label>
+                    <label class="algs-toolbar-check">
+                        <input type="checkbox" id="algsWeakFirst"> <span data-i18n="weakFirst">weak first</span>
+                    </label>
+                    <button class="algs-alg-practice-row-btn algs-weak-btn hidden" id="algsStartWeak" data-i18n="weakBtn">Weak cases</button>
+                    <button class="algs-practice-btn" id="algsStartPractice"><span class="ui-icon icon-play" aria-hidden="true"></span> <span data-i18n="practiceBtn">Practice</span></button>
+                </div>
+                <div class="algs-cards-grid" id="algsCardsGrid"></div>
+            </div>
+
+            <!-- Step 5: practice / drilling -->
+            <div class="algs-step hidden algs-step-fullscreen" id="algsStepPractice">
+                <!-- Phase 0: warning -->
+                <div class="algs-phase" id="algsPhase0">
+                    <div class="algs-phase0-wrap">
+                        <p class="algs-phase0-text" id="algsPhase0Text">Mastering this algorithm will take about 10 focused minutes. Ready to succeed? Let's go!</p>
+                        <div class="algs-phase0-btns">
+                            <button class="algs-phase-btn-secondary" id="algsPhase0Back" data-i18n="back">Back</button>
+                            <button class="algs-phase-btn-primary" id="algsPhase0Continue" data-i18n="continueBtn">Continue</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 1: metronome drilling -->
+                <div class="algs-phase hidden" id="algsPhase1">
+                    <div class="algs-metronome-wrap">
+                        <div class="algs-metronome-move" id="algsMetronomeMove">R</div>
+                        <div class="algs-metronome-progress" id="algsMetronomeProgress">Cycle 1 / 10</div>
+                        <div class="algs-metronome-controls">
+                            <button class="algs-phase-btn-secondary" id="algsMetroPrev"><span class="ui-icon icon-skip-back" aria-hidden="true"></span> <span data-i18n="metroPrev">Prev</span></button>
+                            <button class="algs-phase-btn-secondary" id="algsMetroPause"><span class="ui-icon icon-pause" aria-hidden="true"></span> <span data-i18n="metroPause">Pause</span></button>
+                            <button class="algs-phase-btn-secondary" id="algsMetroSkip"><span data-i18n="metroSkip">Skip</span> <span class="ui-icon icon-skip-forward" aria-hidden="true"></span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2: timed drill (no scramble, static full algorithm text) -->
+                <div class="algs-phase hidden" id="algsPhase2">
+                    <div class="algs-practice-wrap">
+                        <div class="algs-alg-diagram algs-practice-diagram" id="algsPracticeDiagram"></div>
+                        <div class="algs-practice-setup" id="algsPracticeSetup"></div>
+                        <div class="algs-practice-answer">
+                            <div class="algs-practice-scramble" id="algsPracticeScramble"></div>
+                            <button class="algs-phase-btn-secondary algs-peek-btn" id="algsPeek" type="button" data-i18n="peek">Show the algorithm</button>
+                        </div>
+                        <div class="algs-practice-timer" id="algsPracticeTimer">0.00</div>
+                        <div class="algs-practice-hint" id="algsPracticeHint">Press Space to start</div>
+                        <div class="algs-practice-case" id="algsPracticeCase"></div>
+                        <div class="algs-practice-stats" id="algsPracticeStats"></div>
+                        <button class="algs-phase-btn-secondary algs-finish-btn" id="algsFinishPractice" data-i18n="finish">Finish</button>
+                    </div>
+                </div>
+
+                <!-- Completion summary -->
+                <div class="algs-phase hidden" id="algsPhaseDone">
+                    <div class="algs-phase0-wrap">
+                        <p class="algs-phase0-text" id="algsPhaseDoneText">Congratulations! You mastered it!</p>
+                        <div class="algs-phase0-btns">
+                            <button class="algs-phase-btn-primary" id="algsPhaseDoneClose" data-i18n="done">Done</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <article class="about-text site-text" data-page-text="algs"></article>
+        <footer class="site-footer" data-part="footer">
+            <div class="site-footer-columns">
+                <div>
+                    <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+                    <p data-tr="footerAbout">A free speedcubing timer: WCA scrambles, statistics, an algorithm trainer and smart cubes.</p>
+                    <a class="site-footer-mail" href="mailto:support@nextcubepro.com">support@nextcubepro.com</a>
+                </div>
+                <nav data-tr-attr="aria-label:footerSections" aria-label="Sections">
+                    <b data-tr="footerSections">Sections</b>
+                    <a data-go="home" href="en/"><span data-tr="menuTimer">Timer</span></a>
+                    <a data-go="algs" href="en/algorithms/"><span data-tr="menuAlgs">Algorithms</span></a>
+                    <a data-go="bluetooth" href="en/bluetooth-timer/">Bluetooth</a>
+                </nav>
+                <div class="site-footer-links">
+                    <b data-tr="footerSite">The site</b>
+                    <a data-go="about" href="en/about/"><span data-tr="menuProject">About</span></a>
+                    <button type="button" data-open-help data-tr="aboutMenu">How to use</button>
+                    <a data-go="privacy" href="en/privacy-policy/"><span data-tr="privacyPolicy">Privacy Policy</span></a>
+                    <a class="site-footer-language" data-language href="o-proekte/" hreflang="ru" lang="ru">Русский</a>
+                </div>
+            </div>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.43.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+        </footer>
+    </section>
+
+    <section class="site-page" id="bluetoothPage" tabindex="-1">
+        <header class="site-top" data-part="top">
+            <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+            <div class="site-top-side">
+                <button class="site-top-account" type="button" data-account><span class="ui-icon icon-user-circle" aria-hidden="true"></span><span data-tr="authBtn">Log in</span></button>
+            </div>
+        </header>
+        <div class="site-heading" role="heading" aria-level="1" data-heading="bluetooth">Bluetooth Cube Timer</div>
+        <p class="site-lead" data-lead="bluetooth">Connect a smart cube or a speedcubing timer, and the time starts and stops by itself.</p>
+        <div class="bt-panel">
+            <div class="bt-device" data-device="cube">
+                <span class="ui-icon icon-cube" aria-hidden="true"></span>
+                <div class="bt-about">
+                    <strong data-tr="btCube">Smart cube</strong>
+                    <span class="bt-state" role="status"></span>
+                    <small data-tr="btCubeText">GAN, MoYu, QiYi, GoCube, Rubik’s Connected, Giiker</small>
+                </div>
+                <button class="new-session-btn create" type="button"></button>
+            </div>
+            <div class="bt-device" data-device="timer">
+                <span class="ui-icon icon-timer" aria-hidden="true"></span>
+                <div class="bt-about">
+                    <strong data-tr="btTimer">Timer</strong>
+                    <span class="bt-state" role="status"></span>
+                    <small data-tr="btTimerText">GAN Smart Timer and Halo, QiYi Smart Timer and adapter</small>
+                </div>
+                <button class="new-session-btn create" type="button"></button>
+            </div>
+            <p class="bt-message hidden" id="bluetoothMessage" role="alert"></p>
+            <div class="bt-cube hidden" id="bluetoothCube">
+                <div class="bt-net" id="bluetoothCubeNet"></div>
+                <div>
+                    <p class="setting-description" data-tr="btSolvedText">Press this if the picture differs from the cube in your hands. Solve the cube first.</p>
+                    <button class="new-session-btn cancel" id="bluetoothSolved" type="button" data-tr="btSolved">My cube is solved</button>
+                </div>
+            </div>
+            <button class="new-session-btn cancel bt-sample" id="liveCubeFromDevices" type="button" data-tr="lcShow">See the live 3D cube</button>
+            <button class="new-session-btn cancel bt-sample" type="button" data-analysis-sample data-tr="saShowSample">Show a sample analysis</button>
+        </div>
+        <article class="about-text site-text" data-page-text="bluetooth"></article>
+        <footer class="site-footer" data-part="footer">
+            <div class="site-footer-columns">
+                <div>
+                    <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+                    <p data-tr="footerAbout">A free speedcubing timer: WCA scrambles, statistics, an algorithm trainer and smart cubes.</p>
+                    <a class="site-footer-mail" href="mailto:support@nextcubepro.com">support@nextcubepro.com</a>
+                </div>
+                <nav data-tr-attr="aria-label:footerSections" aria-label="Sections">
+                    <b data-tr="footerSections">Sections</b>
+                    <a data-go="home" href="en/"><span data-tr="menuTimer">Timer</span></a>
+                    <a data-go="algs" href="en/algorithms/"><span data-tr="menuAlgs">Algorithms</span></a>
+                    <a data-go="bluetooth" href="en/bluetooth-timer/">Bluetooth</a>
+                </nav>
+                <div class="site-footer-links">
+                    <b data-tr="footerSite">The site</b>
+                    <a data-go="about" href="en/about/"><span data-tr="menuProject">About</span></a>
+                    <button type="button" data-open-help data-tr="aboutMenu">How to use</button>
+                    <a data-go="privacy" href="en/privacy-policy/"><span data-tr="privacyPolicy">Privacy Policy</span></a>
+                    <a class="site-footer-language" data-language href="o-proekte/" hreflang="ru" lang="ru">Русский</a>
+                </div>
+            </div>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.43.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+        </footer>
+    </section>
+
+    <section class="site-page visible" id="aboutPage" tabindex="-1">
+        <header class="site-top" data-part="top">
+            <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+            <div class="site-top-side">
+                <button class="site-top-account" type="button" data-account><span class="ui-icon icon-user-circle" aria-hidden="true"></span><span data-tr="authBtn">Log in</span></button>
+            </div>
+        </header>
+        <h1 class="site-heading" data-heading="about">About Next Cube Pro</h1>
+        <p class="site-lead" data-lead="about">A free site for speedcubing: a timer, an algorithm trainer and smart cubes.</p>
+        <article class="about-text site-text" data-page-text="about">
+            <p>Next Cube Pro helps you solve the Rubik's Cube faster. It puts in one place what usually takes three programs: a timer with scrambles, an algorithm trainer and an app for your smart cube. Everything opens in the browser, on a phone and on a computer.</p>
+            <p class="site-action"><a class="site-button" data-go="home" href="en/">Open the timer</a></p>
+            <h2>What the site can do</h2>
+            <ul>
+                <li><b>Time your solves.</b> WCA scrambles for cubes from 2x2 to 7x7, Pyraminx, Megaminx, Skewb, Square-1 and Clock, inspection and a five-solve competition mode.</li>
+                <li><b>Show your progress.</b> Ao5, Ao12 and Ao100 averages, charts, history and separate sessions for every puzzle.</li>
+                <li><b>Teach algorithms.</b> <a data-go="algs" href="en/algorithms/">57 OLL, 21 PLL</a>, F2L pairs, ZBLL, the Roux, ZZ and Petrus methods, with pictures and timed practice.</li>
+                <li><b>Work with a smart cube.</b> <a data-go="bluetooth" href="en/bluetooth-timer/">Bluetooth connection</a>, a live 3D cube and an analysis of every stage of a solve.</li>
+                <li><b>Keep it fun.</b> A commentator with different moods, achievements, daily tasks, skins and a leaderboard.</li>
+            </ul>
+            <h2>What it costs</h2>
+            <p>Nothing. The timer, the trainer and smart cubes are open to everyone, and none of them needs an account. Coins for the shop are earned with solves and tasks.</p>
+            <h2>Where it works</h2>
+            <table>
+                <tr><th>Timer and trainer</th><td>Any modern browser on Android, iPhone, tablets and computers</td></tr>
+                <tr><th>Smart cubes</th><td>Chrome and Edge on Android and computers, the Bluefy app on iPhone</td></tr>
+                <tr><th>Offline</th><td>Yes, after the first visit</td></tr>
+                <tr><th>Languages</th><td>English and Russian</td></tr>
+            </table>
+            <h2>Where your solves are kept</h2>
+            <p>Without an account, only in your browser. With an account, also in the cloud, so you can open them on other devices. You can save all solves as a JSON or CSV file at any time and delete the account in its own window. The details are in the <a data-go="privacy" href="en/privacy-policy/">privacy policy</a>.</p>
+            <h2>Questions about the project</h2>
+            <dl>
+                <dt>Can I switch from another timer and keep my history?</dt>
+                <dd>Yes. Solves are imported from a csTimer, CubeDesk, Twisty Timer or Last Cube X file together with their dates and scrambles.</dd>
+                <dt>Do I have to download anything?</dt>
+                <dd>No. To open the site like an app, add it to the home screen of your phone from the browser menu.</dd>
+                <dt>Is the site still being developed?</dt>
+                <dd>Yes, updates come out all the time. The version and the date of the latest one are at the bottom of this page.</dd>
+            </dl>
+            <h2>Contact us</h2>
+            <p>Found a bug, a cube does not connect, or you have an idea? Write to <a href="mailto:support@nextcubepro.com">support@nextcubepro.com</a>. If something does not work, name your device, browser and cube model: it helps us find the cause faster.</p>
+        </article>
+        <footer class="site-footer" data-part="footer">
+            <div class="site-footer-columns">
+                <div>
+                    <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+                    <p data-tr="footerAbout">A free speedcubing timer: WCA scrambles, statistics, an algorithm trainer and smart cubes.</p>
+                    <a class="site-footer-mail" href="mailto:support@nextcubepro.com">support@nextcubepro.com</a>
+                </div>
+                <nav data-tr-attr="aria-label:footerSections" aria-label="Sections">
+                    <b data-tr="footerSections">Sections</b>
+                    <a data-go="home" href="en/"><span data-tr="menuTimer">Timer</span></a>
+                    <a data-go="algs" href="en/algorithms/"><span data-tr="menuAlgs">Algorithms</span></a>
+                    <a data-go="bluetooth" href="en/bluetooth-timer/">Bluetooth</a>
+                </nav>
+                <div class="site-footer-links">
+                    <b data-tr="footerSite">The site</b>
+                    <a data-go="about" href="en/about/"><span data-tr="menuProject">About</span></a>
+                    <button type="button" data-open-help data-tr="aboutMenu">How to use</button>
+                    <a data-go="privacy" href="en/privacy-policy/"><span data-tr="privacyPolicy">Privacy Policy</span></a>
+                    <a class="site-footer-language" data-language href="o-proekte/" hreflang="ru" lang="ru">Русский</a>
+                </div>
+            </div>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.43.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+        </footer>
+    </section>
+
+    <section class="site-page" id="privacyPage" tabindex="-1">
+        <header class="site-top" data-part="top">
+            <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+            <div class="site-top-side">
+                <button class="site-top-account" type="button" data-account><span class="ui-icon icon-user-circle" aria-hidden="true"></span><span data-tr="authBtn">Log in</span></button>
+            </div>
+        </header>
+        <div class="site-heading" role="heading" aria-level="1" data-heading="privacy">Privacy Policy</div>
+        <p class="site-lead" data-lead="privacy">What data Next Cube Pro keeps, what it is for and how to manage it.</p>
+        <article class="about-text site-text" data-page-text="privacy"></article>
+        <footer class="site-footer" data-part="footer">
+            <div class="site-footer-columns">
+                <div>
+                    <a class="site-top-logo" data-go="home" href="en/">Next Cube Pro</a>
+                    <p data-tr="footerAbout">A free speedcubing timer: WCA scrambles, statistics, an algorithm trainer and smart cubes.</p>
+                    <a class="site-footer-mail" href="mailto:support@nextcubepro.com">support@nextcubepro.com</a>
+                </div>
+                <nav data-tr-attr="aria-label:footerSections" aria-label="Sections">
+                    <b data-tr="footerSections">Sections</b>
+                    <a data-go="home" href="en/"><span data-tr="menuTimer">Timer</span></a>
+                    <a data-go="algs" href="en/algorithms/"><span data-tr="menuAlgs">Algorithms</span></a>
+                    <a data-go="bluetooth" href="en/bluetooth-timer/">Bluetooth</a>
+                </nav>
+                <div class="site-footer-links">
+                    <b data-tr="footerSite">The site</b>
+                    <a data-go="about" href="en/about/"><span data-tr="menuProject">About</span></a>
+                    <button type="button" data-open-help data-tr="aboutMenu">How to use</button>
+                    <a data-go="privacy" href="en/privacy-policy/"><span data-tr="privacyPolicy">Privacy Policy</span></a>
+                    <a class="site-footer-language" data-language href="o-proekte/" hreflang="ru" lang="ru">Русский</a>
+                </div>
+            </div>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Version</span> 2.43.0 · <span data-tr="siteUpdated">Updated</span> <time datetime="2027-01-01">January 1, 2027</time></small>
+        </footer>
+    </section>
+
+    <div class="visually-hidden" role="heading" aria-level="1" data-heading="home" data-tr="pageHeading">Rubik's Cube Timer</div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="title-badge">
+                    <div class="title-strip-wrap">
+                        <div class="title-strip" id="titleStrip">
+                            <div class="record-title" id="recordTitle"></div>
+                            <div class="site-title">Next Cube Pro</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="streak-button" id="streakButton" data-tr-attr="title:streakOpen;aria-label:streakOpen" type="button" aria-label="Open activity calendar" title="Open activity calendar"><span class="ui-icon icon-fire" aria-hidden="true"></span><span id="streakButtonCount">0</span></button>
+                <div class="control-window">
+                    <div class="header-icon-row">
+                        <button class="icon-btn" id="settingsBtn" data-tr-attr="title:settings;aria-label:settings" title="Settings" aria-label="Settings">
+                            <span class="ui-icon icon-gear-six tab-icon" aria-hidden="true"></span>
+                        </button>
+                        <button class="icon-btn" id="sessionsBtn" data-tr-attr="title:sessions;aria-label:sessions" title="Sessions" aria-label="Sessions">
+                            <span class="ui-icon icon-folders tab-icon" aria-hidden="true"></span>
+                        </button>
+                        <button class="icon-btn" id="statisticsBtn" data-tr-attr="title:statistics;aria-label:statistics" title="Statistics" aria-label="Statistics">
+                            <span class="ui-icon icon-chart-line-up tab-icon" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="fire-menu">
+                        <button class="fire-menu-btn more-btn" id="fireMenuBtn" data-tr-attr="title:more;aria-label:more" title="More" aria-haspopup="true" aria-expanded="false" aria-label="More">
+                            <span class="ui-icon icon-dots-three" aria-hidden="true"></span>
+                        </button>
+                        <div class="fire-menu-dropdown" id="fireMenuDropdown">
+                            <div class="fire-menu-title" data-tr="menuTraining">Practice</div>
+                            <button class="fire-menu-item target-time-btn" id="targetTimeBtn">
+                                <span class="ui-icon icon-target" aria-hidden="true"></span><span id="targetTimeBtnLabel">Target Time</span>
+                            </button>
+                            <button class="fire-menu-item honest-mode-btn" id="honestModeBtn">
+                                <span class="ui-icon icon-seal-check" aria-hidden="true"></span><span id="honestModeBtnLabel">Honest Mode</span>
+                            </button>
+                            <button class="fire-menu-item" id="fireMenuCompetition">
+                                <span class="ui-icon icon-ranking" aria-hidden="true"></span><span data-tr="compTitle">Competition</span>
+                            </button>
+                            <div class="fire-menu-title" data-tr="menuGame">Progress</div>
+                            <button class="fire-menu-item" id="fireMenuAchievements">
+                                <span class="ui-icon icon-trophy" aria-hidden="true"></span><span data-tr="achievementsMenu">Achievements</span>
+                            </button>
+                            <button class="fire-menu-item" id="fireMenuShop">
+                                <span class="ui-icon icon-shopping-cart" aria-hidden="true"></span><span data-tr="shopMenu">Shop</span>
+                            </button>
+                            <button class="fire-menu-item" id="fireMenuLeaderboard">
+                                <span class="ui-icon icon-ranking" aria-hidden="true"></span><span id="leaderboardMenuLabel">Leaderboard</span>
+                            </button>
+                            <button class="fire-menu-item fire-menu-item-disabled" disabled>
+                                <span class="ui-icon icon-users-three" aria-hidden="true"></span><span data-tr="multiplayer">Multiplayer</span>
+                                <span class="fire-menu-soon" data-tr="soon">Soon</span>
+                            </button>
+                            <div class="fire-menu-title" data-tr="menuService">Service</div>
+                            <button class="fire-menu-item" id="fireMenuImportExport">
+                                <span class="ui-icon icon-arrows-down-up" aria-hidden="true"></span><span data-tr="importExport">Import / Export</span>
+                            </button>
+                            <button class="fire-menu-item" id="fireMenuAbout">
+                                <span class="ui-icon icon-info" aria-hidden="true"></span><span data-tr="aboutMenu">How to use</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Column -->
+            <aside class="left-column">
+                <div class="card">
+                    <div role="heading" aria-level="2" class="card-title" data-tr="lastSolves">Last 5 Solves</div>
+                    <ul class="solves-list" id="solvesList">
+                        <li class="solve-item">
+                            <span class="solve-number">1.</span>
+                            <span class="solve-time">--</span>
+                        </li>
+                        <li class="solve-item">
+                            <span class="solve-number">2.</span>
+                            <span class="solve-time">--</span>
+                        </li>
+                        <li class="solve-item">
+                            <span class="solve-number">3.</span>
+                            <span class="solve-time">--</span>
+                        </li>
+                        <li class="solve-item">
+                            <span class="solve-number">4.</span>
+                            <span class="solve-time">--</span>
+                        </li>
+                        <li class="solve-item">
+                            <span class="solve-number">5.</span>
+                            <span class="solve-time">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="control-buttons">
+                    <button class="control-btn" id="dnfBtn" data-tr="dnf">DNF</button>
+                    <button class="control-btn warning" id="plusTwoBtn" data-tr="plusTwo">+2</button>
+                    <button class="control-btn danger" id="deleteBtn" data-tr="delete">Delete</button>
+                    <button class="control-btn" id="editBtn" data-tr="edit">Edit</button>
+                </div>
+            </aside>
+
+            <!-- Center Column - Timer -->
+            <div class="center-column">
+                <div class="scramble-section" data-length="short">
+                    <button class="session-switch-btn" id="sessionSwitchBtn" type="button" aria-haspopup="true" aria-expanded="false" data-tr-attr="title:switchSession" title="Switch session">
+                        <span class="ui-icon icon-folders" aria-hidden="true"></span><span class="session-switch-name" id="sessionSwitchName">No Session</span><span class="session-switch-puzzle" id="sessionSwitchPuzzle">3x3</span><span class="ui-icon icon-caret-down" aria-hidden="true"></span>
+                    </button>
+                    <div class="scramble-text" id="scrambleText">L' U' R' F2 D' L2 U R' B2 D' R2 U'</div>
+                    <!-- Phones and narrow windows; on a computer the picture is in the lower right corner -->
+                    <div class="scramble-net" role="img" data-tr-attr="aria-label:scrambleNet" aria-label="Scrambled puzzle: white on top, green in front"></div>
+                    <button class="new-scramble-btn" id="newScrambleBtn" data-tr-attr="aria-label:newScramble" aria-label="New Scramble">
+                        <span class="ui-icon icon-shuffle" aria-hidden="true"></span>
+                        <span data-tr="newScramble">New Scramble</span>
+                    </button>
+                </div>
+                <div class="timer-container" id="timerBox">
+                    <div class="timer-display-wrap">
+                        <div class="timer-display" id="timerDisplay">0.00</div>
+                    </div>
+                    <div class="timer-hint">Hold space to start, press to stop</div>
+                    <div class="device-line">
+                        <button class="bluetooth-chip camera-chip hidden" id="cameraChip" type="button" data-tr-attr="title:camTitle" title="Camera timer"><span class="ui-icon icon-camera" aria-hidden="true"></span><i></i><i></i><span id="cameraChipText"></span></button>
+                        <button class="bluetooth-chip competition-chip hidden" id="competitionChip" type="button" data-tr-attr="title:compTitle" title="Competition"><span class="ui-icon icon-ranking" aria-hidden="true"></span><b id="competitionChipText"></b></button>
+                        <button class="bluetooth-chip hidden" id="bluetoothChip" type="button" title="Bluetooth"><span class="ui-icon icon-bluetooth" aria-hidden="true"></span><span id="bluetoothChipText"></span></button>
+                        <button class="bluetooth-chip solve-splits hidden" id="solveSplits" type="button" data-tr-attr="title:saOpen" title="Solve analysis"></button>
+                    </div>
+                    <div class="target-time-goal-label" id="targetTimeGoalLabel"></div>
+                    <div class="timer-hold-progress" aria-hidden="true"></div>
+                </div>
+                <div class="commentary-text" id="commentaryText">Let's show what you're capable of!</div>
+            </div>
+
+            <!-- Right Column -->
+            <aside class="right-column">
+                <div class="card">
+                    <div role="heading" aria-level="2" class="card-title" data-tr="bestTimes">Best Times</div>
+                    <div class="best-times">
+                        <div class="best-item">
+                            <span class="best-label" data-tr="best">Best:</span>
+                            <span class="best-value">--</span>
+                        </div>
+                        <div class="best-item">
+                            <span class="best-label">Ao5:</span>
+                            <span class="best-value">--</span>
+                        </div>
+                        <div class="best-item">
+                            <span class="best-label">Ao12:</span>
+                            <span class="best-value">--</span>
+                        </div>
+                        <div class="best-item" id="bestAo100Item">
+                            <span class="best-label">Ao100:</span>
+                            <span class="best-value" id="bestAo100Value">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div role="heading" aria-level="2" class="card-title" data-tr="averages">Averages</div>
+                    <div class="averages">
+                        <div class="average-item">
+                            <span class="average-label">Ao5:</span>
+                            <span class="average-value">--</span>
+                        </div>
+                        <div class="average-item">
+                            <span class="average-label">Ao12:</span>
+                            <span class="average-value">--</span>
+                        </div>
+                        <div class="average-item" id="avgAo100Item">
+                            <span class="average-label">Ao100:</span>
+                            <span class="average-value" id="avgAo100Value">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div role="heading" aria-level="2" class="card-title" data-tr="progress">Progress</div>
+                    <div class="progress-chart">
+                        <canvas class="chart-canvas" id="progressChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card scramble-net-card">
+                    <div class="scramble-net" role="img" data-tr-attr="title:scrambleNet;aria-label:scrambleNet" title="Scrambled puzzle: white on top, green in front" aria-label="Scrambled puzzle: white on top, green in front"></div>
+                </div>
+            </aside>
+        </main>
+
+        <div class="bottom-left-buttons">
+            <div class="auth-buttons">
+                <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
+            </div>
+            <div class="version-display">2.43.0</div>
+        </div>
+
+        <!-- Hidden: the scripts still write to it, no longer shown -->
+        <footer class="bottom-controls">
+            <div class="session-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Avg 5:</span>
+                    <span class="stat-value">8.82</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Avg 12:</span>
+                    <span class="stat-value">9.75</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Session Avg:</span>
+                    <span class="stat-value">10.24</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- About the timer: js/core/about.js -->
+    <div class="new-session-overlay" id="aboutOverlay">
+        <div class="new-session-modal about-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="aboutTitle" data-tr="aboutTitle">Help</div>
+            <article class="about-text" data-page-text="home"></article>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-modal-new">
+            <div class="settings-header-new">
+                <div role="heading" aria-level="2" class="settings-title-new" data-tr="settings">Settings</div>
+                <button class="settings-close-new" id="closeSettings" data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            </div>
+
+            <div class="settings-body">
+                <!-- Sidebar -->
+                <div class="settings-sidebar">
+                    <button class="settings-nav-item active" data-section="timer"><span class="ui-icon icon-timer" aria-hidden="true"></span><span data-tr="sidebarTimer">Timer</span></button>
+                    <button class="settings-nav-item" data-section="look"><span class="ui-icon icon-sparkle" aria-hidden="true"></span><span data-tr="sidebarLook">Look</span></button>
+                    <button class="settings-nav-item" data-section="mood"><span class="ui-icon icon-megaphone-simple" aria-hidden="true"></span><span data-tr="sidebarMood">Commentator</span></button>
+                    <button class="settings-nav-item" data-section="general"><span class="ui-icon icon-gear-six" aria-hidden="true"></span><span data-tr="sidebarGeneral">General</span></button>
+                    <button class="settings-nav-item" data-section="data"><span class="ui-icon icon-arrows-down-up" aria-hidden="true"></span><span data-tr="sidebarData">Data</span></button>
+                </div>
+
+                <!-- Content Area: settings.css, windows.css -->
+                <div class="settings-content-area">
+                    <div class="settings-section-content active" id="section-timer">
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="sidebarTimer">Timer</div>
+                            <div class="setting-group"><div class="slider-container">
+                                <div class="slider-value" id="holdDelayValue">Hold delay: 600 ms</div>
+                                <p class="setting-description" data-tr="holdDelayDesc">How long to hold Space or your finger before the timer is ready to start</p>
+                                <input type="range" min="300" max="1500" step="100" value="600" class="slider" id="holdDelaySlider">
+                            </div></div>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="slider-value" data-tr="mouseStartLabel">Mouse Start</div>
+                                    <div class="setting-description" data-tr="mouseStartDesc">Start and stop the timer with mouse click instead of spacebar</div>
+                                </div>
+                                <div class="toggle-switch toggle-switch--noshrink" id="mouseStartToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="slider-value" data-tr="hideUiLabel">Hide UI During Solve</div>
+                                    <div class="setting-description" data-tr="hideUiDesc">Hides everything except the timer while solving</div>
+                                </div>
+                                <div class="toggle-switch toggle-switch--noshrink" id="hideUiToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="inspection">Inspection</div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" data-tr="inspection">Inspection</div>
+                                    <div class="setting-description" id="inspectionDesc" data-tr="inspectionDesc">15 seconds to look at the puzzle before a solve. Press space or touch the screen to start them</div>
+                                </div>
+                                <div class="toggle-switch" id="inspectionToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                            <div class="inspection-mode-group" id="inspectionModeGroup">
+                                <div class="inspection-mode-label" data-tr="inspectionMode">Inspection Mode</div>
+                                <p class="setting-description" data-tr="inspectionModeDesc">What happens when the 15 seconds run out</p>
+                                <div class="segmented-control">
+                                    <button class="segmented-btn active" data-imode="wca">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title">WCA</span>
+                                        <span class="seg-desc" data-tr="inspectionModeWca">+2 after 15 s, DNF after 17 s</span>
+                                    </button>
+                                    <button class="segmented-btn" data-imode="training">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title" data-tr="inspectionModeTraining">Training</span>
+                                        <span class="seg-desc" data-tr="inspectionModeTrainingDesc">auto-start after 15 s</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" id="voiceInspectionLabel" data-tr="voiceInspectionLabel">Voice Warnings</div>
+                                    <div class="setting-description" id="voiceInspectionDesc" data-tr="voiceInspectionDesc">Announces "8 seconds" and "12 seconds" during inspection, like a WCA judge</div>
+                                </div>
+                                <div class="toggle-switch" id="voiceInspectionToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title"><span data-tr="camTitle">Camera timer</span> <span class="bt-beta" data-tr="camAlpha">Alpha</span></div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" data-tr="camToggle">Start and stop with your hands</div>
+                                    <div class="setting-description" data-tr="camToggleDesc">The camera watches two frames on the table, like a real mat: put both hands down, wait for green, lift them, solve and put them back. An alpha version: mistakes are possible</div>
+                                    <div class="setting-description camera-phone-note" data-tr="camPhone">Works best on a computer. A phone has to stand on a holder so that it sees both hands.</div>
+                                </div>
+                                <button class="toggle-switch toggle-switch--noshrink" id="cameraToggle" type="button" role="switch" data-tr-attr="aria-label:camToggle" aria-label="Start and stop with your hands">
+                                    <span class="toggle-slider"></span>
+                                </button>
+                            </div>
+                            <button class="new-session-btn cancel camera-setup" id="cameraSetup" type="button" data-tr="camSetup">Camera and calibration</button>
+                        </section>
+                    </div>
+
+                    <div class="settings-section-content" id="section-look">
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="interfaceTheme">Interface Theme</div>
+                            <p class="setting-description" data-tr="interfaceThemeDesc">A light or dark look for the whole site. Changing it resets the background, accent colour and font</p>
+                            <div class="theme-buttons">
+                                <button class="theme-btn" data-theme="light">
+                                    <span class="theme-icon"><span class="ui-icon icon-sun" aria-hidden="true"></span></span>
+                                    <span class="theme-label" data-tr="lightTheme">Light</span>
+                                </button>
+                                <button class="theme-btn active" data-theme="dark">
+                                    <span class="theme-icon"><span class="ui-icon icon-moon" aria-hidden="true"></span></span>
+                                    <span class="theme-label" data-tr="darkTheme">Dark</span>
+                                </button>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" data-tr="economyTitle">Economy mode</div>
+                                    <div class="setting-description" data-tr="economyText">For slow phones: no blur, no endless animations, simpler effects. Only on this device.</div>
+                                </div>
+                                <div class="toggle-switch" id="economyToggle" role="switch">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="layoutTitle">Interface</div>
+                            <p class="setting-description" data-tr="layoutHint">Pick where everything stands. Works with any colours and font. The choice is kept for this device.</p>
+                            <div class="layout-options" id="layoutOptions">
+                                <!-- populated by settings-layout.js -->
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="colours">Colours and background</div>
+                            <div class="setting-group">
+                                <div class="slider-value" data-tr="background">Background</div>
+                                <p class="setting-description" data-tr="backgroundDesc">The picture behind the whole site</p>
+                                <div class="bg-options" id="bgOptions">
+                                    <!-- populated dynamically by JS based on current theme -->
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <div class="slider-value" data-tr="accentColor">Accent Color</div>
+                                <p class="setting-description" data-tr="accentColorDesc">The colour of buttons, links and selected items</p>
+                                <div class="accent-palette" id="accentPalette">
+                                    <!-- populated by JS -->
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <div class="slider-value" data-tr="runningTimerColor">Running Timer Color</div>
+                                <p class="setting-description" data-tr="runningTimerColorDesc">The colour of the digits while you are solving</p>
+                                <div class="color-picker-new">
+                                    <div class="color-option-new selected" data-color="#e8edf4" data-tr-attr="title:colorWhite" title="White"></div>
+                                    <div class="color-option-new" data-color="#4ade80" data-tr-attr="title:colorGreen" title="Green"></div>
+                                    <div class="color-option-new" data-color="#60a5fa" data-tr-attr="title:colorBlue" title="Blue"></div>
+                                    <div class="color-option-new" data-color="#fbbf24" data-tr-attr="title:colorYellow" title="Yellow"></div>
+                                    <div class="color-option-new" data-color="#fb923c" data-tr-attr="title:colorOrange" title="Orange"></div>
+                                    <div class="color-option-new" data-color="#f87171" data-tr-attr="title:colorRed" title="Red"></div>
+                                    <div class="color-option-new" data-color="#a78bfa" data-tr-attr="title:colorPurple" title="Purple"></div>
+                                    <div class="color-option-new" data-color="#9ca3af" data-tr-attr="title:colorGray" title="Gray"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="displayOptions">Display Options</div>
+                            <p class="setting-description" data-tr="displayOptionsDesc">Which averages to show on the main screen</p>
+                            <div class="checkbox-group">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="showAo5Checkbox" checked>
+                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo5">Show Ao5</span><small class="setting-description" data-tr="showAo5Desc">Average of the last 5 solves, without the best and the worst</small></span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="showAo12Checkbox" checked>
+                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo12">Show Ao12</span><small class="setting-description" data-tr="showAo12Desc">Average of the last 12 solves, without the best and the worst</small></span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="showAo100Checkbox">
+                                    <span class="checkbox-text"><span class="checkbox-label" data-tr="showAo100">Show Ao100</span><small class="setting-description" data-tr="showAo100Desc">Average of the last 100 solves, shows your real level</small></span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <details class="settings-card settings-fold">
+                            <summary><span><span class="settings-card-title" data-tr="font">Font</span><small class="setting-description" data-tr="fontDesc">The typeface of the text and the timer digits</small></span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+                            <div class="settings-fold-body">
+                                <div class="font-options">
+                                    <button class="font-btn active" data-font="default">
+                                        <div class="font-btn-name" data-tr="fontDefault">Default</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                    <button class="font-btn" data-font="mono">
+                                        <div class="font-btn-name" data-tr="fontMono">Mono</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                    <button class="font-btn" data-font="rounded">
+                                        <div class="font-btn-name" data-tr="fontRounded">Rounded</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                    <button class="font-btn" data-font="tech">
+                                        <div class="font-btn-name" data-tr="fontTech">Tech</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                    <button class="font-btn" data-font="orbitron">
+                                        <div class="font-btn-name" data-tr="fontFuturistic">Futuristic</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                    <button class="font-btn" data-font="bebas">
+                                        <div class="font-btn-name" data-tr="fontBold">Bold</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                    <button class="font-btn" data-font="playfair">
+                                        <div class="font-btn-name" data-tr="fontElegant">Elegant</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                    <button class="font-btn" data-font="rajdhani">
+                                        <div class="font-btn-name" data-tr="fontTimer">Timer</div>
+                                        <div class="font-btn-preview">Aa 012</div>
+                                    </button>
+                                </div>
+                            </div>
+                        </details>
+
+                        <details class="settings-card settings-fold">
+                            <summary><span><span class="settings-card-title" data-tr="themeGenerator">Theme Generator</span><small class="setting-description" data-tr="themeGeneratorDesc">Describe the look in words and pick one of the ready options</small></span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+                            <div class="settings-fold-body">
+                                <div class="theme-gen-wrap">
+                                    <input type="text" id="themeGenInput" data-tr-attr="placeholder:themeGenPlaceholder" class="theme-gen-input"
+                                        placeholder="e.g. minimalist blue futuristic gradient...">
+                                    <button class="theme-gen-btn" id="themeGenBtn" data-tr="generate">Generate</button>
+                                </div>
+                                <div class="theme-gen-results" id="themeGenResults"></div>
+                            </div>
+                        </details>
+
+                        <div class="settings-foot"><button class="custom-reset-btn" id="resetCustomBtn"><span class="ui-icon icon-arrow-counter-clockwise" aria-hidden="true"></span> <span data-tr="resetCustom">Reset to base theme</span></button>
+                            <p class="setting-description setting-description--under" data-tr="resetCustomDesc">Brings back the default background, accent colour and font</p></div>
+                    </div>
+
+                    <div class="settings-section-content" id="section-mood">
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="timerMood">Timer Mood</div>
+                            <p class="setting-description" data-tr="timerMoodDesc">How the commentator under the timer talks to you</p>
+                            <div class="mood-grid">
+                                <button class="mood-card active" data-mood="friend">
+                                    <span class="mood-card-icon"><span class="ui-icon icon-handshake" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodFriend">Friend</span><small class="mood-card-desc" data-tr="moodFriendDesc">Supports and praises</small>
+                                </button>
+                                <button class="mood-card" data-mood="teaser">
+                                    <span class="mood-card-icon"><span class="ui-icon icon-megaphone-simple" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodTeaser">Teaser</span><small class="mood-card-desc" data-tr="moodTeaserDesc">Jokes and teases</small>
+                                </button>
+                                <button class="mood-card" data-mood="trainer">
+                                    <span class="mood-card-icon"><span class="ui-icon icon-brain" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodTrainer">Trainer</span><small class="mood-card-desc" data-tr="moodTrainerDesc">Comments to the point</small>
+                                </button>
+                                <button class="mood-card" data-mood="enemy">
+                                    <span class="mood-card-icon"><span class="ui-icon icon-skull" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodEnemy">Enemy</span><small class="mood-card-desc" data-tr="moodEnemyDesc">Harsh and mean</small>
+                                </button>
+                                <button class="mood-card" data-mood="rival">
+                                    <span class="mood-card-icon"><span class="ui-icon icon-sword" aria-hidden="true"></span></span>
+                                    <span class="mood-card-label" data-tr="moodRival">Rival</span><small class="mood-card-desc" data-tr="moodRivalDesc">Competes with you</small>
+                                </button>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="commentaryLangLabel">Commentary Language</div>
+                            <p class="setting-description" data-tr="commentaryLangDesc">The language of the phrases under the timer, separate from the site language</p>
+                            <div class="segmented-control">
+                                <button class="segmented-btn active" data-clang="ru">
+                                    <span class="seg-title">Русский</span>
+                                </button>
+                                <button class="segmented-btn" data-clang="en">
+                                    <span class="seg-title">English</span>
+                                </button>
+                            </div>
+                        </section>
+
+                        <button class="custom-phrases-open-btn" id="openCustomPhrases" type="button">
+                            <span class="custom-phrases-open-icon"><span class="ui-icon icon-pencil-line" aria-hidden="true"></span></span>
+                            <span>
+                                <strong id="customPhrasesOpenTitle">Add your own phrases</strong>
+                                <small id="customPhrasesOpenDesc">Personal replies for every bot mood and event</small>
+                            </span>
+                            <span class="custom-phrases-open-arrow">→</span>
+                        </button>
+                    </div>
+
+                    <div class="settings-section-content" id="section-general">
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="sidebarSound">Sound Effects</div>
+                            <div class="setting-row">
+                                <div class="setting-info"><div class="setting-label-new" data-tr="soundEffects">Sound Effects</div><div class="setting-description" data-tr="soundEffectsDesc">Beeps when the timer starts and stops, and the target time signal</div></div>
+                                <div class="toggle-switch" id="soundsToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="timeDisplayFormat">Time Display Format</div>
+                            <p class="setting-description" data-tr="timeDisplayFormatDesc">How to show solves longer than a minute</p>
+                            <div class="segmented-control segmented-control--mt-xs">
+                                <button class="segmented-btn active" data-fmt="seconds">
+                                    <span class="seg-dot"></span>
+                                    <span class="seg-title" data-tr="formatSeconds">Seconds</span>
+                                    <span class="seg-desc">65.89</span>
+                                </button>
+                                <button class="segmented-btn" data-fmt="minutes">
+                                    <span class="seg-dot"></span>
+                                    <span class="seg-title" data-tr="formatMinutes">Minutes</span>
+                                    <span class="seg-desc">1:05.89</span>
+                                </button>
+                            </div>
+                            <div class="time-format-preview">
+                                <span class="time-format-preview-label" data-tr="exampleLabel">Example:</span>
+                                <span class="time-format-preview-value" id="timeFormatPreview">65.89</span>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="clockAndCalendar">Clock and calendar</div>
+                            <div class="setting-group">
+                                <div class="slider-value" data-tr="clockFormat">Clock Format</div>
+                                <p class="setting-description" data-tr="clockFormatDesc">How to show the hours in the heatmap</p>
+                                <div class="segmented-control segmented-control--mt-sm">
+                                    <button class="segmented-btn active" data-clockfmt="24">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title">24h</span>
+                                        <span class="seg-desc">13:00</span>
+                                    </button>
+                                    <button class="segmented-btn" data-clockfmt="12">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title">12h</span>
+                                        <span class="seg-desc">1:00 PM</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <div class="slider-value" data-tr="weekStartLabel">Streak week starts on</div>
+                                <p class="setting-description" data-tr="weekStartDesc">Which day comes first in the activity calendar</p>
+                                <div class="segmented-control segmented-control--mt-sm">
+                                    <button class="segmented-btn active" id="weekStartMonday" data-weekstart="monday">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title" data-tr="weekStartMonday">Monday</span>
+                                    </button>
+                                    <button class="segmented-btn" id="weekStartSunday" data-weekstart="sunday">
+                                        <span class="seg-dot"></span>
+                                        <span class="seg-title" data-tr="weekStartSunday">Sunday</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <details class="settings-card settings-fold">
+                            <summary><span><span class="settings-card-title" data-tr="timeOffsetLabel">Time offset (hours)</span><small class="setting-description" data-tr="timeOffsetDesc">Shifts the heatmap time forwards or backwards</small></span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+                            <div class="settings-fold-body">
+                                <p class="setting-hint" data-tr="timeOffsetHint">If your device clock is correct, leave this as-is. The heatmap uses your system time automatically.</p>
+                                <div class="setting-row setting-row--spaced"><div class="analytics-time-preview" id="analyticsTimePreview">Current: 00:00</div><div class="analytics-offset-controls">
+                                    <button class="analytics-offset-btn" id="offsetMinus">−</button>
+                                    <span class="analytics-offset-value" id="analyticsOffsetValue">0</span>
+                                    <button class="analytics-offset-btn" id="offsetPlus">+</button>
+                                </div></div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="settings-section-content" id="section-data">
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="dataManagement">Data Management</div>
+                            <p class="setting-description" data-tr="dataManagementDesc">Save your solves to a file or bring them from another timer</p>
+                            <button class="data-btn secondary" id="importExportDataBtn"><span data-tr="importExport">Import / Export</span><small class="setting-description" data-tr="importExportDesc">Move solves from csTimer and other timers, or to them</small></button>
+                            <button class="data-btn secondary" id="exportJsonBtn"><span data-tr="exportJSON">Export JSON</span><small class="setting-description" data-tr="exportJSONDesc">All sessions in one file, a full backup of your solves</small></button>
+                            <button class="data-btn secondary" id="exportCsvBtn"><span data-tr="exportCSV">Export CSV</span><small class="setting-description" data-tr="exportCSVDesc">Solves of the current session as a table for Excel</small></button>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="autoExportLabel">Autosave</div>
+                            <div class="setting-row" id="autoExportToggleRow">
+                                <div class="setting-info"><div class="setting-label-new" data-tr="autoExportDesc">Save solves to a file by itself, without questions</div></div>
+                                <div class="toggle-switch toggle-switch--noshrink" id="autoExportToggle"><div class="toggle-slider"></div></div>
+                            </div>
+                            <p class="setting-description hidden" id="autoSaveIosNote" data-tr="autoSaveIosNote">iPhone and iPad do not let sites write files by themselves. Copies are kept in this browser automatically, and "Save now" puts a file into Files.</p>
+                            <div id="autoExportFolderRow" class="autoexport-folder-block hidden">
+                                <div class="setting-description" id="autoExportFolderDesc" data-tr="autoExportFolderDesc">Choose a folder once. Files will go there by themselves, even if the browser is set to always ask where to save</div>
+                                <div class="autoexport-folder-status" id="autoExportFolderStatus" role="status"></div>
+                                <button class="data-btn secondary" id="autoExportChooseFolderBtn"><span class="ui-icon icon-folder-open" aria-hidden="true"></span> <span id="autoExportFolderBtnLabel"></span></button>
+                            </div>
+                            <div class="setting-row autosave-row">
+                                <div class="setting-info"><label class="setting-label-new" for="autoExportEveryInput" data-tr="autoExportEveryLabel">Every N solves</label><div class="setting-description" data-tr="autoExportEveryDesc">After how many solves to save the file</div></div>
+                                <input class="new-session-input" type="text" inputmode="numeric" id="autoExportEveryInput" autocomplete="off">
+                            </div>
+                            <div class="setting-row autosave-row">
+                                <div class="setting-info"><label class="setting-label-new" for="autoExportFormatSelect" data-tr="autoExportFormatLabel">Format</label><div class="setting-description" data-tr="autoExportFormatDesc">Which timer the file is for</div></div>
+                                <div class="discipline-select-wrapper discipline-select-wrapper--narrow">
+                                    <select class="discipline-select" id="autoExportFormatSelect">
+                                        <option value="firecube">Next Cube Pro (JSON)</option>
+                                        <option value="cstimer">csTimer</option>
+                                        <option value="cubedesk">CubeDesk</option>
+                                        <option value="twistytimer">Twisty Timer</option>
+                                    </select>
+                                    <span class="discipline-select-arrow">▼</span>
+                                </div>
+                            </div>
+                            <button class="data-btn secondary autosave-row" id="autoSaveNowBtn"><span data-tr="autoSaveNow">Save now</span><small class="setting-description" data-tr="autoSaveNowDesc">All sessions in one file</small></button>
+                            <button class="data-btn secondary" id="autoSaveCopiesBtn"><span data-tr="copiesTitle">Restore from a copy</span><small class="setting-description" data-tr="copiesDesc">The browser keeps recent copies by itself, on phones too</small></button>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="offlineTitle">Without internet</div>
+                            <p class="setting-description offline-status" id="offlineStatus" role="status"></p>
+                        </section>
+
+                        <section class="settings-card">
+                            <div role="heading" aria-level="3" class="settings-card-title" data-tr="aboutApp">About</div>
+                            <a class="data-btn secondary" data-go="privacy" href="en/privacy-policy/"><span class="ui-icon icon-shield-check" aria-hidden="true"></span> <span data-tr="privacyPolicy">Privacy Policy</span></a>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <div class="custom-phrases-layer" id="customPhrasesLayer" aria-hidden="true">
+                <div class="custom-phrases-header">
+                    <div>
+                        <div role="heading" aria-level="2" class="settings-title-new" id="customPhrasesTitle">Your commentary phrases</div>
+                        <p class="custom-phrases-subtitle" id="customPhrasesSubtitle">Add phrases to the built-in collection. Default phrases remain available.</p>
+                    </div>
+                    <button class="settings-close-new" id="closeCustomPhrases" type="button" aria-label="Back to settings">×</button>
+                </div>
+
+                <div class="custom-phrases-content">
+                    <div class="custom-phrases-form">
+                        <div class="custom-phrases-select-grid">
+                            <label class="custom-phrases-field">
+                                <span id="customPhrasesMoodLabel">Bot mood</span>
+                                <select class="custom-phrases-select" id="customPhrasesMood">
+                                    <option value="friend">Friend</option>
+                                    <option value="teaser">Teaser</option>
+                                    <option value="trainer">Trainer</option>
+                                    <option value="enemy">Enemy</option>
+                                    <option value="rival">Rival</option>
+                                </select>
+                            </label>
+                            <label class="custom-phrases-field">
+                                <span id="customPhrasesCategoryLabel">Event category</span>
+                                <select class="custom-phrases-select" id="customPhrasesCategory"></select>
+                            </label>
+                        </div>
+
+                        <label class="custom-phrases-field custom-phrases-text-field">
+                            <span id="customPhrasesTextLabel">Phrase</span>
+                            <textarea class="custom-phrases-textarea" id="customPhrasesInput" maxlength="300" rows="3" placeholder="Type what the bot should say…"></textarea>
+                        </label>
+
+                        <div class="custom-phrases-actions">
+                            <span class="custom-phrases-message" id="customPhrasesMessage" role="status"></span>
+                            <button class="custom-phrases-add-btn" id="addCustomPhrase" type="button">Add phrase</button>
+                        </div>
+                    </div>
+
+                    <div class="custom-phrases-list-head">
+                        <div>
+                            <div role="heading" aria-level="3" id="customPhrasesListTitle">Added phrases</div>
+                            <p id="customPhrasesListHint">Only phrases for the selected mood and category are shown.</p>
+                        </div>
+                        <span class="custom-phrases-count" id="customPhrasesCount">0</span>
+                    </div>
+                    <div class="custom-phrases-list" id="customPhrasesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity streak calendar -->
+    <div class="new-session-overlay" id="streakOverlay">
+        <div class="new-session-modal streak-modal" role="dialog" aria-modal="true" aria-labelledby="streakModalTitle">
+            <div class="streak-modal-heading">
+                <div>
+                    <div class="new-session-title" id="streakModalTitle" data-tr="streakTitle">Activity</div>
+                    <div class="streak-modal-subtitle" data-tr="streakSubtitle">Your solving activity across all sessions</div>
+                </div>
+                <button class="streak-close-icon" id="streakCloseIcon" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
+            </div>
+
+            <div class="streak-summary">
+                <div class="streak-summary-card current">
+                    <span class="streak-summary-icon"><span class="ui-icon icon-fire" aria-hidden="true"></span></span>
+                    <div><strong id="currentStreakValue">0</strong><span data-tr="streakCurrent">Current streak</span></div>
+                </div>
+                <div class="streak-summary-card best">
+                    <span class="streak-summary-icon"><span class="ui-icon icon-trophy" aria-hidden="true"></span></span>
+                    <div><strong id="bestStreakValue">0</strong><span data-tr="streakBest">Best streak</span></div>
+                </div>
+                <div class="streak-summary-card total">
+                    <span class="streak-summary-icon"><span class="ui-icon icon-calendar-check" aria-hidden="true"></span></span>
+                    <div><strong id="activeDaysValue">0</strong><span data-tr="streakActiveDays">Active days</span></div>
+                </div>
+            </div>
+
+            <div class="progression-tabs streak-tabs">
+                <button class="active" type="button" data-streak-tab="calendar" aria-pressed="true" data-tr="streakTabCalendar">Calendar</button>
+                <button type="button" data-streak-tab="rewards" aria-pressed="false"><span data-tr="streakTabRewards">Rewards</span><span class="streak-tab-count hidden" id="streakRewardsCount">0</span></button>
+            </div>
+
+            <div id="streakCalendarPanel">
+                <div class="streak-calendar-shell">
+                    <div class="streak-month-navigation">
+                        <button class="streak-month-arrow" id="streakPrevMonth" data-tr-attr="aria-label:streakPreviousMonth" type="button" aria-label="Previous month">‹</button>
+                        <strong id="streakMonthTitle"></strong>
+                        <button class="streak-month-arrow" id="streakNextMonth" data-tr-attr="aria-label:streakNextMonth" type="button" aria-label="Next month">›</button>
+                    </div>
+                    <div class="streak-month-weekdays" id="streakWeekdays"></div>
+                    <div class="streak-month-calendar" id="streakCalendar"></div>
+                </div>
+
+                <div class="streak-footer">
+                    <span data-tr="streakHint">Each square is one day</span>
+                    <div class="streak-legend"><span data-tr="streakLess">Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span data-tr="streakMore">More</span></div>
+                </div>
+            </div>
+
+            <div class="streak-rewards hidden" id="streakRewards"></div>
+        </div>
+    </div>
+
+    <!-- Streak reward that was just taken -->
+    <div class="new-session-overlay shop-confirm-overlay" id="streakPrizeOverlay">
+        <div class="new-session-modal shop-confirm-modal streak-prize-modal" role="dialog" aria-modal="true" aria-labelledby="streakPrizeTitle">
+            <img id="streakPrizeImage" src="./images/streak/chest-wood-open.png" alt="" loading="lazy">
+            <div role="heading" aria-level="2" id="streakPrizeTitle"></div>
+            <ul class="streak-prize-list" id="streakPrizeList"></ul>
+            <button class="skin-btn buy" id="streakPrizeClose" type="button">Great</button>
+        </div>
+    </div>
+
+    <!-- Achievements and Daily Tasks -->
+    <div class="new-session-overlay" id="progressionOverlay">
+        <div class="new-session-modal progression-modal" role="dialog" aria-modal="true" aria-labelledby="progressionTitle">
+            <div class="progression-heading">
+                <div><div class="new-session-title" id="progressionTitle">Progress</div></div>
+                <button class="streak-close-icon" id="progressionClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
+            </div>
+            <div class="progression-wallet">
+                <div><img class="economy-icon" loading="lazy" src="./images/shop/coin.png" alt=""><strong id="progressionCoins">0</strong><small>Coins</small></div>
+                <div><img class="economy-icon" loading="lazy" src="./images/shop/streak-freeze.png" alt=""><strong id="progressionFreezes">0</strong><small>Freezes</small></div>
+                <div class="inactive"><img class="economy-icon" loading="lazy" src="./images/shop/coin-booster.png" alt=""><strong id="progressionBoosters">0</strong><small>x2 Boosters</small></div>
+                <div class="inactive"><img class="economy-icon" loading="lazy" src="./images/shop/dnf-insurance.png" alt=""><strong id="progressionDnfInsurance">0</strong><small>DNF Insurance</small></div>
+            </div>
+            <div class="progression-tabs">
+                <button id="progressionAchievementsTab" data-progression-tab="achievements" class="active">Achievements</button>
+                <button id="progressionDailyTab" data-progression-tab="daily">Daily Tasks</button>
+            </div>
+            <div class="progression-scroll">
+                <div class="progression-achievements" id="progressionAchievements"></div>
+                <div class="progression-daily hidden" id="progressionDaily"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop -->
+    <div class="settings-overlay" id="shopOverlay">
+        <div class="settings-modal-new shop-modal">
+            <div class="settings-header-new">
+                <div role="heading" aria-level="2" class="settings-title-new" id="shopTitle">Shop</div>
+                <button class="settings-close-new" id="shopClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
+            </div>
+            <div class="settings-body shop-body">
+                <div class="settings-sidebar shop-sidebar">
+                    <button class="settings-nav-item active" data-shop-section="skins"><span class="ui-icon icon-palette" aria-hidden="true"></span><span id="shopSkinsTab">Skins</span></button>
+                    <button class="settings-nav-item" data-shop-section="effects"><span class="ui-icon icon-sparkle" aria-hidden="true"></span><span id="shopEffectsTab">Effects</span></button>
+                    <button class="settings-nav-item" data-shop-section="items"><span class="ui-icon icon-backpack" aria-hidden="true"></span><span id="shopItemsTab">Items</span></button>
+                    <button class="settings-nav-item" data-shop-section="titles"><span class="ui-icon icon-tag" aria-hidden="true"></span><span id="shopTitlesTab">Titles</span></button>
+                </div>
+                <div class="settings-content-area shop-content">
+                    <div class="shop-wallet-line"><span><img class="economy-icon" loading="lazy" src="./images/shop/coin.png" alt=""><strong id="shopCoins">0</strong></span><span><img class="economy-icon" loading="lazy" src="./images/shop/streak-freeze.png" alt=""><strong id="shopFreezes">0</strong></span><span><img class="economy-icon" loading="lazy" src="./images/shop/coin-booster.png" alt=""><strong id="shopBoosters">0</strong></span><span><img class="economy-icon" loading="lazy" src="./images/shop/dnf-insurance.png" alt=""><strong id="shopInsurance">0</strong></span></div>
+                    <div class="settings-section-content active" id="shop-section-skins">
+                        <div role="heading" aria-level="3" class="section-title" id="shopSkinsTitle">Skins</div>
+                        <div class="window-tabs skin-kinds" id="shopSkinsKinds">
+                            <button type="button" class="window-tab active" data-skin-kind="digits" data-tr="shopSkinsDigits">Timer digits</button>
+                            <button type="button" class="window-tab" data-skin-kind="cube"><span data-tr="shopSkinsCube">3D cube</span> <small data-tr="soon">Soon</small></button>
+                        </div>
+                        <div class="skin-cube-soon hidden" id="shopSkinsCube">
+                            <canvas id="shopCubeCanvas" aria-hidden="true"></canvas>
+                            <div role="heading" aria-level="4" data-tr="shopCubeTitle">Skins for the 3D cube</div>
+                            <p class="setting-description" data-tr="shopCubeText">New colours and materials for the live cube. Coming soon.</p>
+                        </div>
+                        <div class="skin-now" id="shopSkinsCurrent"></div>
+                        <div class="skin-chips" id="shopSkinsFilter"></div>
+                        <div class="skin-tiers" id="shopSkinsTiers"></div>
+                    </div>
+                    <div class="settings-section-content" id="shop-section-effects">
+                        <div class="fx-heading">
+                            <div role="heading" aria-level="3" class="section-title" id="shopEffectsTitle">Effects</div>
+                            <div class="fx-switch"><span id="shopEffectsSwitchLabel">Show effects</span><button class="toggle-switch" id="shopEffectsSwitch" type="button" role="switch"><span class="toggle-slider"></span></button></div>
+                        </div>
+                        <div class="fx-tabs" id="shopEffectsTabs"></div>
+                        <div class="skin-now" id="shopEffectsCurrent"></div>
+                        <div class="skin-tiers" id="shopEffectsTiers"></div>
+                    </div>
+                    <div class="settings-section-content" id="shop-section-items">
+                        <div role="heading" aria-level="3" class="section-title" id="shopItemsTitle">Items</div>
+                        <div class="skin-now" id="shopItemsCurrent"></div>
+                        <div class="skin-grid" id="shopItemsGrid"></div>
+                    </div>
+                    <div class="settings-section-content" id="shop-section-titles">
+                        <div class="shop-titles-heading">
+                            <div role="heading" aria-level="3" class="section-title" id="shopTitlesTitle">Titles</div>
+                            <button class="shop-title-unequip hidden" id="shopTitleUnequip" type="button">Unequip title</button>
+                        </div>
+                        <div class="shop-titles-list" id="shopTitlesList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="new-session-overlay shop-confirm-overlay" id="shopConfirmOverlay">
+        <div class="new-session-modal shop-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="shopConfirmTitle">
+            <div class="shop-confirm-icon" id="shopConfirmIcon"><img class="economy-icon" loading="lazy" src="./images/shop/coin.png" alt=""></div>
+            <div role="heading" aria-level="2" id="shopConfirmTitle">Confirm purchase</div>
+            <p id="shopConfirmText"></p>
+            <div class="shop-confirm-actions">
+                <button class="skin-btn quiet" id="shopConfirmCancel" type="button">Cancel</button>
+                <button class="skin-btn buy" id="shopConfirmBuy" type="button">Buy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liquid metal workshop -->
+    <div class="settings-overlay metal-fx-overlay" id="metalFxOverlay">
+        <section class="settings-modal-new metal-modal" role="dialog" aria-modal="true" aria-labelledby="metalFxTitle">
+            <header class="settings-header-new">
+                <button class="settings-close-new hidden" id="metalFxBack" data-tr-attr="aria-label:back" type="button" aria-label="Back">←</button>
+                <div role="heading" aria-level="2" class="settings-title-new" id="metalFxTitle">Metal Workshop</div>
+                <button class="settings-close-new" id="metalFxClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
+            </header>
+            <div class="metal-library" id="metalFxLibraryPanel">
+                <p class="metal-copy" id="metalFxLibraryCopy"></p>
+                <div class="skin-grid" id="metalFxSlots"></div>
+            </div>
+            <div class="metal-editor hidden" id="metalFxEditorPanel">
+                <div class="metal-editor-main">
+                    <div class="skin-stage metal-preview"><span class="skin-demo"><span class="skin-digits" id="metalFxPreviewText" data-skin="legendary-metal-fx" data-paint="gl">12.34</span></span></div>
+                    <div class="metal-tune">
+                        <div role="heading" aria-level="3" id="metalFxTuneTitle">Tuning</div>
+                        <div class="metal-settings" id="metalFxSettings">
+                            <label><span><b id="metalFxScaleLabel">Pattern density</b><output id="metalFxScaleValue"></output></span><input class="slider" type="range" id="metalFxScale" min="0" max="100" step="0.5"></label>
+                            <label><span><b id="metalFxComplexityLabel">Bends</b><output id="metalFxComplexityValue"></output></span><input class="slider" type="range" id="metalFxComplexity" min="0" max="100" step="0.5"></label>
+                            <label><span><b id="metalFxContrastLabel">Highlight sharpness</b><output id="metalFxContrastValue"></output></span><input class="slider" type="range" id="metalFxContrast" min="0" max="100" step="0.5"></label>
+                            <label><span><b id="metalFxHueLabel">Color shift</b><output id="metalFxHueValue"></output></span><input class="slider" type="range" id="metalFxHue" min="0" max="100" step="0.5"></label>
+                            <label><span><b id="metalFxSpeedLabel">Flow speed</b><output id="metalFxSpeedValue"></output></span><input class="slider" type="range" id="metalFxSpeed" min="0" max="100" step="0.5"></label>
+                            <button class="skin-chip" id="metalFxMode" type="button" aria-pressed="false">Soft shadows</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="metal-presets-side">
+                    <div class="metal-presets-head"><div role="heading" aria-level="3" id="metalFxPresetsTitle">Metals</div><button class="skin-chip" id="metalFxRandom" type="button">Random</button><button class="skin-chip" id="metalFxReset" type="button">Reset</button></div>
+                    <div class="metal-presets" id="metalFxPresets"></div>
+                </div>
+                <footer class="metal-save-bar"><p id="metalFxSaveNote"></p><button class="skin-btn buy" id="metalFxSave" type="button">Save</button></footer>
+            </div>
+        </section>
+    </div>
+
+    <!-- Global leaderboard -->
+    <div class="new-session-overlay" id="leaderboardOverlay">
+        <section class="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
+            <header class="leaderboard-header">
+                <div>
+                    <span class="leaderboard-eyebrow">NEXT CUBE PRO</span>
+                    <div role="heading" aria-level="2" id="leaderboardTitle">Leaderboard</div>
+                </div>
+                <button class="leaderboard-close" id="leaderboardClose" data-tr-attr="aria-label:close" type="button" aria-label="Close">×</button>
+            </header>
+            <div class="leaderboard-filters">
+                <label><span id="leaderboardGroupLabel">Rating</span><select id="leaderboardGroup"></select></label>
+                <label id="leaderboardPuzzleField"><span id="leaderboardPuzzleLabel">Puzzle</span><select id="leaderboardPuzzle"></select></label>
+                <label id="leaderboardAverageField"><span id="leaderboardAverageLabel">Average</span><select id="leaderboardAverage"></select></label>
+            </div>
+            <div class="leaderboard-context" id="leaderboardContext"></div>
+            <div class="leaderboard-table-head"><span>#</span><span id="leaderboardPlayerLabel">Player</span><span id="leaderboardResultLabel">Result</span></div>
+            <div class="leaderboard-list" id="leaderboardList"></div>
+            <div class="leaderboard-status hidden" id="leaderboardStatus"></div>
+            <footer class="leaderboard-footer">
+                <button id="leaderboardPrev" data-tr-attr="aria-label:previousPage" type="button" aria-label="Previous page">←</button>
+                <span id="leaderboardPage">1</span>
+                <button id="leaderboardNext" data-tr-attr="aria-label:nextPage" type="button" aria-label="Next page">→</button>
+            </footer>
+        </section>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div class="statistics-overlay" id="statisticsOverlay">
+        <div class="statistics-modal">
+            <div class="statistics-header">
+                <div role="heading" aria-level="2" class="statistics-title" data-tr="statisticsTitle">Statistics</div>
+                <div class="statistics-header-actions">
+                    <button class="stats-export-img-btn" id="exportImageBtn"><span class="ui-icon icon-image" aria-hidden="true"></span> <span data-tr="exportImageTitle">Export Image</span></button>
+                    <button class="statistics-close" id="closeStatistics" data-tr-attr="aria-label:close" aria-label="Close">×</button>
+                </div>
+            </div>
+
+            <div class="stats-toolbar">
+                <div class="window-tabs" role="tablist" id="statsTabs">
+                    <button type="button" role="tab" class="window-tab active" data-stats-tab="overview" data-tr="statsOverview">Overview</button>
+                    <button type="button" role="tab" class="window-tab" data-stats-tab="charts" data-tr="statsCharts">Charts</button>
+                    <button type="button" role="tab" class="window-tab" data-stats-tab="stages" data-tr="saStages">Stages</button>
+                    <button type="button" role="tab" class="window-tab" data-stats-tab="subsessions" data-tr="subsessionsTitle">Subsessions</button>
+                </div>
+                <div class="stats-filters">
+                    <select class="window-select" id="statsSession" data-tr-attr="aria-label:exportSessionLabel" aria-label="Session"></select>
+                    <select class="window-select" id="statsPeriod" data-tr-attr="aria-label:statsPeriod" aria-label="Period">
+                        <option value="all" data-tr="periodAll">All time</option>
+                        <option value="today" data-tr="periodToday">Today</option>
+                        <option value="7" data-tr="periodWeek">7 days</option>
+                        <option value="30" data-tr="periodMonth">30 days</option>
+                        <option value="365" data-tr="periodYear">Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="statistics-content">
+                <div data-stats-page="overview">
+                    <div class="stats-summary">
+                        <div class="stat-card">
+                            <div class="stat-card-label" data-tr="bestSingle">Best Single</div>
+                            <div class="stat-card-value" id="statBestSingle">--</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label" data-tr="bestAo5">Best Ao5</div>
+                            <div class="stat-card-value" id="statBestAo5">--</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label" data-tr="bestAo12">Best Ao12</div>
+                            <div class="stat-card-value" id="statBestAo12">--</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label" data-tr="bestAo100">Best Ao100</div>
+                            <div class="stat-card-value" id="statBestAo100">--</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label" data-tr="sessionAverage">Session Average</div>
+                            <div class="stat-card-value" id="statSessionAvg">--</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label" data-tr="totalSolves">Total Solves</div>
+                            <div class="stat-card-value" id="statTotalSolves">0</div>
+                        </div>
+                    </div>
+                    <div class="additional-stats">
+                        <div class="stats-block">
+                            <div class="stats-block-title" data-tr="trendTitle">Progress Trend</div>
+                            <div class="trend-container">
+                                <div class="trend-arrow-wrap">
+                                    <span class="trend-arrow" id="trendArrow">→</span>
+                                </div>
+                                <div>
+                                    <div class="trend-percent" id="trendPercent">—</div>
+                                    <div class="trend-label" id="trendLabel">Not enough data</div>
+                                </div>
+                                <div class="trend-comparison">
+                                    <div class="trend-compare-item">
+                                        <span class="trend-compare-label">First 10 avg</span>
+                                        <span class="trend-compare-value" id="trendFirst">—</span>
+                                    </div>
+                                    <div class="trend-compare-item">
+                                        <span class="trend-compare-label">Last 10 avg</span>
+                                        <span class="trend-compare-value" id="trendLast">—</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stats-block">
+                            <div class="stats-block-title" data-tr="sessionDetails">Session Details</div>
+                            <div class="stats-row"><span class="stats-row-label" data-tr="worstSolve">Worst Solve</span><span class="stats-row-value" id="detailWorstSolve">--</span></div>
+                            <div class="stats-row"><span class="stats-row-label" data-tr="stdDev">Standard Deviation</span><span class="stats-row-value" id="detailStdDev">--</span></div>
+                            <!-- Clean / +2 / DNF: one line instead of a pie -->
+                            <div class="penalty-bar" id="penaltyBar"><i data-part="clean"></i><i data-part="plusTwo"></i><i data-part="dnf"></i></div>
+                            <div class="penalty-legend">
+                                <span data-part="clean"><span data-tr="pieClean">Clean</span> <b id="detailClean">0</b></span>
+                                <span data-part="plusTwo">+2 <b id="detailPenalties">0</b></span>
+                                <span data-part="dnf">DNF <b id="detailDNFs">0</b></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden" data-stats-page="charts">
+                    <div class="chart-section">
+                        <div class="chart-section-header">
+                            <div class="chart-section-title" data-tr="progressChart">Progress Over Time</div>
+                            <div class="chart-zoom-controls">
+                                <span class="chart-zoom-hint" id="chartZoomHint" data-tr="chartZoomHint">Ctrl+Wheel to zoom · Drag to pan</span>
+                                <button class="chart-reset-btn" id="chartResetZoom" disabled>
+                                    <span class="ui-icon icon-arrows-in" aria-hidden="true"></span> <span data-tr="resetZoom">Reset Zoom</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-controls">
+                            <label class="chart-toggle">
+                                <input type="checkbox" id="toggleSingles" checked>
+                                <span data-tr="singles">Singles</span>
+                            </label>
+                            <label class="chart-toggle">
+                                <input type="checkbox" id="toggleAo5" checked>
+                                <span>Ao5</span>
+                            </label>
+                            <label class="chart-toggle">
+                                <input type="checkbox" id="toggleAo12" checked>
+                                <span>Ao12</span>
+                            </label>
+                            <label class="chart-toggle">
+                                <input type="checkbox" id="toggleAo100">
+                                <span>Ao100</span>
+                            </label>
+                        </div>
+                        <div class="chart-container" id="progressChartContainer">
+                            <canvas id="progressChartCanvas"></canvas>
+                        </div>
+                    </div>
+                    <div class="additional-stats">
+                        <div class="stats-block">
+                            <div class="stats-block-title" data-tr="timeDistribution">Time Distribution</div>
+                            <div class="histogram-container">
+                                <canvas id="histogramCanvas"></canvas>
+                            </div>
+                        </div>
+                        <div class="stats-block" id="heatmapBlock">
+                            <div class="stats-block-title" data-tr="heatmapTitle">Time of Day Heatmap</div>
+                            <div class="heatmap-container">
+                                <canvas id="heatmapCanvas"></canvas>
+                            </div>
+                            <div class="heatmap-hint" id="heatmapHint" data-tr="heatmapHint">Shows your average solve time by hour of day</div>
+                        </div>
+                        <div class="stats-block" id="disciplinePieBlock">
+                            <div class="stats-block-title" data-tr="disciplinePieTitle">Solves by puzzle, all sessions</div>
+                            <div class="pie-chart-container">
+                                <canvas id="disciplinePieCanvas"></canvas>
+                            </div>
+                            <div class="pie-chart-legend" id="disciplinePieLegend"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solves with a smart cube: js/bluetooth/analysis-window.js -->
+                <div class="hidden" data-stats-page="stages">
+                    <div class="window-empty" id="stagesEmpty">
+                        <p data-tr="saEmpty">Here you will see how long each stage takes: cross, F2L, OLL and PLL. Solves with a smart cube are needed: connect it on the Bluetooth page.</p>
+                        <button class="new-session-btn create" type="button" data-analysis-sample data-tr="saShowSample">Show a sample analysis</button>
+                    </div>
+                    <p class="window-empty hidden" id="stagesCounting" role="status" data-tr="saCounting">Counting the stages…</p>
+                    <div id="stagesBody" class="hidden">
+                        <div class="stats-summary" id="stagesNumbers"></div>
+                        <div class="stats-block">
+                            <div class="stats-block-title" data-tr="saWhere">Where the time goes</div>
+                            <div class="stage-bar" id="stagesBar"></div>
+                            <div class="stage-scroll"><table class="stage-table" id="stagesTable"></table></div>
+                            <p class="stage-advice" id="stagesAdvice"></p>
+                        </div>
+                        <div class="additional-stats">
+                            <div class="stats-block">
+                                <div class="stats-block-title" data-tr="saSlowOll">Slowest OLL</div>
+                                <div class="stage-scroll"><table class="stage-table" id="stages_oll"></table></div>
+                            </div>
+                            <div class="stats-block">
+                                <div class="stats-block-title" data-tr="saSlowPll">Slowest PLL</div>
+                                <div class="stage-scroll"><table class="stage-table" id="stages_pll"></table></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden" data-stats-page="subsessions">
+                    <p class="window-empty" id="subsessionsEmpty" data-tr="subsessionsEmpty">This session has no subsessions yet. Open the solve history, press “Select”, mark two solves or more and make a subsession out of them.</p>
+                    <div class="additional-stats">
+                        <div class="stats-block" id="subsessionsBlock">
+                            <div class="stats-block-title" data-tr="subsessionsTitle">Subsessions</div>
+                            <div id="subsessionsList" class="subsessions-stats-list"></div>
+                        </div>
+                        <div class="stats-block" id="subsessionPieBlock">
+                            <div class="stats-block-title" data-tr="subsessionPieTitle">Solves by Subsession</div>
+                            <div class="pie-chart-container">
+                                <canvas id="subsessionPieCanvas"></canvas>
+                            </div>
+                            <div class="pie-chart-legend" id="subsessionPieLegend"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sessions-overlay" id="sessionsOverlay">
+        <div class="sessions-modal">
+            <div class="sessions-header">
+                <div role="heading" aria-level="2" class="sessions-title" data-tr="sessionsTitle">Sessions</div>
+                <button class="sessions-close" id="closeSessions" data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            </div>
+
+            <div class="sessions-content">
+                <aside class="sessions-side">
+                    <button class="session-action-btn primary" id="newSessionBtn"><span class="ui-icon icon-plus" aria-hidden="true"></span> <span data-tr="newSession">New session</span></button>
+                    <div class="sessions-list" id="sessionsList">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </aside>
+
+                <!-- The chosen session -->
+                <div class="session-details">
+                    <div class="session-details-head">
+                        <button class="window-icon-btn sessions-back-btn" id="sessionsBackBtn" type="button" data-tr-attr="aria-label:allSessions" aria-label="All sessions">‹</button>
+                        <div class="session-details-names">
+                            <div class="session-details-title" id="sessionDetailsTitle">No Session</div>
+                            <div class="session-details-subtitle" id="sessionDetailsSubtitle"></div>
+                        </div>
+                        <button class="window-icon-btn" id="sessionMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" data-tr-attr="title:more;aria-label:more" title="More" aria-label="More"><span class="ui-icon icon-dots-three" aria-hidden="true"></span></button>
+                    </div>
+
+                    <div class="session-stats-grid">
+                        <div class="session-stat-card">
+                            <div class="session-stat-label" data-tr="totalSolves">Total Solves</div>
+                            <div class="session-stat-value" id="sessionSolves">0</div>
+                        </div>
+                        <div class="session-stat-card">
+                            <div class="session-stat-label" data-tr="bestSolve">Best Solve</div>
+                            <div class="session-stat-value" id="sessionBest">--</div>
+                        </div>
+                        <div class="session-stat-card">
+                            <div class="session-stat-label">Ao5</div>
+                            <div class="session-stat-value" id="sessionAo5">--</div>
+                        </div>
+                        <div class="session-stat-card">
+                            <div class="session-stat-label">Ao12</div>
+                            <div class="session-stat-value" id="sessionAo12">--</div>
+                        </div>
+                        <div class="session-stat-card">
+                            <div class="session-stat-label">Ao100</div>
+                            <div class="session-stat-value" id="sessionAo100">--</div>
+                        </div>
+                        <div class="session-stat-card">
+                            <div class="session-stat-label" data-tr="mean">Mean</div>
+                            <div class="session-stat-value" id="sessionAvg">--</div>
+                        </div>
+                    </div>
+
+                    <div class="solve-history-section">
+                        <div class="solve-history-header">
+                            <div role="heading" aria-level="3" class="solve-history-title" data-tr="solveHistory">Solve History</div>
+                            <input class="new-session-input solve-note-search hidden" type="search" id="solveNoteSearch" autocomplete="off" data-tr-attr="placeholder:searchNotes;aria-label:searchNotes" placeholder="Search in notes" aria-label="Search in notes">
+                            <button class="window-link-btn" id="solveSelectBtn" type="button">Select</button>
+                        </div>
+                        <div class="solve-history-table-container">
+                            <table class="solve-history-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th data-tr="time">Time</th>
+                                        <th>Ao5</th>
+                                        <th>Ao12</th>
+                                        <th>Ao100</th>
+                                        <th data-tr="scramble">Scramble</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="solveHistoryTableBody">
+                                    <!-- Will be populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="window-empty hidden" id="solveHistoryEmpty" data-tr="historyEmpty">No solves here yet</p>
+                        <div class="solve-select-bar hidden" id="solveSelectBar">
+                            <span id="solveSelectCount"></span>
+                            <button class="session-action-btn secondary" id="solveSelectDone" type="button" data-tr="cancel">Cancel</button>
+                            <button class="session-action-btn primary" id="solveSelectSubsession" type="button" data-tr="makeSubsession">Make a subsession</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Everything about one solve -->
+    <div class="new-session-overlay" id="solveCardOverlay">
+        <div class="new-session-modal" role="dialog" aria-modal="true" aria-labelledby="solveCardTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="solveCardTitle">Solve</div>
+            <div class="solve-card-time" id="solveCardTime">0.00</div>
+            <div class="solve-card-date" id="solveCardDate"></div>
+            <div class="solve-card-scramble" id="solveCardScramble"></div>
+            <div class="solve-card-net" id="solveCardNet"></div>
+            <div class="solve-card-stages hidden" id="solveCardStages">
+                <div class="stage-bar"></div>
+                <div class="stage-legend"></div>
+                <button class="new-session-btn create" type="button" data-tr="saOpen">Solve analysis</button>
+            </div>
+            <p class="solve-card-note hidden" id="solveCardNote"></p>
+            <div class="solve-card-comment">
+                <label class="new-session-label" for="solveCardComment" data-tr="solveNote">Note</label>
+                <input class="new-session-input" type="text" id="solveCardComment" maxlength="200" autocomplete="off" enterkeyhint="done" data-tr-attr="placeholder:solveNotePlaceholder" placeholder="For example, PLL skip or a new cube">
+            </div>
+            <div class="solve-card-actions">
+                <button class="new-session-btn cancel" type="button" data-card-action="penalty">+2</button>
+                <button class="new-session-btn cancel" type="button" data-card-action="dnf">DNF</button>
+                <button class="new-session-btn cancel" type="button" data-card-action="edit" data-tr="hotkeyEdit">Edit</button>
+                <button class="new-session-btn danger" type="button" data-card-action="delete" data-tr="delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="hotkey-hint" id="hotkeyHint">
+        <kbd>S</kbd> <span data-tr="hotkeySessions">Sessions</span> &nbsp;·&nbsp;
+        <kbd>N</kbd> <span data-tr="hotkeyAchievements">Achievements</span> &nbsp;·&nbsp;
+        <kbd>M</kbd> <span data-tr="hotkeyShop">Shop</span> &nbsp;·&nbsp;
+        <kbd>C</kbd> <span data-tr="hotkeyStats">Stats</span> &nbsp;·&nbsp;
+        <kbd>D</kbd> <span data-tr="dnf">DNF</span> &nbsp;·&nbsp;
+        <kbd>+</kbd> <span data-tr="plusTwo">+2</span> &nbsp;·&nbsp;
+        <kbd>Del</kbd> <span data-tr="hotkeyDelete">Delete</span> &nbsp;·&nbsp;
+        <kbd>E</kbd> <span data-tr="hotkeyEdit">Edit</span>
+    </div>
+
+    <!-- New Session Modal -->
+    <div class="new-session-overlay ask-overlay" id="askOverlay">
+        <div class="new-session-modal ask-modal" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
+            <div class="new-session-title" id="askTitle"></div>
+            <p class="ask-text" id="askText"></p>
+            <div class="new-session-field" id="askField">
+                <input class="new-session-input" type="text" id="askInput" autocomplete="off">
+            </div>
+            <div class="new-session-actions">
+                <button class="new-session-btn cancel" id="askCancel" type="button">Cancel</button>
+                <button class="new-session-btn primary" id="askOk" type="button">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="undo-bar autosave-bar" id="autoSaveBar" role="status">
+        <span id="autoSaveText"></span>
+        <button type="button" id="autoSaveAllow"></button>
+        <button type="button" id="autoSaveLater" data-tr-attr="aria-label:close" aria-label="Close">×</button>
+    </div>
+
+    <div class="undo-bar" id="undoBar" role="status">
+        <span id="undoText"></span>
+        <button type="button" id="undoButton" data-tr="undo">Undo</button>
+    </div>
+
+    <div class="new-session-overlay" id="newSessionOverlay">
+        <div class="new-session-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" data-tr="newSessionTitle">New Session</div>
+
+            <div class="new-session-field">
+                <label class="new-session-label" for="newSessionName" data-tr="name">Name</label>
+                <input class="new-session-input" type="text" id="newSessionName" data-tr-attr="placeholder:sessionNamePlaceholder" placeholder="Session name…" autocomplete="off">
+            </div>
+
+            <div class="new-session-field">
+                <label class="new-session-label" for="newSessionDiscipline" data-tr="exportOptDiscipline">Discipline</label>
+                <div class="discipline-select-wrapper">
+                    <select class="discipline-select" id="newSessionDiscipline">
+                        <option value="3x3">3x3 Cube</option>
+                        <option value="2x2">2x2 Cube</option>
+                        <option value="4x4">4x4 Cube</option>
+                        <option value="5x5">5x5 Cube</option>
+                        <option value="6x6">6x6 Cube</option>
+                        <option value="7x7">7x7 Cube</option>
+                        <option value="pyraminx">Pyraminx</option>
+                        <option value="skewb">Skewb</option>
+                        <option value="megaminx">Megaminx</option>
+                        <option value="3x3oh" data-tr="puzzleOH">3x3 one-handed</option>
+                        <option value="3x3bld" data-tr="puzzleBLD">3x3 blindfolded</option>
+                        <option value="sq1">Square-1</option>
+                        <option value="clock">Clock</option>
+                    </select>
+                    <span class="discipline-select-arrow">▼</span>
+                </div>
+            </div>
+
+            <div class="new-session-actions">
+                <button class="new-session-btn cancel" id="newSessionCancel" data-tr="cancel">Cancel</button>
+                <button class="new-session-btn primary" id="newSessionCreate" data-tr="subsessionCreate">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Results (generic, used for every source timer) -->
+    <div class="new-session-overlay" id="importResultOverlay">
+        <div class="new-session-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="importResultTitle">Import Complete</div>
+
+            <div class="cst-import-bar-track">
+                <div class="cst-import-bar-fill" id="importResultBarFill"></div>
+            </div>
+
+            <div class="cst-import-stats">
+                <div class="cst-import-stat">
+                    <span class="cst-import-dot ok"></span>
+                    <span id="importResultOkLabel">0 imported</span>
+                </div>
+                <div class="cst-import-stat" id="importResultSkipRow">
+                    <span class="cst-import-dot skip"></span>
+                    <span id="importResultSkipLabel">0 skipped</span>
+                </div>
+            </div>
+
+            <div class="cst-import-sessions" id="importResultSessionsList"></div>
+            <div class="cst-import-warnings" id="importResultWarningsList"></div>
+
+            <div class="new-session-actions">
+                <button class="new-session-btn primary" id="importResultCloseBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import / Export menu -->
+    <!-- A round as at a competition: js/timer/competition.js -->
+    <div class="new-session-overlay" id="competitionOverlay">
+        <div class="new-session-modal competition-modal" role="dialog" aria-modal="true" aria-labelledby="competitionTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="competitionTitle"></div>
+            <div id="compIdle">
+                <p class="comp-about" id="compPuzzle"></p>
+                <ul class="comp-rules" id="compRules"></ul>
+                <button class="new-session-btn create primary comp-wide" id="compStart" type="button" data-tr="compStart">Start the round</button>
+            </div>
+            <div id="compRunning" class="hidden">
+                <p class="comp-about" id="compRunningAbout"></p>
+                <div class="comp-attempts" id="compRunningList"></div>
+                <p class="comp-note" id="compPossible"></p>
+                <div class="comp-buttons">
+                    <button class="new-session-btn cancel" id="compStop" type="button" data-tr="compStop">Stop the round</button>
+                    <button class="new-session-btn create primary" id="compContinue" type="button" data-tr="compContinue">Continue</button>
+                </div>
+            </div>
+            <div id="compDone" class="hidden">
+                <p class="comp-about" id="compDoneAbout"></p>
+                <div class="comp-time" id="compDoneTime"></div>
+                <p class="comp-record hidden" id="compRecord" data-tr="compRecord">Best round so far!</p>
+                <div class="comp-attempts" id="compDoneList"></div>
+                <p class="comp-note" id="compDoneBest"></p>
+                <div class="comp-buttons">
+                    <button class="new-session-btn cancel" id="compSave" type="button" data-tr="compSave">Save picture</button>
+                    <button class="new-session-btn cancel" id="compShare" type="button" data-tr="compShare">Share</button>
+                    <button class="new-session-btn create primary" id="compAgain" type="button" data-tr="compAgain">One more round</button>
+                </div>
+            </div>
+            <div class="comp-history" id="compHistory">
+                <div class="new-session-label" data-tr="compHistory">Past rounds</div>
+                <div id="compHistoryList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- One solve with a smart cube: js/bluetooth/analysis-window.js -->
+    <div class="new-session-overlay" id="analysisOverlay">
+        <div class="new-session-modal analysis-modal" role="dialog" aria-modal="true" aria-labelledby="analysisTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="analysisTitle"></div>
+            <div class="analysis-grid">
+                <div class="analysis-side">
+                    <div class="solve-card-time" id="analysisTime"></div>
+                    <p class="analysis-about" id="analysisAbout"></p>
+                    <canvas class="analysis-cube" id="analysisCube" data-tr-attr="aria-label:saReplay" role="img" aria-label="Replay of the solve"></canvas>
+                    <div class="analysis-strip" id="analysisStrip"></div>
+                    <div class="analysis-player">
+                        <button class="window-icon-btn" id="analysisBack" type="button" data-tr-attr="aria-label:saBack" aria-label="One turn back"><span class="ui-icon icon-skip-back" aria-hidden="true"></span></button>
+                        <button class="window-icon-btn" id="analysisPlay" type="button"><span class="ui-icon icon-play" aria-hidden="true"></span></button>
+                        <button class="window-icon-btn" id="analysisNext" type="button" data-tr-attr="aria-label:saNext" aria-label="Next turn"><span class="ui-icon icon-skip-forward" aria-hidden="true"></span></button>
+                        <button class="window-icon-btn" id="analysisSpeed" type="button" data-tr-attr="aria-label:saReplaySpeed" aria-label="Speed of the replay">1×</button>
+                        <span id="analysisClock"></span>
+                    </div>
+                    <div class="stage-bar" id="analysisBar"></div>
+                    <input class="slider" id="analysisSeek" type="range" min="0" max="1000" value="0" data-tr-attr="aria-label:saReplay" aria-label="Replay of the solve">
+                </div>
+                <div class="analysis-main">
+                    <div class="window-tabs" role="tablist" id="analysisTabs">
+                        <button type="button" role="tab" class="window-tab active" data-analysis-tab="stages" data-tr="saStages">Stages</button>
+                        <button type="button" role="tab" class="window-tab" data-analysis-tab="moves" data-tr="saAllMoves">All moves</button>
+                        <button type="button" role="tab" class="window-tab" data-analysis-tab="speed" data-tr="saSpeedTab">Speed</button>
+                    </div>
+                    <div data-analysis-page="stages">
+                        <div class="analysis-numbers" id="analysisNumbers"></div>
+                        <p class="analysis-usual" id="analysisUsual"></p>
+                        <div id="analysisStages"></div>
+                    </div>
+                    <div class="hidden" data-analysis-page="moves">
+                        <div id="analysisMoves"></div>
+                        <button class="new-session-btn cancel analysis-copy" id="analysisCopy" type="button" data-tr="saCopy">Copy the solution</button>
+                    </div>
+                    <div class="hidden" data-analysis-page="speed">
+                        <div role="heading" aria-level="4" class="analysis-heading" data-tr="saSpeed">Moves per second</div>
+                        <div class="speed-chart" id="analysisChart"></div>
+                        <div class="stage-legend" id="analysisLegend"></div>
+                        <div role="heading" aria-level="4" class="analysis-heading" data-tr="saPausesLongest">Longest pauses</div>
+                        <div id="analysisPauses"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- The connected cube in 3D: js/bluetooth/live-cube.js -->
+    <div class="new-session-overlay" id="liveCubeOverlay">
+        <div class="new-session-modal live-cube-modal" role="dialog" aria-modal="true" aria-labelledby="liveCubeTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="liveCubeTitle" data-tr="lcTitle">Live cube</div>
+            <div class="live-cube-scramble" id="liveCubeScramble"></div>
+            <canvas class="live-cube-canvas" id="liveCubeCanvas" role="img" data-tr-attr="aria-label:lcTitle" aria-label="Live cube"></canvas>
+            <div class="live-cube-time" id="liveCubeTime"></div>
+            <p class="live-cube-hint" id="liveCubeHint" role="status"></p>
+            <div class="live-cube-foot">
+                <p class="setting-description" id="liveCubeNote"></p>
+                <button class="new-session-btn create" id="liveCubeAlign" type="button" data-tr="lcAlign">Align</button>
+            </div>
+            <div class="setting-row" id="liveCubePlaceRow">
+                <div class="setting-info">
+                    <div class="slider-value" data-tr="lcPlace">On the main screen</div>
+                    <div class="setting-description" data-tr="lcPlaceText">The live cube instead of the scramble picture</div>
+                </div>
+                <button class="toggle-switch" id="liveCubePlace" type="button" role="switch" data-tr-attr="aria-label:lcPlaceText" aria-label="The live cube instead of the scramble picture"><span class="toggle-slider"></span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart cubes and timers: js/bluetooth/smart-devices.js -->
+    <!-- Around the list of the browser: js/bluetooth/smart-devices.js -->
+    <div class="new-session-overlay bt-pick" id="bluetoothPickOverlay">
+        <div class="new-session-modal bt-pick-modal" role="dialog" aria-modal="true" aria-labelledby="btPickTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="bt-pulse" aria-hidden="true"><i></i><i></i><span class="ui-icon icon-cube" id="btPickIcon"></span></div>
+            <div class="bt-pick-title" id="btPickTitle" role="status"></div>
+            <div class="bt-pick-name" id="btPickName"></div>
+            <p class="bt-pick-text" id="btPickText"></p>
+            <ul class="bt-pick-tips" id="btPickTips">
+                <li id="btPickWake"></li>
+                <li data-tr="btTipApps">Close other apps that use it, for example the GAN app.</li>
+                <li data-tr="btTipPhone">Switch on Bluetooth, and on Android also the location: older phones find no devices without it.</li>
+            </ul>
+            <button class="new-session-btn cancel hidden" id="btPickStay" type="button" data-tr="btPickStay">Stay here</button>
+            <button class="new-session-btn create" id="btPickAgain" type="button"></button>
+            <button class="new-session-btn create" id="btPickList" type="button"></button>
+        </div>
+    </div>
+
+    <!-- js/camera/hands-camera.js -->
+    <div class="new-session-overlay" id="cameraOverlay" data-step="">
+        <div class="new-session-modal camera-modal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title"><span id="cameraTitle" data-tr="camTitle">Camera timer</span> <span class="bt-beta" data-tr="camAlpha">Alpha</span></div>
+            <p class="camera-phone-note" data-tr="camPhone">Works best on a computer. A phone has to stand on a holder so that it sees both hands.</p>
+            <div class="camera-main">
+                <div class="camera-stage" id="cameraStage">
+                    <video id="cameraView" muted playsinline aria-hidden="true"></video>
+                    <span class="ui-icon icon-camera" aria-hidden="true"></span>
+                    <div class="camera-zone" role="group" tabindex="0" data-tr-attr="aria-label:camFrame" aria-label="Frame for a hand. Arrows move it, with Shift they change its size"><i></i></div>
+                    <div class="camera-zone" role="group" tabindex="0" data-tr-attr="aria-label:camFrame" aria-label="Frame for a hand. Arrows move it, with Shift they change its size"><i></i></div>
+                    <small id="cameraRate"></small>
+                </div>
+                <div class="camera-side">
+                    <p class="camera-status" id="cameraStatus" role="status"></p>
+                    <div class="camera-trial" id="cameraTrial"><small data-tr="camTrial">Trial, not saved</small><b id="cameraTrialTime">0.00</b></div>
+                    <button class="new-session-btn create" id="cameraStart" type="button" data-tr="camTurnOn">Turn the camera on</button>
+                    <button class="new-session-btn create" id="cameraDone" type="button" data-tr="camDone">Done</button>
+                    <button class="new-session-btn create" id="cameraCalibrate" type="button"></button>
+                </div>
+            </div>
+            <div class="camera-controls" id="cameraControls">
+                <label id="cameraSelectField"><span data-tr="camCamera">Camera</span><select id="cameraSelect"></select></label>
+                <label><span data-tr="camSensitivity">Sensitivity</span><input class="slider" id="cameraSensitivity" type="range" min="1" max="5" step="1" value="3"></label>
+                <div class="camera-row"><span data-tr="camMirror">Mirror the picture</span><button class="toggle-switch" id="cameraMirror" type="button" role="switch" data-tr-attr="aria-label:camMirror" aria-label="Mirror the picture"><span class="toggle-slider"></span></button></div>
+            </div>
+            <details class="settings-fold bt-how">
+                <summary><span class="settings-card-title" data-tr="camHow">How it works</span><span class="ui-icon icon-caret-down" aria-hidden="true"></span></summary>
+                <div class="settings-fold-body">
+                    <p data-tr="camHowPlace">The camera may stand on any side: above, in front, at the side or at an angle. It only has to stand still and see both hands on the table. Put the frames where the hands lie, not where you solve. They can be made smaller by the corner. If the camera or the light changes, calibrate again.</p>
+                    <p data-tr="camHowUse">Both hands in the frames: the timer gets ready. Green: lift your hands, the time is running. Both hands back on the table: stop. Lifted before green: nothing happens. The space key works as before.</p>
+                    <p data-tr="camHowExact">The exactness depends on the camera, usually a few hundredths of a second. So these solves are marked with a camera and are not counted in the leaderboard.</p>
+                    <p data-tr="camHowPrivate">The video is not recorded and not sent anywhere. After the calibration only the places of the frames and a few colours are kept in this browser.</p>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div class="new-session-overlay" id="importExportOverlay">
+        <div class="new-session-modal ie-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" data-tr="importExport">Import / Export</div>
+
+            <div class="ie-section">
+                <div class="ie-section-title" id="ieExportTitle" data-tr="ieExportTitle">EXPORT TO</div>
+                <div class="ie-menu">
+                    <button class="ie-menu-item" data-export="firecube"><span>Next Cube Pro <span class="ie-menu-sub">(JSON)</span></span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-export="cstimer"><span>csTimer</span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-export="lastcubex"><span>Last Cube X <span class="ie-menu-sub">(csTimer)</span></span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-export="cubedesk"><span>CubeDesk</span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-export="twistytimer"><span>Twisty Timer</span><span class="ie-arrow">›</span></button>
+                </div>
+            </div>
+
+            <div class="ie-section">
+                <div class="ie-section-title" id="ieImportTitle" data-tr="ieImportTitle">IMPORT FROM</div>
+                <div class="ie-menu">
+                    <button class="ie-menu-item" data-import="firecube"><span>Next Cube Pro <span class="ie-menu-sub">(JSON)</span></span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-import="cstimer"><span>csTimer <span class="ie-menu-sub">(.txt)</span></span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-import="lastcubex"><span>Last Cube X <span class="ie-menu-sub">(.csv)</span></span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-import="cubedesk"><span>CubeDesk <span class="ie-menu-sub">(.txt)</span></span><span class="ie-arrow">›</span></button>
+                    <button class="ie-menu-item" data-import="twistytimer"><span>Twisty Timer <span class="ie-menu-sub">(.txt)</span></span><span class="ie-arrow">›</span></button>
+                </div>
+            </div>
+
+            <div class="new-session-actions">
+                <button class="new-session-btn cancel" id="ieCloseBtn" data-tr="close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth: login + register, UI only for now -->
+    <div class="new-session-overlay" id="authOverlay">
+        <div class="new-session-modal auth-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" data-tr="authTitle">Account</div>
+            <div class="window-tabs auth-tabs" role="tablist" id="authTabs">
+                <button type="button" role="tab" class="window-tab active" data-auth-tab="login" data-tr="authTabLogin">Log in</button>
+                <button type="button" role="tab" class="window-tab" data-auth-tab="register" data-tr="authTabRegister">Sign up</button>
+            </div>
+
+            <div class="auth-social-row">
+                <button class="auth-social-btn" id="authGoogleBtn"><span class="auth-social-icon">G</span> <span data-tr="authWithGoogle">Continue with Google</span></button>
+            </div>
+            <p class="auth-error" id="authGoogleError"></p>
+            <div class="auth-divider" data-tr="authByEmail">or by email</div>
+
+            <div data-auth-page="login">
+                <div class="new-session-field">
+                    <label class="new-session-label" for="authLoginId" id="authLoginIdLabel" data-tr="authLoginIdLabel">Email</label>
+                    <input class="new-session-input" type="email" id="authLoginId" autocomplete="email">
+                </div>
+                <div class="new-session-field">
+                    <label class="new-session-label" for="authLoginPassword" id="authLoginPasswordLabel" data-tr="authLoginPasswordLabel">Password</label>
+                    <input class="new-session-input" type="password" id="authLoginPassword" autocomplete="current-password">
+                </div>
+                <button class="auth-forgot" id="authForgotBtn" type="button" data-tr="authForgot">Forgot your password?</button>
+                <p class="auth-error" id="authLoginError"></p>
+                <div class="new-session-actions">
+                    <button class="new-session-btn primary" id="authLoginBtn" data-tr="authLoginBtn">Log in</button>
+                </div>
+            </div>
+
+            <div class="hidden" data-auth-page="register">
+                <div class="new-session-field">
+                    <label class="new-session-label" for="authRegNickname" id="authNicknameLabel" data-tr="authNicknameLabel">Nickname</label>
+                    <input class="new-session-input" type="text" id="authRegNickname" autocomplete="off">
+                </div>
+                <div class="new-session-field">
+                    <label class="new-session-label" for="authRegEmail" id="authRegEmailLabel" data-tr="authRegEmailLabel">Email</label>
+                    <input class="new-session-input" type="email" id="authRegEmail" autocomplete="email">
+                </div>
+                <div class="new-session-field">
+                    <label class="new-session-label" for="authRegPassword" id="authRegPasswordLabel" data-tr="authRegPasswordLabel">Password</label>
+                    <input class="new-session-input" type="password" id="authRegPassword" autocomplete="new-password">
+                </div>
+                <div class="new-session-field">
+                    <label class="new-session-label" for="authRegPasswordRepeat" id="authRegPasswordRepeatLabel" data-tr="authRegPasswordRepeatLabel">Repeat password</label>
+                    <input class="new-session-input" type="password" id="authRegPasswordRepeat" autocomplete="new-password">
+                </div>
+                <p class="auth-error" id="authRegError"></p>
+                <div class="new-session-actions">
+                    <button class="new-session-btn primary" id="authRegisterBtn" data-tr="authRegisterBtn">Register</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth: account status + logout, shown when authBtn is clicked while logged in -->
+    <div class="new-session-overlay" id="authAccountOverlay">
+        <div class="new-session-modal auth-warning-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div id="authAccountView">
+                <div class="auth-account-identity">
+                    <div class="new-session-title" id="authAccountTitle">Nickname</div>
+                    <div class="auth-account-title-preview hidden" id="authAccountEquippedTitle"></div>
+                </div>
+                <p class="auth-warning-text auth-account-email" id="authAccountEmail"></p>
+                <div class="auth-sync-status" id="authSyncStatus" data-state="checking">
+                    <span class="auth-sync-dot"></span>
+                    <span id="authSyncStatusText">Checking the cloud…</span>
+                </div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="authSyncNowBtn">Sync now</button>
+                </div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="authChangeNicknameBtn">Change nickname</button>
+                </div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn danger" id="authDeleteAccountBtn">Delete account</button>
+                </div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="authAccountCloseBtn" data-tr="authAccountCloseBtn">Close</button>
+                    <button class="new-session-btn danger" id="authLogoutBtn" data-tr="authLogoutBtn">Log out</button>
+                </div>
+            </div>
+            <div id="authChangeNicknameView" class="hidden">
+                <div class="new-session-title" id="authChangeNicknameTitle">Change nickname</div>
+                <div class="new-session-field">
+                    <label class="new-session-label" for="authNewNickname" id="authNewNicknameLabel">New nickname</label>
+                    <input class="new-session-input" type="text" id="authNewNickname" autocomplete="off">
+                </div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="authChangeNicknameCancelBtn">Cancel</button>
+                    <button class="new-session-btn primary" id="authChangeNicknameSaveBtn">Save</button>
+                </div>
+                <p class="auth-error" id="authChangeNicknameError"></p>
+            </div>
+            <div id="authLogoutConfirmView" class="hidden">
+                <div class="new-session-title" id="authLogoutConfirmTitle" data-tr="authLogoutConfirm">Log out of your account?</div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="authLogoutCancelBtn" data-tr="authLogoutCancelBtn">Cancel</button>
+                    <button class="new-session-btn danger" id="authLogoutConfirmBtn" data-tr="authLogoutBtn">Log out</button>
+                </div>
+            </div>
+            <div id="authDeleteAccountView" class="hidden">
+                <div class="new-session-title" id="authDeleteAccountTitle">Delete the account?</div>
+                <p class="auth-warning-text" id="authDeleteAccountWarning">This cannot be undone. The account, solves, sync and leaderboard entries will be deleted.</p>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="authDeleteAccountCancelBtn">Cancel</button>
+                    <button class="new-session-btn danger" id="authDeleteAccountConfirmBtn">Delete forever</button>
+                </div>
+                <p class="auth-error" id="authDeleteAccountError"></p>
+                <p class="auth-warning-text hidden" id="authDeleteAccountStatus"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth: "you're not logged in" warning, shown on load until real auth is wired up -->
+    <div class="new-session-overlay" id="authWarningOverlay">
+        <div class="new-session-modal auth-warning-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="authWarningTitle" data-tr="authWarningTitle">You're not logged in</div>
+            <p class="auth-warning-text" id="authWarningText" data-tr="authWarningText">You haven't registered or logged in yet. Data is only stored locally in this browser and isn't reliable — you may lose it if the browser cache gets cleared.</p>
+            <div class="new-session-actions">
+                <button class="new-session-btn cancel" id="authWarningCloseBtn" data-tr="authWarningCloseBtn">Close</button>
+                <button class="new-session-btn primary" id="authWarningLoginBtn" data-tr="authLoginBtn">Log in</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Target Time Settings -->
+    <div class="new-session-overlay" id="targetTimeOverlay">
+        <div class="new-session-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="ttModalTitle" data-tr="ttModalTitle">Target Time</div>
+
+            <div class="new-session-field">
+                <div class="tt-toggle-row">
+                    <label class="new-session-label" for="targetTimeToggle" id="ttEnableLabel" data-tr="ttEnableLabel">Enable</label>
+                    <div class="toggle-switch" id="targetTimeToggle">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="new-session-field">
+                <label class="new-session-label" for="targetTimeInput" id="ttGoalLabel" data-tr="ttGoalLabel">Goal time (e.g. 15, 15.50, or 1:02.36)</label>
+                <input class="new-session-input" type="text" id="targetTimeInput" autocomplete="off">
+            </div>
+
+            <div class="new-session-actions">
+                <button class="new-session-btn cancel" id="targetTimeCancel" data-tr="cancel">Cancel</button>
+                <button class="new-session-btn primary" id="targetTimeSave" data-tr="authChangeNicknameSaveBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Honest Mode -->
+    <div class="new-session-overlay" id="honestModeOverlay">
+        <div class="new-session-modal">
+            <button class="window-close" type="button" data-close-window data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            <div class="new-session-title" id="hmModalTitle" data-tr="hmModalTitle">Honest Mode</div>
+
+            <!-- Idle state: pick a duration and start -->
+            <div id="hmIdleState">
+                <p class="hm-desc" id="hmDesc" data-tr="hmDesc">While active, solves can't be deleted or edited (+2/DNF still work). Pick how long the honest run should last.</p>
+                <div class="new-session-field">
+                    <label class="new-session-label" for="honestModeMinutesInput" id="hmMinutesLabel" data-tr="hmMinutesLabel">Duration (minutes)</label>
+                    <input class="new-session-input" type="text" id="honestModeMinutesInput" autocomplete="off">
+                </div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="honestModeCancel" data-tr="cancel">Cancel</button>
+                    <button class="new-session-btn primary" id="honestModeStart" data-tr="start">Start</button>
+                </div>
+            </div>
+
+            <!-- Active state: show countdown only — no early stop, that defeats the point -->
+            <div id="hmActiveState">
+                <p class="hm-desc" id="hmActiveDesc" data-tr="hmActiveDesc">Honest Mode is running. Solves are locked until it ends — it can't be stopped early.</p>
+                <div class="hm-countdown" id="hmCountdownDisplay">12:34</div>
+                <div class="new-session-actions">
+                    <button class="new-session-btn cancel" id="honestModeCloseActive" data-tr="hmCloseLabel">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Solve History Context Menu -->
+    <div class="sh-context-menu" id="shContextMenu">
+        <button class="sh-context-btn" id="shContextAddSubsession" data-tr="subsessionContextBtn">+ Add as Subsession</button>
+    </div>
+
+    <!-- Add Subsession Modal -->
+    <div class="subsession-overlay hidden" id="subsessionOverlay">
+        <div class="subsession-modal">
+            <div class="subsession-modal-header">
+                <div role="heading" aria-level="3" class="subsession-modal-title" data-tr="subsessionModalTitle">New Subsession</div>
+                <button class="subsession-modal-close" id="subsessionModalClose" data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            </div>
+            <div class="subsession-modal-body">
+                <div class="subsession-field">
+                    <label class="subsession-label" for="subsessionNameInput" data-tr="name">Name</label>
+                    <input class="subsession-input" id="subsessionNameInput" data-tr-attr="placeholder:subsessionNamePlaceholder" type="text" placeholder="e.g. Morning practice" maxlength="40" autocomplete="off">
+                </div>
+                <div class="subsession-field">
+                    <label class="subsession-label" data-tr="subsessionColorLabel">Color</label>
+                    <div class="subsession-colors" id="subsessionColors">
+                        <button class="subsession-color-btn active" data-color="#4a9eff"></button>
+                        <button class="subsession-color-btn" data-color="#4ade80"></button>
+                        <button class="subsession-color-btn" data-color="#f87171"></button>
+                        <button class="subsession-color-btn" data-color="#fbbf24"></button>
+                        <button class="subsession-color-btn" data-color="#c084fc"></button>
+                        <button class="subsession-color-btn" data-color="#fb923c"></button>
+                        <button class="subsession-color-btn" data-color="#34d399"></button>
+                        <button class="subsession-color-btn" data-color="#f472b6"></button>
+                    </div>
+                </div>
+                <div class="subsession-field subsession-toggle-row">
+                    <div>
+                        <span class="subsession-label" data-tr="subsessionExcludeLabel">Exclude from session average</span>
+                        <p class="subsession-hint" data-tr="subsessionExcludeHint">These solves won't affect Ao5, Ao12 and Session Avg</p>
+                    </div>
+                    <label class="subsession-toggle">
+                        <input type="checkbox" id="subsessionExcludeToggle">
+                        <span class="subsession-toggle-track"></span>
+                    </label>
+                </div>
+                <div class="subsession-selected-info" id="subsessionSelectedInfo">0 solves selected</div>
+            </div>
+            <div class="subsession-modal-footer">
+                <button class="subsession-btn cancel" id="subsessionCancelBtn" data-tr="subsessionCancel">Cancel</button>
+                <button class="subsession-btn primary" id="subsessionCreateBtn" data-tr="subsessionCreate">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Image Modal -->
+    <div class="export-img-overlay hidden" id="exportImgOverlay">
+        <div class="export-img-modal">
+            <div class="export-img-header">
+                <div role="heading" aria-level="3" class="export-img-title" data-tr="exportImageTitle">Export Image</div>
+                <button class="export-img-close" id="exportImgClose" data-tr-attr="aria-label:close" aria-label="Close">×</button>
+            </div>
+
+            <div class="export-img-body">
+                <div class="export-img-preview-wrap">
+                    <canvas id="exportImgCanvas"></canvas>
+                </div>
+
+                <div class="export-img-options">
+
+                    <div class="export-opt-group">
+                        <span class="export-opt-label" data-tr="exportSessionLabel">Session</span>
+                        <select class="export-session-select" id="exportSessionSelect"></select>
+                    </div>
+
+                    <div class="export-opt-group">
+                        <span class="export-opt-label" data-tr="exportFormatLabel">Format</span>
+                        <div class="export-format-control">
+                            <button class="export-format-btn active" data-format="story">
+                                <span class="export-format-icon"><span class="ui-icon icon-device-mobile" aria-hidden="true"></span></span>
+                                <span data-tr="exportFormatStory">Story</span>
+                            </button>
+                            <button class="export-format-btn" data-format="post">
+                                <span class="export-format-icon"><span class="ui-icon icon-square" aria-hidden="true"></span></span>
+                                <span data-tr="exportFormatPost">Post</span>
+                            </button>
+                            <button class="export-format-btn" data-format="wide">
+                                <span class="export-format-icon"><span class="ui-icon icon-rectangle" aria-hidden="true"></span></span>
+                                <span data-tr="exportFormatBanner">Wide</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="export-opt-group">
+                        <span class="export-opt-label" data-tr="exportIncludeLabel">Include</span>
+                        <label class="export-checkbox-row">
+                            <input type="checkbox" id="exportOptBest" checked>
+                            <span data-tr="exportOptBest">Best Times</span>
+                        </label>
+                        <label class="export-checkbox-row">
+                            <input type="checkbox" id="exportOptTrend" checked>
+                            <span data-tr="exportOptTrend">Progress Trend</span>
+                        </label>
+                        <label class="export-checkbox-row">
+                            <input type="checkbox" id="exportOptCount" checked>
+                            <span data-tr="exportOptCount">Solve Count</span>
+                        </label>
+                        <label class="export-checkbox-row">
+                            <input type="checkbox" id="exportOptDiscipline" checked>
+                            <span data-tr="exportOptDiscipline">Discipline</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-img-footer">
+                <button class="subsession-btn cancel" id="exportImgCancelBtn" data-tr="cancel">Cancel</button>
+                <button class="subsession-btn primary" id="exportImgDownloadBtn"><span class="ui-icon icon-download-simple" aria-hidden="true"></span> <span data-tr="exportDownloadBtn">Download PNG</span></button>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/plain" data-start src="js/core/storage.js?v=b5ae3b8cd8"></script>
+    <script type="text/plain" data-start src="js/core/extend-class.js?v=d47786d021"></script>
+    <script type="text/plain" data-start src="js/core/later.js?v=5489ba6cd3"></script>
+    <script type="text/plain" data-start src="js/core/economy.js?v=48abf5bbf5"></script>
+    <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
+    <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
+    <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=bc5f01cca4"></script>
+    <script type="text/plain" data-start src="js/core/windows.js?v=dd7283ea23"></script>
+    <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
+    <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
+    <script type="text/plain" data-start src="js/bluetooth/cube-tracker.js?v=1365e63c55"></script>
+    <script type="text/plain" data-start src="js/bluetooth/smart-timers.js?v=d6c7695e74"></script>
+    <script type="text/plain" data-start src="js/bluetooth/solve-analysis.js?v=53c30fa53d"></script>
+    <script type="text/plain" data-start src="js/bluetooth/solve-replay.js?v=8724d7a122"></script>
+    <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
+    <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=8b5d353b4c"></script>
+    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=598d30dfe9"></script>
+    <script type="text/plain" data-start src="js/camera/camera-switch.js?v=9fa4207d29"></script>
+    <script type="text/plain" data-start src="js/cloud/sync.js?v=91e8251812"></script>
+    <script type="text/plain" data-start src="js/settings/backgrounds-data.js?v=3946331d9d"></script>
+    <script type="text/plain" data-start src="js/settings/settings-manager.js?v=b0ae22a899"></script>
+    <script type="text/plain" data-start src="js/settings/settings-appearance.js?v=15fc413ea1"></script>
+    <script type="text/plain" data-start src="js/settings/settings-layout.js?v=8aad3a6b77"></script>
+    <script type="text/plain" data-start src="js/settings/settings-phrases.js?v=74e9a6c81f"></script>
+    <script type="text/plain" data-start src="js/settings/settings-sounds.js?v=09a265b83d"></script>
+    <script type="text/plain" data-start src="js/progression/daily-tasks.js?v=3b36de9204"></script>
+    <script type="text/plain" data-start src="js/progression/achievements.js?v=9bdfe5e9d9"></script>
+    <script type="text/plain" data-start src="js/progression/progression-data.js?v=ccf1ee249e"></script>
+    <script type="text/plain" data-start src="js/progression/titles-data.js?v=c8f214c126"></script>
+    <script type="text/plain" data-start src="js/progression/skins-data.js?v=325f505d94"></script>
+    <script type="text/plain" data-start src="js/progression/legendary-metal-presets.js?v=43f60262bb"></script>
+    <script type="text/plain" data-start src="js/progression/legendary-metal-fx.js?v=9bf6e4b135"></script>
+    <script type="text/plain" data-start src="js/progression/timer-skin-effects.js?v=b0810672b0"></script>
+    <script type="text/plain" data-start src="js/effects/effects-data.js?v=76b78d6859"></script>
+    <script type="text/plain" data-start src="js/effects/fx-engine.js?v=f832730810"></script>
+    <script type="text/plain" data-start src="js/effects/fx-shaders.js?v=ff65abb7ae"></script>
+    <script type="text/plain" data-start src="js/effects/fx-cube.js?v=b8697a261d"></script>
+    <script type="text/plain" data-start src="js/effects/fx-record.js?v=9f913c6404"></script>
+    <script type="text/plain" data-start src="js/effects/fx-aura.js?v=ca83a10d85"></script>
+    <script type="text/plain" data-start src="js/effects/fx-start.js?v=081b3bbb10"></script>
+    <script type="text/plain" data-start src="js/effects/fx-finish.js?v=fd562ad6e3"></script>
+    <script type="text/plain" data-start src="js/effects/fx-background.js?v=ebaab9110f"></script>
+    <script type="text/plain" data-start src="js/progression/progression-system.js?v=6c7e56d8b6"></script>
+    <script type="text/plain" data-start src="js/progression/progress-window.js?v=1fa3ea503a"></script>
+    <script type="text/plain" data-start src="js/progression/streak-rewards.js?v=c7fb19ddd3"></script>
+    <script type="text/plain" data-start src="js/progression/skins-shop.js?v=f56e897bbb"></script>
+    <script type="text/plain" data-start src="js/progression/items-shop.js?v=1d5f56783f"></script>
+    <script type="text/plain" data-start src="js/progression/effects-shop.js?v=b4ea99724f"></script>
+    <script type="text/plain" data-start src="js/cloud/leaderboard.js?v=b6b11f61ea"></script>
+    <script type="text/plain" data-start src="js/timer/commentary-system.js?v=446738cb61"></script>
+    <script type="text/plain" data-start src="js/timer/scrambles.js?v=87cb0100df"></script>
+    <script type="text/plain" data-start src="js/timer/scramble-net.js?v=0e3a4e447b"></script>
+    <script type="text/plain" data-start src="js/timer/cube-timer.js?v=a231d4c869"></script>
+    <script type="text/plain" data-start src="js/timer/timer-run.js?v=26975e3c55"></script>
+    <script type="text/plain" data-start src="js/timer/competition.js?v=acf8ecc106"></script>
+    <script type="text/plain" data-start src="js/timer/timer-modes.js?v=83298c9808"></script>
+    <script type="text/plain" data-start src="js/timer/timer-solves.js?v=0f3ac6c11f"></script>
+    <script type="text/plain" data-start src="js/timer/timer-sessions.js?v=4cc981d388"></script>
+    <script type="text/plain" data-start src="js/timer/timer-history.js?v=b653eab680"></script>
+    <script type="text/plain" data-start src="js/timer/timer-statistics.js?v=516c6de525"></script>
+    <script type="text/plain" data-start src="js/timer/timer-streak.js?v=dec589688d"></script>
+    <script type="text/plain" data-start src="js/timer/timer-share-image.js?v=492e69ef46"></script>
+    <script type="text/plain" data-start src="js/timer/timer-import-export.js?v=0d0ec9816c"></script>
+    <script type="text/plain" data-start src="js/timer/auto-save.js?v=40f3c04b70"></script>
+    <script type="text/plain" data-start src="js/cloud/account-ui.js?v=ee006de83f"></script>
+    <script type="text/plain" data-start src="js/cloud/sync-indicator.js?v=24bde37c24"></script>
+    <script type="text/plain" data-start src="js/core/hotkeys.js?v=6436bc897d"></script>
+    <script type="text/plain" data-start src="js/algs/algs-database.js?v=1ca4ffcecc"></script>
+    <script type="text/plain" data-start src="js/algs/algs-tables.js?v=9158052cd6"></script>
+    <script type="text/plain" data-start src="js/core/site-pages.js?v=8e84a044a2"></script>
+    <script type="text/plain" data-start src="js/core/about.js?v=2717311409"></script>
+    <script type="text/plain" data-start src="js/core/app.js?v=681323a58d"></script>
+    <!-- Loaded after the timer: js/core/later.js -->
+    <script type="text/plain" data-later="account" data-module src="js/cloud/firebase-init.js?v=d2016c3fd2"></script>
+    <script type="text/plain" data-later="phrases" src="js/timer/commentary-data.js?v=58d45b9f2c"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/cube-engine.js?v=77f4bf15c5"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-zz.js?v=458c4bf7b4"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-roux.js?v=a1a60ede64"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-petrus.js?v=addc6cdb4c"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-i18n.js?v=d76d2fd4cc"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-diagram.js?v=0d9f8849ea"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-cube.js?v=3e9a2cccab"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-memory.js?v=0c30e1ae62"></script>
+    <script type="text/plain" data-later="algs" src="js/algs/algs-trainer.js?v=161490a2d7"></script>
+    <script type="text/plain" data-later="camera" src="js/camera/hands-detector.js?v=9d762a8cd2"></script>
+    <script type="text/plain" data-later="camera" src="js/camera/hands-camera.js?v=ea53b01a64"></script>
+    <script type="text/plain" data-later="charts" src="vendor/chart.umd.min.js?v=089cbc3fd4"></script>
+    <!-- Taken by the code when they are needed -->
+    <script type="text/plain" data-file="js/timer/scramble-444-worker.js?v=8fc2bd9368"></script>
+    <script type="text/plain" data-file="vendor/smartcube.js?v=277a9f6711"></script>
+    <!-- A script waits for the styles above it. So the styles come first, the page is
+         drawn, and only then the code starts to take the connection. -->
+    <script>
+        for (const { src } of document.querySelectorAll('script[data-start]')) {
+            const script = document.createElement('script');
+            script.async = false; // in this order
+            script.src = src;
+            document.head.append(script);
+        }
+    </script>
+</body>
+</html>

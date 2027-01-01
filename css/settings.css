@@ -585,39 +585,6 @@ body:not(.solve-focus-mode) .bottom-left-buttons {
     margin-bottom: 0;
 }
 
-/* Language Buttons */
-.language-buttons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-}
-
-.lang-btn-new {
-    padding: 1rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: var(--font-ui);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.lang-btn-new:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.2);
-}
-
-.lang-btn-new.active {
-    border-color: var(--accent-primary);
-    background: rgba(74, 158, 255, 0.1);
-}
-
-.lang-label-new {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
 /* Checkbox Group */
 .checkbox-group {
     display: flex;

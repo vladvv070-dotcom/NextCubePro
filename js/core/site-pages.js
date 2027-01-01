@@ -16,7 +16,7 @@ const SitePages = (() => {
 
     const addressOf = section => new URL(pages[section].address || './', document.baseURI).href;
     const otherOf = section => new URL(pages[section].other, document.baseURI).href;
-    const pageOf = section => DOM({ algs: 'algsPage', bluetooth: 'bluetoothPage' }[section]);
+    const pageOf = section => section === 'home' ? null : DOM(`${section}Page`);
     const sectionHere = () => Object.keys(pages).find(section => new URL(addressOf(section)).pathname === location.pathname.replace(/index\.html$/, ''));
 
     // The long text of a page comes from its own file, so that no address repeats another one
@@ -28,10 +28,12 @@ const SitePages = (() => {
             if (!response.ok) throw new Error(response.status);
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
             const text = page.querySelector(`[data-page-text="${section}"]`);
-            if (!place.childElementCount) place.append(...text.childNodes);
+            if (!place.childElementCount) place.replaceChildren(...text.childNodes);
             window.dispatchEvent(new CustomEvent('pagetext', { detail: { section } }));
         } catch (error) {
-            console.warn(`The text of the page did not load: ${error.message}`); // the page works without it
+            console.warn(`The text of the page did not load: ${error.message}`);
+            // Two pages work without it, the others are nothing but the text
+            if (['about', 'privacy'].includes(section)) place.textContent = tr('laterFailed');
         }
     }
 
@@ -44,7 +46,7 @@ const SitePages = (() => {
         document.querySelector('link[rel="canonical"]').href = pages[section].canonical;
         document.querySelector('meta[name="description"]').content = pages[section].description;
         for (const link of document.querySelectorAll('[data-language]')) link.href = otherOf(section);
-        for (const link of tabs.children) {
+        for (const link of tabs.querySelectorAll('[data-go]')) {
             if (link.dataset.go === section) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         }
@@ -138,10 +140,10 @@ const SitePages = (() => {
         page: '.site-page.visible .site-top-logo, .site-page.visible .site-top-side'
     };
 
-    // All, without the pictures, or one button with a menu: what fits between the neighbours
+    // All, without the pictures, closer together, or one button with a menu: what fits between the neighbours
     function placeTabs() {
-        const root = document.documentElement, gap = 16;
-        for (const look of PHONE.matches ? [] : ['full', 'short']) {
+        const root = document.documentElement, gap = 12;
+        for (const look of PHONE.matches ? [] : ['full', 'short', 'tight']) {
             root.dataset.tabs = look;
             const width = tabs.offsetWidth, row = tabs.getBoundingClientRect();
             let from = 0, to = root.clientWidth;
@@ -164,7 +166,13 @@ const SitePages = (() => {
             item('home', tr('menuTimer'), 'timer'),
             item('algs', tr('menuAlgs'), 'puzzle-piece'),
             item('bluetooth', 'Bluetooth', 'bluetooth', tr('btBeta')),
-            { separator: true, label: getLang() === 'ru' ? 'English' : 'Русский', icon: 'globe', run: changeLanguage }
+            item('about', tr('menuProject'), 'info'),
+            {
+                separator: true, label: tr('sidebarLanguage'), icon: 'globe',
+                choice: [['ru', 'Русский'], ['en', 'English']].map(([lang, title]) => ({
+                    label: lang.toUpperCase(), lang, title, active: lang === getLang(), run: () => { if (lang !== getLang()) changeLanguage(); }
+                }))
+            }
         ], { className: 'site-menu' });
     });
 
@@ -174,10 +182,11 @@ const SitePages = (() => {
     window.addEventListener('resize', placeTabs);
     new MutationObserver(placeTabs).observe(document.body, { attributes: true, attributeFilter: ['data-layout'] });
 
-    // The buttons of the footer open the windows that have no page of their own yet
+    // The text of a page is fetched when the mouse comes to its tab, a moment before the press
+    for (const link of tabs.querySelectorAll('[data-go]')) link.addEventListener('pointerenter', () => { if (link.dataset.go !== 'home') fillText(link.dataset.go); });
+
     document.addEventListener('click', event => {
-        const button = event.target.closest('[data-open-window]');
-        if (button) DOM({ about: 'fireMenuAbout', privacy: 'openPrivacyPolicy' }[button.dataset.openWindow]).click();
+        if (event.target.closest('[data-open-help]')) DOM('fireMenuAbout').click();
     });
 
     window.addEventListener('timer-ready', () => show(current));

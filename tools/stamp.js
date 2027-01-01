@@ -73,7 +73,7 @@ function makePage(html, lang, section) {
     const about = section !== 'home' ? {
         '@context': 'https://schema.org',
         '@graph': [{
-            '@type': 'WebPage',
+            '@type': own.type || 'WebPage',
             '@id': h.url,
             url: h.url,
             name: h.heading,
@@ -129,6 +129,11 @@ function makePage(html, lang, section) {
     html = html.replace(/<a ([^>]*)data-go="(\w+)" href="[^"]*"/g, (_, before, name) => `<a ${before}data-go="${name}" href="${sections[name][lang].address || './'}"`);
     html = html.replace(/<a ([^>]*)data-language href="[^"]*" hreflang="\w+" lang="\w+">[^<]*/g, (_, before) =>
         `<a ${before}data-language href="${own[other].address || './'}" hreflang="${other}" lang="${other}">${before ? { ru: 'Русский', en: 'English' }[other] : { ru: 'Русская версия', en: 'English version' }[other]}`);
+
+    // RU / EN: the language of this page is not a link
+    const code = (name, title) => name === lang ? `<b lang="${name}" title="${title}">${name.toUpperCase()}</b>`
+        : `<a data-language href="${own[name].address || './'}" hreflang="${name}" lang="${name}" title="${title}">${name.toUpperCase()}</a>`;
+    html = replaceOne(html, /(<div [^>]*id="siteLanguage"[^>]*>)[\s\S]*?(<\/div>)/, (_, start, end) => `${start}${code('ru', 'Русский')}<span aria-hidden="true">/</span>${code('en', 'English')}${end}`);
 
     // The texts
     const fill = (attribute, dictionary) => {

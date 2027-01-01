@@ -2,39 +2,6 @@
    Next Cube Pro -- start of the application
    ============================================================ */
 
-function initPrivacyPolicyUI(settingsManager) {
-    const button = document.getElementById('openPrivacyPolicy');
-    const overlay = document.getElementById('privacyPolicyOverlay');
-    const closeButton = document.getElementById('privacyPolicyCloseBtn');
-    const title = document.getElementById('privacyPolicyTitle');
-    const meta = document.getElementById('privacyPolicyMeta');
-    const content = document.getElementById('privacyPolicyContent');
-    if (!button || !overlay || !closeButton || !content || !window.NextCubeProPrivacyPolicy) return;
-
-    const render = () => {
-        const copy = window.NextCubeProPrivacyPolicy.get(settingsManager.settings.language);
-        title.textContent = copy.title;
-        meta.textContent = copy.meta;
-        content.innerHTML = copy.html;
-        closeButton.textContent = (translations[settingsManager.settings.language] || translations.en).close;
-    };
-    const open = () => {
-        render();
-        overlay.classList.add('visible');
-        overlay.setAttribute('aria-hidden', 'false');
-        closeButton.focus();
-    };
-    const close = () => {
-        overlay.classList.remove('visible');
-        overlay.setAttribute('aria-hidden', 'true');
-    };
-
-    button.addEventListener('click', open);
-    closeButton.addEventListener('click', close);
-    window.addEventListener('languagechange', render);
-    render();
-}
-
 // Initialize
 function startApp() {
     const commentary = new CommentarySystem();
@@ -50,7 +17,6 @@ function startApp() {
     window.timer = timer;
     window.sessionsManager = timer; // Alias for solve history
     window.hotkeyManager = hotkeyManager;
-    initPrivacyPolicyUI(settingsManager);
     const progression = new ProgressionSystem(timer, settingsManager);
     window.progression = progression;
     progression.init();

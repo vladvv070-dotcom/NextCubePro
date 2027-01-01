@@ -103,7 +103,7 @@ class HotkeyManager {
         const activeSection = document.querySelector('#settingsOverlay .settings-section-content.active');
         if (!activeSection) return [];
         return [...activeSection.querySelectorAll(
-            'summary, select, button:not([disabled]), input[type="range"], input[type="checkbox"], .toggle-switch, .theme-btn, .color-option-new, .mood-card:not(.disabled), .lang-btn-new, .segmented-btn'
+            'summary, select, button:not([disabled]), input[type="range"], input[type="checkbox"], .toggle-switch, .theme-btn, .color-option-new, .mood-card:not(.disabled), .segmented-btn'
         )].filter(el => el.offsetParent !== null);
     }
 

@@ -83,7 +83,6 @@ class SettingsManager {
         });
 
         this.updateTimerHint();
-        document.querySelectorAll('.lang-btn-new').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
         if (!window.commentary?.lastCommentary) {
             const welcome = translations[this.settings.commentaryLanguage || lang] || t;
             DOM('commentaryText').textContent = welcome.commentaryWelcome;
@@ -228,14 +227,6 @@ class SettingsManager {
             }
         });
 
-        // Update language selector
-        document.querySelectorAll('.lang-btn-new').forEach(btn => {
-            if (btn.dataset.lang === this.settings.language) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
-        });
 
         // Sync customization UI controls
         this._syncCustomUI();
@@ -577,13 +568,6 @@ class SettingsManager {
                 document.querySelectorAll('[data-clang]').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 this.saveSettings();
-            });
-        });
-
-        // Language Selector (New Settings)
-        document.querySelectorAll('.lang-btn-new').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (btn.dataset.lang !== this.settings.language) SitePages.changeLanguage();
             });
         });
 

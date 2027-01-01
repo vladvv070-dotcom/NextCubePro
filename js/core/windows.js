@@ -33,6 +33,8 @@ const AppWindows = (() => {
             else SitePages.back();
         },
         bluetoothPage: () => SitePages.back(),
+        aboutPage: () => SitePages.back(),
+        privacyPage: () => SitePages.back(),
         // Its inner pages (nickname, log out, deletion) go back to the first one.
         authAccountOverlay: overlay => {
             const page = [...overlay.querySelectorAll('.new-session-modal > div')].find(view => !view.classList.contains('hidden'));
@@ -40,7 +42,6 @@ const AppWindows = (() => {
         },
         subsessionOverlay: press('subsessionModalClose'),
         exportImgOverlay: press('exportImgClose'),
-        privacyPolicyOverlay: press('privacyPolicyCloseBtn'),
         askOverlay: press('askCancel'),
         menuLayer: () => closeMenu()
     };
@@ -154,17 +155,21 @@ const AppWindows = (() => {
         const menu = document.createElement('div');
         menu.className = `app-menu ${className}`.trim();
         menu.setAttribute('role', 'menu');
+        // A choice: a name and small buttons beside it, all in one line
+        const choice = (item, i) => `<div class="app-menu-item app-menu-choice">${uiIcon(item.icon)}<span class="app-menu-label">${escapeHtml(item.label)}</span>${item.choice.map((one, k) =>
+            `<button type="button" role="menuitemradio" aria-checked="${!!one.active}" lang="${one.lang}" title="${one.title}" data-item="${i}" data-choice="${k}">${one.label}</button>`).join('')}</div>`;
         menu.innerHTML = (title ? `<div class="app-menu-title">${escapeHtml(title)}</div>` : '') + items.map((item, i) => `
             ${item.separator ? '<div class="app-menu-divider"></div>' : ''}
-            <button type="button" role="menuitem" class="app-menu-item${item.active ? ' active' : ''}${item.danger ? ' danger' : ''}" data-item="${i}"${item.disabled ? ' disabled' : ''}>
+            ${item.choice ? choice(item, i) : `<button type="button" role="menuitem" class="app-menu-item${item.active ? ' active' : ''}${item.danger ? ' danger' : ''}" data-item="${i}"${item.disabled ? ' disabled' : ''}>
                 ${item.icon ? uiIcon(item.icon) : ''}<span class="app-menu-label">${escapeHtml(item.label)}</span>
                 ${item.note ? `<small>${escapeHtml(item.note)}</small>` : ''}
-            </button>`).join('');
+            </button>`}`).join('');
         menu.addEventListener('click', event => {
             const button = event.target.closest('[data-item]');
             if (!button) return;
             closeMenu();
-            items[Number(button.dataset.item)].run();
+            const item = items[Number(button.dataset.item)];
+            (item.choice?.[button.dataset.choice] || item).run();
         });
         menu.addEventListener('keydown', event => {
             const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];

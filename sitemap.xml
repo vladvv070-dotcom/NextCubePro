@@ -42,4 +42,32 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/bluetooth-timer/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/bluetooth-timer/"/>
   </url>
+  <url>
+    <loc>https://nextcubepro.com/o-proekte/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/o-proekte/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/about/"/>
+  </url>
+  <url>
+    <loc>https://nextcubepro.com/en/about/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/o-proekte/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/about/"/>
+  </url>
+  <url>
+    <loc>https://nextcubepro.com/politika-konfidencialnosti/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/politika-konfidencialnosti/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/privacy-policy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/privacy-policy/"/>
+  </url>
+  <url>
+    <loc>https://nextcubepro.com/en/privacy-policy/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nextcubepro.com/politika-konfidencialnosti/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextcubepro.com/en/privacy-policy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextcubepro.com/en/privacy-policy/"/>
+  </url>
 </urlset>

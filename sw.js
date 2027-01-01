@@ -18,7 +18,8 @@ const PAGE_CACHE = `ncp-page-${VERSION}`;
 const FILE_CACHE = 'ncp-files-1'; // fonts, pictures, libraries: the same for all versions
 const HOME = new URL('./', self.location).href;
 // The same files in all pages, other texts. The list is checked by tools/stamp.js
-const PAGES = ['', 'en/', 'algoritmy/', 'en/algorithms/', 'bluetooth-taymer/', 'en/bluetooth-timer/'].map(path => HOME + path);
+const PAGES = ['', 'en/', 'algoritmy/', 'en/algorithms/', 'bluetooth-taymer/', 'en/bluetooth-timer/',
+    'o-proekte/', 'en/about/', 'politika-konfidencialnosti/', 'en/privacy-policy/'].map(path => HOME + path);
 const PAGE_WAIT_MS = 5000;
 
 const LIBRARY = [
