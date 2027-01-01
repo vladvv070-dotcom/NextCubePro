@@ -85,6 +85,7 @@ extendClass(CubeTimer, class {
         this.isRunning = true;
         document.body.classList.add('is-solving'); // the links to other pages step aside
         this.usesCamera = false; // js/camera/hands-camera.js
+        this.touchedAt = null;   // the hands seem to be back: the digits wait
         this.startTime = at;
         this.time = 0;
         this._cancelHold();
@@ -217,7 +218,7 @@ extendClass(CubeTimer, class {
     updateTimer() {
         if (!this.isRunning) return;
 
-        const elapsed = Math.max(0, performance.now() - this.startTime) / 1000;
+        const elapsed = Math.max(0, (this.touchedAt ?? performance.now()) - this.startTime) / 1000;
         this.time = elapsed;
         this.timerDisplay.textContent = this.formatTime(CubeStats.truncate(elapsed));
         this._updateTargetTimeBeeper(elapsed);

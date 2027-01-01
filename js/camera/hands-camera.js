@@ -127,7 +127,7 @@ const HandsCamera = (() => {
         try {
             const picture = await createImageBitmap(eye);
             if (worker !== finder) return picture.close();
-            worker.postMessage({ picture, t }, [picture]);
+            worker.postMessage({ picture, t, lies: seen?.placed }, [picture]);
         } catch { if (worker === finder) busy = false; }
     }
 
@@ -157,7 +157,8 @@ const HandsCamera = (() => {
         work = smooth(work, performance.now() - askedAt);
         lastTime = t;
         const hands = points.map(hand => HandsDetector.describe(hand, aspect()));
-        const frame = { t, hands, points, grey, width, height, placed: calibrated() ? HandsDetector.placed(model, hands) : [false, false] };
+        const frame = { t, hands, points, grey, width, height, placed: calibrated() ? HandsDetector.placed(model, hands) : [0, 0] };
+        frame.away = calibrated() ? HandsDetector.away(model, hands, frame.placed) : [false, false];
         const before = seen;
         seen = frame;
         if (task) { task(frame, before); return renderLive(); }
@@ -166,12 +167,18 @@ const HandsCamera = (() => {
         const target = windowOpen() ? trial : real, running = target.running();
         const action = gate.step(frame, { running, free: target.free() });
         if (action?.type === 'down') target.down(t);
-        else if (action?.type === 'up') target.up(action.at);
+        else if (action?.type === 'up') {
+            target.up(action.at);
+            // A real start: the next time the hands will lie about there
+            if (target.running()) { HandsDetector.follow(model, gate.rest.hands); showPlaces(); }
+        }
         else if (action?.type === 'cancel') target.cancel();
+        else if (action?.type === 'touch') target.touch(action.at);
+        else if (action?.type === 'on') target.touch(null);
         else if (action?.type === 'stop') target.stop(action.at);
 
         // The camera was moved: the hands lie, but somewhere else
-        const lie = !running && !frame.placed.every(Boolean) && hands.every(Boolean) && HandsDetector.isApart(hands) && calm(frame, before);
+        const lie = !running && frame.placed[0] + frame.placed[1] < 4 && hands.every(Boolean) && HandsDetector.isPair(hands) && calm(frame, before);
         quietSince = lie ? quietSince || t : 0;
         elsewhere = lie && t - quietSince > ELSEWHERE_MS;
         renderLive();
@@ -185,9 +192,12 @@ const HandsCamera = (() => {
     const inTime = at => at - downAt >= window.timer.HOLD_DURATION;
     const letGo = () => (windowOpen() ? trial : real).cancel();
 
+    // The inspection is started by the key or a touch, and the hands start the solve in it
+    const needsInspection = () => window.timer.usesInspection() && !window.timer.isInspecting && !window.timer.isRunning;
+
     const real = {
         running: () => window.timer.isRunning,
-        free: () => !AppWindows.isOpen() && !DOM('fireMenuDropdown').classList.contains('visible'),
+        free: () => !AppWindows.isOpen() && !DOM('fireMenuDropdown').classList.contains('visible') && !needsInspection(),
         down(t) {
             const { timer } = window;
             timer._waitForRelease = false; // of a key that is not pressed
@@ -202,20 +212,27 @@ const HandsCamera = (() => {
             timer.handleSpaceUp(at);
             timer.usesCamera = timer.isRunning;
         },
-        cancel: () => { if (!window.timer.isRunning) window.timer._cancelHold(); },
+        cancel() {
+            const { timer } = window;
+            timer._waitForRelease = false; // the inspection ended while the hands lay there
+            if (!timer.isRunning) timer._cancelHold();
+        },
+        touch(at) { window.timer.touchedAt = at; },
         stop(at) {
             window.timer.usesCamera = true;
+            window.timer._waitForRelease = false;
             window.timer.stopTimer(Math.max(window.timer.startTime, at));
         }
     };
 
     const trial = {
-        started: 0, time: 0, held: false,
+        started: 0, time: 0, held: false, touched: null,
         running: () => trial.started > 0,
         free: () => true,
         down(t) { downAt = t; trial.held = true; trial.time = 0; },
-        up(at) { trial.held = false; if (inTime(at)) trial.started = at; },
+        up(at) { trial.held = false; if (inTime(at)) trial.started = at; trial.touched = null; },
         cancel() { trial.held = false; },
+        touch(at) { trial.touched = at; },
         stop(at) { trial.time = at - trial.started; trial.started = 0; },
         reset() { trial.started = trial.time = 0; trial.held = false; }
     };
@@ -250,7 +267,7 @@ const HandsCamera = (() => {
             const lying = await step(20, (now, before) => {
                 pictures++;
                 now.hands.forEach((hand, z) => { if (hand) found[z]++; });
-                const both = now.hands.every(Boolean) && HandsDetector.isApart(now.hands);
+                const both = now.hands.every(Boolean) && HandsDetector.isPair(now.hands);
                 if (both) apart++;
                 if (!both || !calm(now, before)) { since = 0; list = []; return null; }
                 since ||= now.t;
@@ -319,15 +336,15 @@ const HandsCamera = (() => {
         }
         if (task || !calibrated()) return;
         const target = windowOpen() ? trial : real, { held } = gate, green = held && lastTime - downAt >= window.timer.HOLD_DURATION;
-        const state = target.running() ? 'running' : green ? 'ready' : held ? 'holding' : elsewhere ? 'elsewhere'
+        const state = target.running() ? 'running' : green ? 'ready' : held ? 'holding' : !windowOpen() && needsInspection() ? 'inspection' : elsewhere ? 'elsewhere'
             : gate.mustLeave && seen.placed.every(Boolean) ? 'leave' : 'waiting';
         const chip = DOM('cameraChip');
         chip.dataset.state = state;
-        [...chip.querySelectorAll('i')].forEach((dot, i) => dot.classList.toggle('is-on', seen.placed[onLeft(0) === (i === 0) ? 0 : 1]));
-        setText(DOM('cameraChipText'), tr({ running: 'camChipRun', ready: 'camChipReady', holding: 'camChipHold', elsewhere: 'camChipElsewhere', leave: 'camChipLeave', waiting: 'camChipWait' }[state]));
+        [...chip.querySelectorAll('i')].forEach((dot, i) => dot.classList.toggle('is-on', !!seen.placed[onLeft(0) === (i === 0) ? 0 : 1]));
+        setText(DOM('cameraChipText'), tr({ running: 'camChipRun', ready: 'camChipReady', holding: 'camChipHold', elsewhere: 'camChipElsewhere', leave: 'camChipLeave', waiting: 'camChipWait', inspection: matchMedia('(pointer: coarse)').matches ? 'camChipInspectTouch' : 'camChipInspect' }[state]));
         if (!windowOpen()) return;
         overlay.dataset.trial = state;
-        setText(DOM('cameraTrialTime'), window.timer.formatTime(CubeStats.truncate((trial.started ? Math.max(0, performance.now() - trial.started) : trial.time) / 1000)));
+        setText(DOM('cameraTrialTime'), window.timer.formatTime(CubeStats.truncate((trial.started ? Math.max(0, (trial.touched ?? performance.now()) - trial.started) : trial.time) / 1000)));
         const slow = state === 'waiting' && !trial.time && (work > 90 ? 'camSlowDevice' : gap > 75 ? 'camSlow' : '');
         setStatus(tr(slow || { running: 'camTryRun', ready: 'camTryReady', holding: 'camTryHold', elsewhere: 'camElsewhere', leave: trial.time ? 'camTryDone' : 'camTryLeave', waiting: trial.time ? 'camTryDone' : 'camTryWait' }[state]), slow || state === 'elsewhere' ? 'bad' : '');
     }
@@ -417,7 +434,7 @@ const HandsCamera = (() => {
 
     // The pictures stopped while the hands lay there
     setInterval(() => {
-        if (!gate.held || performance.now() - lastTime < 1000) return;
+        if (!gate.held || performance.now() - lastTime < 3000) return;
         letGo();
         gate.reset();
         if (stream) renderLive();

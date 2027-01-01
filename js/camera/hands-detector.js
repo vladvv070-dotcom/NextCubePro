@@ -34,15 +34,21 @@ const HandsDetector = (() => {
 
     const gapOf = ([a, b]) => a && b ? distance(a.tips, b.tips) / ((a.size + b.size) / 2) : 0;
 
+    const direction = hands => {
+        const sum = of => hands.reduce((all, hand) => all + of(hand.turn * Math.PI / 180), 0);
+        return Math.atan2(sum(Math.sin), sum(Math.cos)) * 180 / Math.PI;
+    };
+
     // How the hands lie, from several pictures
     function learn(pictures) {
         const hands = [0, 1].map(z => {
             const own = pictures.map(hands => hands[z]), of = name => median(own.map(hand => hand[name]));
-            return { x: of('x'), y: of('y'), size: of('size'), turn: own[own.length >> 1].turn, long: of('long') };
+            return { x: of('x'), y: of('y'), size: of('size'), turn: direction(own), long: of('long') };
         });
         return { hands, gap: median(pictures.map(gapOf)) };
     }
-    const isApart = hands => gapOf(hands) >= APART;
+    // Two hands at the sides of a cube, not one of them and something like a hand
+    const isPair = ([a, b]) => gapOf([a, b]) >= APART && Math.max(a.size, b.size) < 2.2 * Math.min(a.size, b.size) && turn(a.turn, b.turn) < 120;
 
     // The part of the picture around the place of each hand
     function around({ hands }, aspect) {
@@ -52,15 +58,34 @@ const HandsDetector = (() => {
         });
     }
 
-    // Which hands lie as they were shown. After a solve they never lie exactly the same.
+    // Which hands lie: 2 as they were shown, 1 roughly so (enough for a stop, if they lie
+    // still for longer), 0 not at all. After a solve they never lie exactly the same.
     function placed(model, hands) {
-        if (hands[0] && hands[1] && gapOf(hands) < Math.max(APART, model.gap * 0.5)) return [false, false];
+        const both = hands[0] && hands[1], gap = both ? gapOf(hands) : 0;
+        if (both && gap < APART) return [0, 0];
         return hands.map((hand, z) => {
             const rest = model.hands[z];
-            if (!hand || hand.size < rest.size * 0.55 || hand.size > rest.size * 1.8) return false;
-            if (Math.abs(hand.y - rest.y) > rest.size * 0.6 || Math.abs(hand.x - rest.x) > rest.size * 1.4) return false;
-            return hand.long < 0.25 || rest.long < 0.25 || turn(hand.turn, rest.turn) < 65;
+            if (!hand) return 0;
+            const larger = hand.size / rest.size, lower = (hand.y - rest.y) / rest.size, aside = Math.abs(hand.x - rest.x) / rest.size;
+            // Fingers that point at the camera have no clear direction
+            const turned = hand.long < 0.25 || rest.long < 0.25 ? 0 : turn(hand.turn, rest.turn);
+            if (larger > 0.65 && larger < 1.65 && Math.abs(lower) < 0.6 && aside < 1.4 && turned < 65 && (!both || gap > model.gap * 0.4)) return 2;
+            // Nearer to the camera or to the side is fine, higher or turned is a hand in the air
+            return both && larger > 0.4 && larger < 2.3 && lower > -0.45 && lower < 1.6 && aside < 2.4 && turned < 65 ? 1 : 0;
         });
+    }
+
+    // Which hands are certainly somewhere else. Not found, or something too small: not known.
+    const away = (model, hands, placed) => hands.map((hand, z) => !!hand && !placed[z] && hand.size > model.hands[z].size * 0.65);
+
+    // People move a little from solve to solve, the camera too
+    function follow(model, hands) {
+        const part = 0.3, mix = (from, to) => from + (to - from) * part;
+        model.hands = model.hands.map((rest, z) => {
+            const { x, y, size, turn: now, long } = hands[z], by = ((now - rest.turn) % 360 + 540) % 360 - 180;
+            return { x: mix(rest.x, x), y: mix(rest.y, y), size: mix(rest.size, size), turn: long < 0.25 ? rest.turn : rest.turn + by * part, long: mix(rest.long, long) };
+        });
+        model.gap = mix(model.gap, gapOf(hands));
     }
 
     // Which part of the place under a hand looks different in two small pictures
@@ -72,6 +97,12 @@ const HandsDetector = (() => {
         let different = 0, all = 0;
         for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, all++) if (Math.abs(a.grey[y * width + x] - b.grey[y * width + x] * light) > DIFFERENT) different++;
         return all ? different / all : 1;
+    }
+    // Not the same picture once more: a real one always has some noise
+    function isOther(a, b) {
+        let sum = 0;
+        for (let i = 0; i < a.grey.length; i++) sum += Math.abs(a.grey[i] - b.grey[i]);
+        return sum > a.grey.length * 0.05;
     }
     // The camera changes it by itself
     function brightness(picture) {
@@ -87,19 +118,22 @@ const HandsDetector = (() => {
         return saved && Array.isArray(saved.hands) && saved.hands.length === 2 && saved.hands.every(good) && saved.gap > 0 ? saved : null;
     }
 
-    return { describe, learn, isApart, around, placed, changed, brightness, distance, unpack };
+    return { describe, learn, isPair, around, placed, away, follow, changed, isOther, brightness, distance, unpack };
 })();
 
 /* ============================================================
    From hands to start and stop, like a real mat: both hands down and
-   still -> hold; one of them leaves -> start; both came back and lie
-   still -> stop. What happened is told by the hands, the exact moment by
+   still -> hold; one of them leaves -> start; both came back -> the digits
+   stand at once, and a moment later it is a stop (or they go on). What happened is told by the hands, the exact moment by
    the pictures before: when did the place under the hand change?
    ============================================================ */
 
 class HandsGate {
     static STILL_MS = 150;   // before the hold begins
-    static LANDED_MS = 250;  // before a stop is certain
+    static LANDED_MS = 170;  // before a stop is certain: a hand may only fly over its place
+    static HIDDEN_MS = 600;  // the same, if one of them got hidden by the cube
+    static ROUGH_MS = 400;   // the same, if they lie only somewhere near
+    static REPEAT_MS = 250;  // the same, if the camera repeats one picture
     static AWAY_MS = 250;    // after a stop the hands have to leave for so long
     static LOST_MS = 300;    // a hand may be missed for so long
     static FROZEN_MS = 600;  // without pictures for so long the start is not known
@@ -115,21 +149,21 @@ class HandsGate {
         this.mustLeave = true;
         this.awaySince = null;
         this.stillSince = null;     // both lie and do not move
-        this.stillCount = 0;
         this.wasRunning = false;
         this.gone = null;
+        this.touched = null;        // when both came back, not certain yet
     }
 
-    // frame: { t, hands: [2], placed: [2], grey, width, height }. Returns null or { type, at }.
+    // frame: { t, hands: [2], placed: [2] (0, 1 or 2), away: [2], grey, width, height }. Returns null or { type, at }.
     step(frame, { running, free }) {
         const { frames } = this, before = frames[frames.length - 1], { t, hands, placed } = frame;
         // Not found in a picture or two, but nothing has changed there: the hand still lies
         for (const z of [0, 1]) {
             const lying = this.lying[z];
-            if (hands[z]) this.lying[z] = placed[z] ? { frame, hand: hands[z] } : null;
+            if (hands[z]) this.lying[z] = placed[z] ? { frame, hand: hands[z], placed: placed[z] } : null;
             else if (lying && t - lying.frame.t < HandsGate.LOST_MS && HandsDetector.changed(frame, lying.frame, lying.hand.box) < 0.15) {
                 hands[z] = lying.hand;
-                placed[z] = true;
+                placed[z] = lying.placed;
             }
         }
         frames.push(frame);
@@ -137,19 +171,26 @@ class HandsGate {
         const both = placed[0] && placed[1];
         const still = both && before?.placed[0] && before.placed[1] && [0, 1].every(z =>
             HandsDetector.distance(hands[z], before.hands[z]) < hands[z].size * 0.25 && HandsDetector.changed(frame, before, hands[z].box) < 0.25);
-        if (still) { this.stillSince ??= before.t; this.stillCount++; } else { this.stillSince = null; this.stillCount = 0; }
+        if (still) this.stillSince ??= before.t;
+        else this.stillSince = null;
 
         if (running) {
             if (!this.wasRunning) { this.wasRunning = true; this.held = false; this.gone = null; this.left = [false, false]; }
             this.left = this.left.map((was, z) => was || !placed[z]);
-            if (!still || this.left.includes(false) || this.stillCount < 2 || t - this.stillSince < HandsGate.LANDED_MS) return null;
-            const at = this.landed();
-            this.left = [false, false];
-            this.mustLeave = true;
-            this.rest = frame;
-            return { type: 'stop', at };
+            if (!both || this.left.includes(false)) {
+                if (this.touched === null) return null;
+                // Seen on the table, now not seen anywhere
+                if (Math.max(...placed) === 2 && !frame.away[0] && !frame.away[1] && !this.left.includes(false)) {
+                    return t - this.touched > HandsGate.HIDDEN_MS ? this.stop(frame, this.touched) : null;
+                }
+                this.touched = null;
+                return { type: 'on', at: t };
+            }
+            if (this.touched === null) return { type: 'touch', at: this.touched = (before ? before.t + t : 2 * t) / 2 };
+            if (!this.landedFor()) return null;
+            return this.stop(frame, Math.min(this.touched, this.landed()));
         }
-        if (this.wasRunning) { this.wasRunning = false; this.mustLeave = true; this.awaySince = null; }
+        if (this.wasRunning) { this.wasRunning = false; this.touched = null; this.mustLeave = true; this.awaySince = null; }
 
         if (this.held) {
             if (!free) return this.cancel(t);
@@ -183,11 +224,20 @@ class HandsGate {
             else if (t - (this.awaySince ??= t) >= HandsGate.AWAY_MS) { this.mustLeave = false; this.awaySince = null; }
             return null;
         }
-        if (!still || !free || t - this.stillSince < HandsGate.STILL_MS) return null;
+        if (!still || !free || placed[0] + placed[1] < 4 || t - this.stillSince < HandsGate.STILL_MS) return null;
         this.held = true;
         this.gone = null;
         this.rest = frame;
         return { type: 'down', at: t };
+    }
+
+    stop(frame, at) {
+        this.touched = null;
+        this.left = [false, false];
+        this.mustLeave = true;
+        // A hidden hand lies where it was seen last
+        this.rest = { ...frame, hands: frame.hands.map((hand, z) => hand || this.frames.findLast(({ placed }) => placed[z]).hands[z]) };
+        return { type: 'stop', at };
     }
 
     cancel(t) {
@@ -206,6 +256,21 @@ class HandsGate {
         return (frames[i].t + frames[Math.max(0, i - 1)].t) / 2;
     }
 
+    // Do both lie in all the last pictures, without going on?
+    landedFor() {
+        const { frames } = this, now = frames[frames.length - 1];
+        let fresh = false, rough = now.placed[0] + now.placed[1] < 4;
+        for (let i = frames.length - 2; i >= 0; i--) {
+            const was = frames[i], time = now.t - was.t;
+            rough ||= was.placed[0] + was.placed[1] < 4;
+            if (!was.placed[0] || !was.placed[1]) return false;
+            fresh ||= HandsDetector.isOther(was, now);
+            if (time < (rough ? HandsGate.ROUGH_MS : fresh ? HandsGate.LANDED_MS : HandsGate.REPEAT_MS)) continue;
+            return [0, 1].every(z => HandsDetector.distance(now.hands[z], was.hands[z]) < now.hands[z].size * 0.25);
+        }
+        return false;
+    }
+
     // Both lie now. Since when does the place under the later hand look like this?
     landed() {
         const { frames } = this, now = frames[frames.length - 1];
@@ -215,6 +280,6 @@ class HandsGate {
             return i;
         });
         const i = Math.max(...since);
-        return Math.min(this.stillSince, (frames[i].t + frames[Math.max(0, i - 1)].t) / 2);
+        return (frames[i].t + frames[Math.max(0, i - 1)].t) / 2;
     }
 }
