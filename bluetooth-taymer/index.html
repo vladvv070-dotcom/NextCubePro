@@ -16,6 +16,27 @@
             } catch { /* no storage: nothing was chosen */ }
         })(document.documentElement.dataset);
     </script>
+    <script>
+        // --screen-middle: where the middle of the screen is in this window. The timer stands there (css/timer.css),
+        // so the bars of the browser do not push it down. Here, before the first picture, so that nothing jumps.
+        (() => {
+            function place() {
+                const { screen, screenY, outerWidth, outerHeight, innerWidth, innerHeight } = window;
+                const ratio = outerWidth / innerWidth, zoom = Math.abs(ratio - 1) < 0.03 ? 1 : ratio;
+                let middle = innerHeight / 2;
+                // A small window somewhere on the screen has its own middle, and so has a page that is told a wrong size
+                if (outerHeight > screen.availHeight * 0.85 && outerHeight >= innerHeight * zoom - 20) {
+                    const from = screen.availTop || 0; // the menu bar of a Mac, or another screen
+                    const start = from > 0 && from < 60 ? 0 : from;
+                    const bottom = Math.min(screenY + outerHeight, from + screen.availHeight);
+                    middle = Math.min(middle, (start + screen.height / 2 - bottom) / zoom + innerHeight);
+                }
+                document.documentElement.style.setProperty('--screen-middle', `${Math.round(middle)}px`);
+            }
+            place();
+            for (const event of ['resize', 'focus']) window.addEventListener(event, place);
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="description" content="Подключите по Bluetooth умный куб GAN, MoYu, QiYi, GoCube или спидкубинг-таймер: время запускается и останавливается само. Прямо в браузере, без приложений.">
@@ -57,7 +78,7 @@
     <link rel="stylesheet" href="css/icons.css?v=7b906ef763">
     <link rel="stylesheet" href="css/base.css?v=450c630909">
     <link rel="stylesheet" href="css/main-page.css?v=10ae031355">
-    <link rel="stylesheet" href="css/timer.css?v=18fb9736eb">
+    <link rel="stylesheet" href="css/timer.css?v=d18fcaab45">
     <link rel="stylesheet" href="css/settings.css?v=ae458575a2">
     <link rel="stylesheet" href="css/controls.css?v=fa8715322c">
     <link rel="stylesheet" href="css/statistics.css?v=e236421609">
@@ -567,7 +588,7 @@
                     <a class="site-footer-language" data-language href="en/bluetooth-timer/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.1 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
         </footer>
     </section>
 
@@ -671,7 +692,7 @@
                     <a class="site-footer-language" data-language href="en/bluetooth-timer/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.1 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
         </footer>
     </section>
 
@@ -706,7 +727,7 @@
                     <a class="site-footer-language" data-language href="en/bluetooth-timer/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.1 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
         </footer>
     </section>
 
@@ -741,7 +762,7 @@
                     <a class="site-footer-language" data-language href="en/bluetooth-timer/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.1 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
         </footer>
     </section>
 
@@ -941,7 +962,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.47.1</div>
+            <div class="version-display">2.47.2</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->

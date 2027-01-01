@@ -20,6 +20,25 @@
     width: 100%;
 }
 
+/* On a computer the middle of this column is the middle of the screen, not of the window:
+   --screen-middle is set in the head of index.html. 282px: where the column would begin by itself,
+   76px: under the tabs, 560px: its height and a little air. */
+@media (pointer: fine) and (min-width: 1180px) and (min-height: 501px) {
+    body[data-layout="classic"] .center-column {
+        --half: 258px;
+        margin-top: calc(max(76px, min(var(--screen-middle, 540px) - var(--half), 100vh - 560px)) - 282px);
+    }
+    body[data-layout="classic"] .center-column:has([data-length="huge"]) { --half: 290px; }
+    /* The column may stand beside the header: its empty part must not take the clicks */
+    body[data-layout="classic"] .header { pointer-events: none; }
+    body[data-layout="classic"] .header > * { pointer-events: auto; }
+}
+/* A low window, a small laptop: a little closer together, so that it still gets to the middle */
+@media (pointer: fine) and (min-width: 1180px) and (min-height: 501px) and (max-height: 720px) {
+    body[data-layout="classic"] .center-column { --half: 242px; gap: 1rem; }
+    body[data-layout="classic"] .center-column .commentary-text { margin-top: 0.5rem; }
+}
+
 .timer-container {
     -webkit-touch-callout: none;
     touch-action: none;
