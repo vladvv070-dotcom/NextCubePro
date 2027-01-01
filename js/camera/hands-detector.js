@@ -134,7 +134,7 @@ class HandsGate {
     static HIDDEN_MS = 600;  // the same, if one of them got hidden by the cube
     static ROUGH_MS = 400;   // the same, if they lie only somewhere near
     static REPEAT_MS = 250;  // the same, if the camera repeats one picture
-    static AWAY_MS = 250;    // after a stop the hands have to leave for so long
+    static AWAY_MS = 150;    // after a stop a hand has to leave for so long
     static LOST_MS = 300;    // a hand may be missed for so long
     static FROZEN_MS = 600;  // without pictures for so long the start is not known
 
@@ -218,8 +218,12 @@ class HandsGate {
         }
 
         if (this.mustLeave) {
-            // Lost behind the cube is not gone: the place has to look different
-            const gone = [0, 1].some(z => !placed[z] && (hands[z] || !this.rest || HandsDetector.changed(frame, this.rest, this.rest.hands[z].box) > 0.25));
+            // One hand that moved is enough: the cube is put in its place, and both lie down again.
+            // Lost behind the cube is not gone: the place has to look different.
+            if (!this.rest && both) this.rest = frame;
+            const gone = !this.rest || [0, 1].some(z => placed[z] || frame.away[z]
+                ? HandsDetector.distance(hands[z], this.rest.hands[z]) > hands[z].size * 0.4
+                : HandsDetector.changed(frame, this.rest, this.rest.hands[z].box) > 0.25);
             if (!gone) this.awaySince = null;
             else if (t - (this.awaySince ??= t) >= HandsGate.AWAY_MS) { this.mustLeave = false; this.awaySince = null; }
             return null;
