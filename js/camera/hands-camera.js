@@ -1,7 +1,7 @@
 /* ============================================================
    Next Cube Pro -- start and stop with the hands: camera and window
    Pictures are looked at here, on the device, and thrown away at once.
-   Nothing is recorded or sent. js/camera/hands-worker.js finds the hands,
+   Nothing is sent; only js/camera/solve-video.js records, if asked to. js/camera/hands-worker.js finds the hands,
    js/camera/hands-detector.js decides what they do; the timer is driven in
    the same way as by the space key.
    ============================================================ */
@@ -77,6 +77,7 @@ const HandsCamera = (() => {
     }
 
     function release() {
+        SolveVideo.drop();
         stream?.getTracks().forEach(track => track.stop());
         stream = null;
         eye.srcObject = view.srcObject = null;
@@ -205,18 +206,22 @@ const HandsCamera = (() => {
             downAt = t;
             KeepAwake.touch();
             timer.handleSpaceDown(t);
+            SolveVideo.begin(stream); // with the hands on the table
         },
         up(at) {
             const { timer } = window;
             // It became green after the hands had gone
-            if (timer.isHolding && !inTime(at)) return timer._cancelHold();
-            timer.handleSpaceUp(at);
+            if (timer.isHolding && !inTime(at)) timer._cancelHold();
+            else timer.handleSpaceUp(at);
             timer.usesCamera = timer.isRunning;
+            if (!timer.isRunning) SolveVideo.drop();
         },
         cancel() {
             const { timer } = window;
             timer._waitForRelease = false; // the inspection ended while the hands lay there
-            if (!timer.isRunning) timer._cancelHold();
+            if (timer.isRunning) return;
+            timer._cancelHold();
+            SolveVideo.drop();
         },
         touch(at) { window.timer.touchedAt = at; },
         stop(at) {
@@ -457,5 +462,8 @@ const HandsCamera = (() => {
     });
 
     render();
-    return { open, toggle, press, stop, get state() { return { on: !!stream, ready, calibrated: calibrated(), seen, gap, work, held: gate.held }; } };
+    // A solve started by the key: its video begins here
+    const solving = () => { if (stream) SolveVideo.begin(stream); };
+
+    return { open, toggle, press, stop, solving, get state() { return { on: !!stream, ready, calibrated: calibrated(), seen, gap, work, held: gate.held }; } };
 })();

@@ -184,7 +184,7 @@ extendClass(SettingsManager, class {
             const card = document.createElement('div');
             card.className = 'theme-gen-card';
 
-            const look = BACKGROUNDS_DATA[v.bg], bgStyle = look ? look.btn || look.main : `background: ${this.settings.darkTheme ? '#141928' : '#f3f8fc'};`;
+            const bgStyle = this._bgPreview(v.bg) || `background: ${this.settings.darkTheme ? '#141928' : '#f3f8fc'};`;
             const { label } = [...SettingsManager.DARK_BACKGROUNDS, ...SettingsManager.LIGHT_BACKGROUNDS].find(({ id }) => id === v.bg);
 
             card.innerHTML = `
@@ -214,6 +214,12 @@ extendClass(SettingsManager, class {
         });
     }
 
+    // The page in small: its colours, but inside the button
+    _bgPreview(id) {
+        const look = window.BACKGROUNDS_DATA?.[id];
+        return look ? look.btn || look.main.replace('background-attachment: fixed;', '') : '';
+    }
+
     buildBgOptions() {
         const container = DOM('bgOptions');
         if (!container) return;
@@ -238,12 +244,7 @@ extendClass(SettingsManager, class {
             if (id === (this.settings.customBg || 'none')) btn.classList.add('active');
             btn.innerHTML = `<span class="bg-btn-label">${id === 'none' ? tr('fontDefault') : label}</span>`;
 
-            if (id !== 'none' && window.BACKGROUNDS_DATA?.[id]) { // 'none' is drawn by customization.css for either theme
-                const bgData = window.BACKGROUNDS_DATA[id];
-                if (bgData.btn || bgData.main) {
-                    btn.style.cssText = bgData.btn || bgData.main;
-                }
-            }
+            btn.style.cssText = this._bgPreview(id); // 'none' is drawn by customization.css for either theme
 
             btn.addEventListener('click', () => {
                 this.settings.customBg = id;
@@ -284,6 +285,9 @@ extendClass(SettingsManager, class {
             this._injectDynamicBackground(bg);
         }
 
+        // The chart is painted in the colours of the theme
+        if (window.timer?.solves) window.timer.drawChart();
+
         // Sync UI controls
         this._syncCustomUI();
     }
@@ -302,7 +306,7 @@ extendClass(SettingsManager, class {
         let css = '';
         const prefix = document.body.classList.contains('light-theme') ? 'body.light-theme' : 'body';
 
-        if (data.main) css += `${prefix}[data-bg="${bgId}"] { ${data.main} }\n`;
+        css += `${prefix}[data-bg="${bgId}"] { --bg-tint: ${data.tint}; ${data.main} }\n`;
         if (data.before) css += `${prefix}[data-bg="${bgId}"]::before { ${data.before} }\n`;
         if (data.after) css += `${prefix}[data-bg="${bgId}"]::after { ${data.after} }\n`;
         if (data.custom) {

@@ -487,6 +487,45 @@ body.light-theme .bg-btn[data-bg="none"] {
         radial-gradient(circle at 22% 28%, rgba(14, 165, 233, 0.14) 0%, transparent 43%),
         linear-gradient(135deg, #fbfdff 0%, #f3f8fc 50%, #eaf2f8 100%);
 }
+/* A chosen background: panels are clear glass without a colour of their own, so it is
+   seen through them; windows, which cannot be clear, take a little of its tint. */
+body[data-bg] {
+    --bg-primary: color-mix(in srgb, var(--bg-tint) 8%, #0a0b0d);
+    --bg-secondary: color-mix(in srgb, var(--bg-tint) 14%, #131416);
+    --bg-tertiary: color-mix(in srgb, var(--bg-tint) 18%, #1a1b1e);
+    --bg-card: rgba(255, 255, 255, 0.06);
+    --bg-card-hover: rgba(255, 255, 255, 0.11);
+    --panel-field: rgba(255, 255, 255, 0.05);
+    --panel-field-hover: rgba(255, 255, 255, 0.1);
+    --timer-back: var(--bg-card);
+    --arena-panel: var(--bg-card);
+    --text-secondary: #bcc2cc;
+    --text-muted: #959ca8;
+    --window-back: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary) 55%, var(--bg-tertiary));
+    --window-card: rgba(255, 255, 255, 0.05);
+}
+
+body.light-theme[data-bg] {
+    --bg-primary: color-mix(in srgb, var(--bg-tint) 10%, #ffffff);
+    --bg-secondary: color-mix(in srgb, var(--bg-tint) 6%, #ffffff);
+    --bg-tertiary: color-mix(in srgb, var(--bg-tint) 18%, #ffffff);
+    --bg-card: rgba(255, 255, 255, 0.45);
+    --bg-card-hover: rgba(255, 255, 255, 0.7);
+    --panel: rgba(255, 255, 255, 0.45);
+    --panel-line: color-mix(in srgb, var(--bg-tint) 30%, rgba(255, 255, 255, 0.7));
+    --panel-field: rgba(255, 255, 255, 0.45);
+    --panel-field-hover: rgba(255, 255, 255, 0.75);
+    --panel-button: rgba(255, 255, 255, 0.55);
+    --text-secondary: #43516a;
+    --text-muted: #56647b;
+    --timer-hint: #4d5b72;
+    --window-line: color-mix(in srgb, var(--bg-tint) 32%, #e3e7ec);
+    --window-field: color-mix(in srgb, var(--bg-tint) 9%, #ffffff);
+    --window-field-hover: color-mix(in srgb, var(--bg-tint) 20%, #ffffff);
+    --window-back: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+    --window-card: rgba(255, 255, 255, 0.72);
+}
+
 .bg-btn.active {
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px rgba(74,158,255,0.2);

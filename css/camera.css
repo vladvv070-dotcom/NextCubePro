@@ -46,7 +46,7 @@ p.camera-phone-note { margin: 0.5rem 0 0; font: 500 0.86rem/1.45 var(--font-ui);
 .camera-controls option { background: var(--bg-secondary); color: var(--text-primary); }
 .camera-row { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 42px; }
 .camera-row .toggle-switch { flex: none; }
-:is(#cameraToggle, #cameraMirror) { padding: 0; border: 0; }
+:is(#cameraToggle, #cameraRecord, #cameraMirror) { padding: 0; border: 0; }
 
 /* ===== Above the timer, in the history ===== */
 .camera-chip i { flex: none; width: 0.6em; height: 0.6em; border: 1px solid currentColor; border-radius: 50%; }
@@ -88,3 +88,7 @@ p.camera-phone-note { margin: 0.5rem 0 0; font: 500 0.86rem/1.45 var(--font-ui);
 @media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
     .device-line:has(.camera-chip:not(.hidden)) > :not(.camera-chip) { display: none; }
 }
+
+/* A solve is being recorded: js/camera/solve-video.js */
+.camera-chip.is-recording::after { content: ''; flex: none; width: 8px; height: 8px; margin-left: 0.15rem; border-radius: 50%; background: #ef4444; }
+#cameraRecordRow { margin-top: 0.7rem; }

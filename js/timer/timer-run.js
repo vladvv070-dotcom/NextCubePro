@@ -115,6 +115,7 @@ extendClass(CubeTimer, class {
         this.updateTimer();
         TimerFx.started();
         KeepAwake.solve(true);
+        CameraSwitch.started();
     }
 
     // ── Inspection ──
@@ -204,6 +205,7 @@ extendClass(CubeTimer, class {
         const solve = this.saveSolve(this.time, this._startPenalty, turns);
         this._startPenalty = null;
         if (turns) AnalysisWindow.solved(solve);
+        CameraSwitch.solved(solve);
 
         // Target Time: flash the timer green (goal met) or red (goal missed)
         this.timerDisplay.classList.remove('target-met', 'target-missed');

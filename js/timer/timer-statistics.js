@@ -886,7 +886,7 @@ extendClass(CubeTimer, class {
 
         if (validSolves.length < 2) {
             // Not enough data to draw
-            ctx.fillStyle = '#6b7896';
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-muted');
             ctx.font = '600 14px Manrope, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(tr('notEnoughData'), width / 2, height / 2);
@@ -909,8 +909,9 @@ extendClass(CubeTimer, class {
             ctx.stroke();
         }
 
-        // Draw line chart
-        ctx.strokeStyle = '#fbbf24';
+        // Draw line chart; yellow is not seen on a light background
+        const colour = document.body.classList.contains('light-theme') ? '#d97706' : '#fbbf24';
+        ctx.strokeStyle = colour;
         ctx.lineWidth = 2;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
@@ -929,7 +930,7 @@ extendClass(CubeTimer, class {
         ctx.stroke();
 
         // Draw points
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = colour;
         validSolves.forEach((value, index) => {
             const x = (width / (validSolves.length - 1)) * index;
             const y = height - ((value - min) / range) * height * 0.8 - height * 0.1;

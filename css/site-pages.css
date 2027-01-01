@@ -61,11 +61,12 @@ html:not([data-section="home"]) .site-nav { position: fixed; z-index: 955; }
 [data-section="algs"] .site-tabs [data-go="algs"],
 [data-section="bluetooth"] .site-tabs [data-go="bluetooth"],
 [data-section="about"] .site-tabs [data-go="about"] { background: color-mix(in srgb, var(--accent-primary) 16%, transparent); color: var(--accent-primary); }
-body.light-theme:not(.custom-active) .site-tabs [aria-current] { color: #1769b5; }
+body.light-theme { --accent-text: color-mix(in srgb, var(--accent-primary) 58%, #0b1526); } /* small letters in the accent colour */
+body.light-theme .site-tabs [aria-current] { color: var(--accent-text); }
 .site-language { display: flex; align-items: center; margin-left: 0.5rem; padding-left: 0.5rem; color: var(--text-muted); font: 700 0.84rem/1.4 var(--font-ui); }
 .site-tabs .site-language :is(a, b) { display: inline-flex; align-items: center; height: var(--tabs-height); padding: 0 0.4rem; font: inherit; }
 .site-language b { color: var(--accent-primary); }
-body.light-theme:not(.custom-active) .site-language b { color: #1769b5; }
+body.light-theme .site-language b { color: var(--accent-text); }
 [data-tabs="short"] .site-tabs a { padding: 0 0.7rem; }
 [data-tabs="tight"] .site-tabs a { padding: 0 0.5rem; font-size: 0.88rem; }
 [data-tabs="tight"] .site-tabs { gap: 0; }

@@ -371,7 +371,7 @@ body.light-theme :is(#statBestSingle, #sessionBest) { color: #15803d; }
 
 .session-switch-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
 .session-switch-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.session-switch-puzzle { flex: none; color: var(--accent-primary); }
+.session-switch-puzzle { flex: none; color: var(--accent-text, var(--accent-primary)); }
 .session-switch-btn .icon-caret-down { width: 0.9em; height: 0.9em; opacity: 0.7; }
 
 /* ===== Small menus, "Undo" ===== */

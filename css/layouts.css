@@ -512,10 +512,7 @@ body[data-layout="minimal"] .control-btn {
 /* ───────────────────────── Studio ───────────────────────── */
 body[data-layout="studio"] #timerBox:not(.holding, .ready) {
     border-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
-    background:
-        radial-gradient(90% 75% at 50% 108%, color-mix(in srgb, var(--accent-primary) 34%, transparent), transparent 72%),
-        radial-gradient(60% 55% at 12% -8%, color-mix(in srgb, var(--accent-secondary) 26%, transparent), transparent 75%),
-        var(--bg-card);
+    background: var(--bg-card);
     box-shadow: var(--shadow-md);
 }
 
@@ -546,9 +543,7 @@ body[data-layout="studio"] .timer-hold-progress {
         padding: 14px 0;
         border: 1px solid color-mix(in srgb, var(--accent-primary) 16%, transparent);
         border-radius: 30px;
-        background:
-            linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 20%, transparent), color-mix(in srgb, var(--accent-secondary) 14%, transparent)),
-            var(--bg-card);
+        background: var(--bg-card);
         box-shadow: var(--shadow-md);
     }
 
@@ -648,8 +643,8 @@ body[data-layout="studio"] .timer-hold-progress {
 
 /* ───────────────────────── Tiles ───────────────────────── */
 body[data-layout="tiles"] {
-    --tile: color-mix(in srgb, var(--text-muted) 15%, var(--bg-secondary));
-    --tile-accent: color-mix(in srgb, var(--accent-primary) 24%, var(--bg-secondary));
+    --tile: color-mix(in srgb, var(--bg-tint, var(--text-muted)) 15%, var(--bg-secondary));
+    --tile-accent: color-mix(in srgb, var(--bg-tint, var(--accent-primary)) 24%, var(--bg-secondary));
     --tile-violet: color-mix(in srgb, var(--accent-secondary) 24%, var(--bg-secondary));
     --tile-green: color-mix(in srgb, #22c55e 21%, var(--bg-secondary));
     --tile-amber: color-mix(in srgb, #f59e0b 22%, var(--bg-secondary));
@@ -680,8 +675,8 @@ body[data-layout="tiles"] .average-value {
 
 /* The box itself takes the colour: orange while held, green when ready */
 body[data-layout="tiles"] #timerBox {
-    --timer-tile: var(--accent-primary);
-    --timer-tile-end: var(--accent-secondary);
+    --timer-tile: var(--bg-tint, var(--accent-primary));
+    --timer-tile-end: var(--bg-tint, var(--accent-secondary));
     border: 0;
     background: linear-gradient(135deg,
         color-mix(in srgb, var(--timer-tile) 46%, var(--bg-secondary)),
@@ -883,8 +878,8 @@ body[data-layout="tiles"] .solve-item {
 body[data-layout="arena"] #timerBox {
     border-width: 4px 0 0;
     background:
-        repeating-linear-gradient(115deg, transparent 0 26px, color-mix(in srgb, var(--accent-primary) 4%, transparent) 26px 52px),
-        linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 13%, var(--bg-secondary)), var(--bg-secondary) 55%);
+        repeating-linear-gradient(115deg, transparent 0 26px, color-mix(in srgb, var(--bg-tint, var(--accent-primary)) 4%, transparent) 26px 52px),
+        var(--timer-back, linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 13%, var(--bg-secondary)), var(--bg-secondary) 55%));
 }
 
 body[data-layout="arena"] #timerBox:not(.holding, .ready) {
@@ -911,7 +906,7 @@ body[data-layout="arena"] .scramble-section {
     border: 0;
     border-left: 3px solid color-mix(in srgb, var(--accent-primary) 65%, transparent);
     border-radius: 0;
-    background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+    background: var(--arena-panel, color-mix(in srgb, var(--bg-secondary) 88%, transparent));
     box-shadow: none;
 }
 
@@ -1169,9 +1164,7 @@ body[data-layout="arena"] .control-btn {
         padding: 0 8px;
         border: 1px solid color-mix(in srgb, var(--accent-primary) 24%, transparent);
         border-radius: 31px;
-        background:
-            linear-gradient(100deg, color-mix(in srgb, var(--accent-primary) 24%, transparent), color-mix(in srgb, var(--accent-secondary) 20%, transparent)),
-            color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+        background: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
         box-shadow: var(--shadow-lg);
     }
 
