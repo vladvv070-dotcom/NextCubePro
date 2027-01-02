@@ -17,10 +17,10 @@ extendClass(CubeTimer, class {
         const results = solves.map(CubeStats.result);
         // A long history is drawn in parts, the next one when the list is scrolled
         this._historyLimit = Math.max(this._historyLimit || 0, 150);
-        // Only the solves whose note has the searched words
+        // Only the solves whose note or marks have the searched words
         const query = (this._noteQuery || '').trim().toLowerCase();
-        const rows = solves.map((_, index) => index).filter(index => !query || (solves[index].note || '').toLowerCase().includes(query));
-        DOM('solveNoteSearch').classList.toggle('hidden', !query && !solves.some(solve => solve.note));
+        const rows = solves.map((_, index) => index).filter(index => !query || `${(solves[index].note || '').toLowerCase()} ${SolveTags.words(solves[index])}`.includes(query));
+        DOM('solveNoteSearch').classList.toggle('hidden', !query && !solves.some(solve => solve.note || solve.tags?.length));
         this._history = { session, rows, subsessionOf, labelled: new Set(), averages: [5, 12, 100].map(count => CubeStats.rolling(results, count)), drawn: 0 };
         const known = new Set(solves.map(solve => String(solve.id)));
         this._selectedSolves = new Set([...(this._selectedSolves || [])].filter(id => known.has(id)));
@@ -61,6 +61,7 @@ extendClass(CubeTimer, class {
                 <td>
                     <span class="solve-scramble">${escapeHtml(solve.scramble) || '–'}</span>
                     ${solve.note ? `<span class="solve-note">${uiIcon('pencil-line')}${escapeHtml(solve.note)}</span>` : ''}
+                    ${solve.tags?.length ? `<span class="solve-tag-labels">${SolveTags.labels(solve)}</span>` : ''}
                     <div class="solve-actions">
                         <button class="solve-action-btn penalty" data-action="penalty">+2</button>
                         <button class="solve-action-btn dnf" data-action="dnf">DNF</button>
@@ -224,6 +225,7 @@ extendClass(CubeTimer, class {
         DOM('solveCardNet').classList.toggle('hidden', !picture);
 
         AnalysisWindow.renderCard(solve);
+        SolveTags.renderCard(solve, session);
 
         const ss = (session.subsessions || []).find(item => item.solveIds.includes(solve.id));
         const locked = this._isSolveHonestLocked(session, solve);

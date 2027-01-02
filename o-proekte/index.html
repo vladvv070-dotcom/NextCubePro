@@ -101,6 +101,7 @@
     <link rel="stylesheet" href="css/tablet.css?v=0d6a1690cb">
     <link rel="stylesheet" href="css/analysis.css?v=91413cda6c">
     <link rel="stylesheet" href="css/live-cube.css?v=d585398ba2">
+    <link rel="stylesheet" href="css/solve-tags.css?v=a284fafade">
     <link rel="stylesheet" href="css/camera.css?v=d3f621d2d2">
     <link rel="stylesheet" href="css/competition.css?v=901a6b7cf5">
     <link rel="stylesheet" href="css/site-pages.css?v=2587b8bfee">
@@ -588,7 +589,7 @@
                     <a class="site-footer-language" data-language href="en/about/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.49.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -628,6 +629,14 @@
                     <button class="new-session-btn cancel" id="bluetoothSolved" type="button" data-tr="btSolved">Мой куб собран</button>
                 </div>
             </div>
+            <div class="bt-voice">
+                <div class="setting-info">
+                    <div class="setting-label-new" data-tr="cvTitle">Не глядя на экран</div>
+                    <div class="setting-description" data-tr="cvText">Голос скажет, что скрамбл верный, назовёт время и предупредит, если куб отключился. Пока куб подключён, экран сам не погаснет. Не блокируйте телефон кнопкой: сайт остановится.</div>
+                </div>
+                <button class="toggle-switch toggle-switch--noshrink" id="cubeVoiceToggle" type="button" role="switch" data-tr-attr="aria-label:cvTitle" aria-label="Не глядя на экран"><span class="toggle-slider"></span></button>
+                <p class="bt-message hidden" id="cubeVoiceNote" role="alert"></p>
+            </div>
             <button class="new-session-btn cancel bt-sample" id="liveCubeFromDevices" type="button" data-tr="lcShow">Посмотреть живой 3D-куб</button>
             <button class="new-session-btn cancel bt-sample" type="button" data-analysis-sample data-tr="saShowSample">Посмотреть пример разбора</button>
         </div>
@@ -653,7 +662,7 @@
                     <a class="site-footer-language" data-language href="en/about/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.49.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -721,7 +730,7 @@
                     <a class="site-footer-language" data-language href="en/about/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.49.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -756,7 +765,7 @@
                     <a class="site-footer-language" data-language href="en/about/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.49.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -892,6 +901,7 @@
                         <button class="bluetooth-chip solve-splits hidden" id="solveSplits" type="button" data-tr-attr="title:saOpen" title="Разбор сборки"></button>
                     </div>
                     <div class="target-time-goal-label" id="targetTimeGoalLabel"></div>
+                    <div class="solve-tags hidden" id="solveTags" role="group" data-tr-attr="aria-label:tagsAsk" aria-label="Была ошибка?"><span data-tr="tagsAsk">Была ошибка?</span><div class="solve-tags-list"></div></div>
                     <div class="timer-hold-progress" aria-hidden="true"></div>
                 </div>
                 <div class="commentary-text" id="commentaryText">Давай покажем, на что способен!</div>
@@ -956,7 +966,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.48.0</div>
+            <div class="version-display">2.49.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -1070,6 +1080,18 @@
                                 <div class="toggle-switch" id="voiceInspectionToggle">
                                     <div class="toggle-slider"></div>
                                 </div>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label-new" data-tr="tagsToggle">Спрашивать об ошибках</div>
+                                    <div class="setting-description" data-tr="tagsToggleDesc">После сборки под временем появляются маленькие кнопки: крест, F2L, OLL и другие. Одно нажатие, и статистика покажет, сколько секунд стоит каждая ошибка. Можно не отвечать и просто начать следующую сборку.</div>
+                                </div>
+                                <button class="toggle-switch toggle-switch--noshrink" id="solveTagsToggle" type="button" role="switch" data-tr-attr="aria-label:tagsToggle" aria-label="Спрашивать об ошибках">
+                                    <span class="toggle-slider"></span>
+                                </button>
                             </div>
                         </section>
 
@@ -1706,6 +1728,7 @@
                     <button type="button" role="tab" class="window-tab active" data-stats-tab="overview" data-tr="statsOverview">Обзор</button>
                     <button type="button" role="tab" class="window-tab" data-stats-tab="charts" data-tr="statsCharts">Графики</button>
                     <button type="button" role="tab" class="window-tab" data-stats-tab="stages" data-tr="saStages">Этапы</button>
+                    <button type="button" role="tab" class="window-tab" data-stats-tab="mistakes" data-tr="tagsTab">Ошибки</button>
                     <button type="button" role="tab" class="window-tab" data-stats-tab="subsessions" data-tr="subsessionsTitle">Подсессии</button>
                 </div>
                 <div class="stats-filters">
@@ -1871,6 +1894,11 @@
                     </div>
                 </div>
 
+                <div class="hidden" data-stats-page="mistakes">
+                    <p class="window-empty" id="tagsEmpty" data-tr="tagsEmpty">Здесь будет видно, сколько секунд отнимает каждая ошибка. После сборки нажмите под временем кнопку с её названием. Если всё прошло хорошо, ничего не нажимайте.</p>
+                    <div id="tagsBody" class="hidden"></div>
+                </div>
+
                 <div class="hidden" data-stats-page="subsessions">
                     <p class="window-empty" id="subsessionsEmpty" data-tr="subsessionsEmpty">В этой сессии пока нет подсессий. Открой историю сборок, нажми «Выбрать», отметь две сборки или больше и собери из них подсессию.</p>
                     <div class="additional-stats">
@@ -1994,6 +2022,10 @@
                 <button class="new-session-btn create" type="button" data-tr="saOpen">Разбор сборки</button>
             </div>
             <p class="solve-card-note hidden" id="solveCardNote"></p>
+            <div class="solve-card-comment">
+                <span class="new-session-label" data-tr="tagsCard">Метки</span>
+                <div class="solve-card-tags" id="solveCardTags"></div>
+            </div>
             <div class="solve-card-comment">
                 <label class="new-session-label" for="solveCardComment" data-tr="solveNote">Заметка</label>
                 <input class="new-session-input" type="text" id="solveCardComment" maxlength="200" autocomplete="off" enterkeyhint="done" data-tr-attr="placeholder:solveNotePlaceholder" placeholder="Например, PLL skip или новый куб">
@@ -2626,9 +2658,9 @@
     <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
     <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
     <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
-    <script type="text/plain" data-start src="js/core/translations.js?v=d9fcf45d9e"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=8ae99084cc"></script>
     <script type="text/plain" data-start src="js/core/windows.js?v=dd7283ea23"></script>
-    <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
+    <script type="text/plain" data-start src="js/core/keep-awake.js?v=49e6aff964"></script>
     <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
     <script type="text/plain" data-start src="js/bluetooth/cube-tracker.js?v=1365e63c55"></script>
     <script type="text/plain" data-start src="js/bluetooth/smart-timers.js?v=d6c7695e74"></script>
@@ -2636,15 +2668,16 @@
     <script type="text/plain" data-start src="js/bluetooth/solve-replay.js?v=8724d7a122"></script>
     <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
     <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=956c09daaf"></script>
-    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=598d30dfe9"></script>
+    <script type="text/plain" data-start src="js/bluetooth/cube-voice.js?v=872c7c97ae"></script>
+    <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=13bafb935e"></script>
     <script type="text/plain" data-start src="js/camera/camera-switch.js?v=89055e6cad"></script>
     <script type="text/plain" data-start src="js/cloud/sync.js?v=91e8251812"></script>
     <script type="text/plain" data-start src="js/settings/backgrounds-data.js?v=5cc9fa1325"></script>
-    <script type="text/plain" data-start src="js/settings/settings-manager.js?v=5703ab45c4"></script>
+    <script type="text/plain" data-start src="js/settings/settings-manager.js?v=d17e604db4"></script>
     <script type="text/plain" data-start src="js/settings/settings-appearance.js?v=7c6c4b941e"></script>
     <script type="text/plain" data-start src="js/settings/settings-layout.js?v=8aad3a6b77"></script>
     <script type="text/plain" data-start src="js/settings/settings-phrases.js?v=74e9a6c81f"></script>
-    <script type="text/plain" data-start src="js/settings/settings-sounds.js?v=09a265b83d"></script>
+    <script type="text/plain" data-start src="js/settings/settings-sounds.js?v=8a892aa391"></script>
     <script type="text/plain" data-start src="js/progression/daily-tasks.js?v=3b36de9204"></script>
     <script type="text/plain" data-start src="js/progression/achievements.js?v=6aee3a6e0b"></script>
     <script type="text/plain" data-start src="js/progression/progression-data.js?v=b0da9316f1"></script>
@@ -2673,21 +2706,22 @@
     <script type="text/plain" data-start src="js/timer/commentary-system.js?v=446738cb61"></script>
     <script type="text/plain" data-start src="js/timer/scrambles.js?v=87cb0100df"></script>
     <script type="text/plain" data-start src="js/timer/scramble-net.js?v=0e3a4e447b"></script>
-    <script type="text/plain" data-start src="js/timer/cube-timer.js?v=a231d4c869"></script>
-    <script type="text/plain" data-start src="js/timer/timer-run.js?v=506cf0bd7b"></script>
+    <script type="text/plain" data-start src="js/timer/solve-tags.js?v=1308ee667f"></script>
+    <script type="text/plain" data-start src="js/timer/cube-timer.js?v=42d9cbb87e"></script>
+    <script type="text/plain" data-start src="js/timer/timer-run.js?v=1e1919d397"></script>
     <script type="text/plain" data-start src="js/timer/competition.js?v=acf8ecc106"></script>
     <script type="text/plain" data-start src="js/timer/timer-modes.js?v=83298c9808"></script>
-    <script type="text/plain" data-start src="js/timer/timer-solves.js?v=0f3ac6c11f"></script>
-    <script type="text/plain" data-start src="js/timer/timer-sessions.js?v=4cc981d388"></script>
-    <script type="text/plain" data-start src="js/timer/timer-history.js?v=b653eab680"></script>
-    <script type="text/plain" data-start src="js/timer/timer-statistics.js?v=38299f51ea"></script>
+    <script type="text/plain" data-start src="js/timer/timer-solves.js?v=841e8a27aa"></script>
+    <script type="text/plain" data-start src="js/timer/timer-sessions.js?v=0bc5ad2fde"></script>
+    <script type="text/plain" data-start src="js/timer/timer-history.js?v=a9aa31b2d7"></script>
+    <script type="text/plain" data-start src="js/timer/timer-statistics.js?v=aa7267f5b7"></script>
     <script type="text/plain" data-start src="js/timer/timer-streak.js?v=dec589688d"></script>
     <script type="text/plain" data-start src="js/timer/timer-share-image.js?v=492e69ef46"></script>
-    <script type="text/plain" data-start src="js/timer/timer-import-export.js?v=0d0ec9816c"></script>
+    <script type="text/plain" data-start src="js/timer/timer-import-export.js?v=21dc2310a9"></script>
     <script type="text/plain" data-start src="js/timer/auto-save.js?v=40f3c04b70"></script>
     <script type="text/plain" data-start src="js/cloud/account-ui.js?v=ee006de83f"></script>
     <script type="text/plain" data-start src="js/cloud/sync-indicator.js?v=24bde37c24"></script>
-    <script type="text/plain" data-start src="js/core/hotkeys.js?v=6436bc897d"></script>
+    <script type="text/plain" data-start src="js/core/hotkeys.js?v=b869623aa4"></script>
     <script type="text/plain" data-start src="js/algs/algs-database.js?v=1ca4ffcecc"></script>
     <script type="text/plain" data-start src="js/algs/algs-tables.js?v=9158052cd6"></script>
     <script type="text/plain" data-start src="js/core/site-pages.js?v=8e84a044a2"></script>

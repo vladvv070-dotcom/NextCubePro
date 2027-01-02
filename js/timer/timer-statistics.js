@@ -81,6 +81,8 @@ extendClass(CubeTimer, class {
             this.renderDisciplinePie();
         } else if (this._statsTab === 'stages') {
             AnalysisWindow.renderStats(this._statSolves);
+        } else if (this._statsTab === 'mistakes') {
+            SolveTags.renderStats(this._statSolves);
         } else {
             this.renderSubsessionStats();
             this.renderSubsessionPie();

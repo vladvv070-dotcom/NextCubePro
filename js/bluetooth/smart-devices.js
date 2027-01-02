@@ -90,7 +90,11 @@ const SmartDevices = (() => {
 
     function onCube(event) {
         if (event.type === 'GYRO') return LiveCube.gyro(event.quaternion);
-        if (event.type === 'BATTERY') { devices.cube.battery = event.batteryLevel; return render(); }
+        if (event.type === 'BATTERY') {
+            devices.cube.battery = event.batteryLevel;
+            CubeVoice.battery(event.batteryLevel);
+            return render();
+        }
         if (event.type === 'DISCONNECT') return gone('cube');
         if (event.type === 'MOVE') return onTurn(event);
         if (event.type !== 'FACELETS') return;
@@ -166,12 +170,15 @@ const SmartDevices = (() => {
         turns = null;
         const was = ready;
         ready = cubeFits() && tracker.isScrambled;
+        if (ready && !was) CubeVoice.ready();
+        else if (cubeFits() && !ready) CubeVoice.scrambling(tracker.fix.length, tracker.done > 1);
         if (ready && !was && withInspection() && !timer.isInspecting && free()) timer.startInspection();
         render();
     }
 
     // The scramble on the page has changed (null: a new one is being made)
     function onScramble() {
+        CubeVoice.scrambling(0);
         ready = false;
         if (!timer.currentScramble) lost = null; // the message was seen long enough
         tracker?.setScramble(cubeFits() ? timer.currentScramble : null);
@@ -246,6 +253,7 @@ const SmartDevices = (() => {
                 AppStorage.setJSON(KNOWN, { ...AppStorage.getJSON(KNOWN), [kind]: device.name });
             }
             showStep(kind, 'done', devices[kind]?.name);
+            if (devices[kind]) CubeVoice.connected(kind);
             // Back to where the person came from, unless the window was closed or "Stay here" was pressed
             const own = step;
             setTimeout(() => {
@@ -322,12 +330,14 @@ const SmartDevices = (() => {
 
     function disconnect(kind) {
         Promise.resolve(forget(kind)?.link.disconnect()).catch(() => {});
+        CubeVoice.released();
         render();
     }
 
     function gone(kind) {
         if (!devices[kind]) return;
         lost = forget(kind).name;
+        CubeVoice.lost(kind);
         render();
     }
 

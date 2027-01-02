@@ -73,21 +73,30 @@ extendClass(SettingsManager, class {
 
     // Speaks "8 seconds" / "12 seconds" during inspection, matching how a real
     // WCA judge calls out elapsed time. Respects both the master Sound Effects
-    // toggle and its own dedicated Voice Warnings toggle.
+    // toggle and its own dedicated Voice Warnings toggle; a smart cube used by
+    // voice needs them anyway.
     speakInspectionWarning(secondsElapsed) {
-        if (!this.settings.sounds || !this.settings.voiceInspectionEnabled) return;
-        if (!('speechSynthesis' in window)) return;
+        if (!(this.settings.sounds && this.settings.voiceInspectionEnabled) && !CubeVoice.active()) return;
+        this.speak(isRu() ? `${secondsElapsed} секунд` : `${secondsElapsed} seconds`);
+    }
 
-        const lang = this.settings.language || 'en';
-        const isRuLang = lang === 'ru';
-        const text = isRuLang ? `${secondsElapsed} секунд` : `${secondsElapsed} seconds`;
+    // Is there a voice for the language of the site? True as long as it is not known.
+    hasVoice() {
+        const voices = window.speechSynthesis?.getVoices() || [];
+        return !voices.length || voices.some(voice => voice.lang.toLowerCase().startsWith(getLang()));
+    }
+
+    // Says a text aloud; what was being said before is cut off.
+    speak(text, { quiet = false } = {}) {
+        if (!('speechSynthesis' in window)) return;
+        const isRuLang = isRu();
 
         const speakNow = () => {
             try {
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.lang = isRuLang ? 'ru-RU' : 'en-US';
                 utterance.rate = 1.05;
-                utterance.volume = 1;
+                utterance.volume = quiet ? 0 : 1;
                 window.speechSynthesis.speak(utterance);
             } catch (e) {
                 // Some browser/WebView engines expose `speechSynthesis` without
@@ -130,9 +139,10 @@ extendClass(SettingsManager, class {
         // the new utterance getting silently dropped in some engines. A tiny
         // delay after cancelling gives the engine time to actually clear
         // before we queue the next one.
+        clearTimeout(this._speakLater);
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
             window.speechSynthesis.cancel();
-            setTimeout(trySpeak, 50);
+            this._speakLater = setTimeout(trySpeak, 50);
         } else {
             trySpeak();
         }

@@ -100,7 +100,7 @@ extendClass(CubeTimer, class {
         if (time === null && !dnf) return null;
         const now = Date.now(), timestamp = solve.timestamp > 0 && Number.isFinite(solve.timestamp) ? solve.timestamp : now;
         const text = value => typeof value === 'string' ? value : '';
-        const turns = SolveAnalysis.unpack(solve.turns) ? solve.turns : '';
+        const turns = SolveAnalysis.unpack(solve.turns) ? solve.turns : '', tags = SolveTags.clean(solve.tags);
         return {
             id: /^[\w.:-]{1,100}$/.test(text(solve.id)) ? solve.id : `s_imp_${timestamp}_${Math.random().toString(36).slice(2, 7)}`,
             time: time ?? 0,
@@ -111,6 +111,7 @@ extendClass(CubeTimer, class {
             dnf,
             ...(typeof solve.targetMet === 'boolean' && { targetMet: solve.targetMet }),
             ...this._importNote(solve.note),
+            ...(tags.length && { tags }),
             ...(/^r_\d+_(ao5|mo3|bo3)$/.test(text(solve.round)) && { round: solve.round }),
             ...(solve.camera === true && { camera: true }),
             ...(turns && { turns })
@@ -811,7 +812,7 @@ extendClass(CubeTimer, class {
                 return [
                     [penalty, Math.round(s.time * 1000)],
                     s.scramble || '',
-                    s.note || '',
+                    SolveTags.withNote(s),
                     Math.round((s.timestamp || Date.now()) / 1000),
                     ...(s.turns ? [[SolveAnalysis.toCstimer(s.turns), '333']] : [])
                 ];
@@ -856,7 +857,7 @@ extendClass(CubeTimer, class {
                     ended_at: ts + Math.round(s.time * 1000),
                     dnf: !!s.dnf,
                     plus_two: !!s.penalty,
-                    notes: s.note || '',
+                    notes: SolveTags.withNote(s),
                     trainer_name: null,
                     created_at: new Date(ts).toISOString(),
                     from_timer: true,
@@ -889,7 +890,7 @@ extendClass(CubeTimer, class {
                 const timeMs = Math.round((s.time + (s.penalty || 0)) * 1000);
                 const penaltyCode = s.dnf ? 2 : (s.penalty ? 1 : 0);
                 const ts = s.timestamp || Date.now();
-                out += `"${puzzle}";"${session.name.replace(/"/g, '""')}";"${timeMs}";"${ts}";"${(s.scramble || '').replace(/"/g, '""')}";"${penaltyCode}";"${(s.note || '').replace(/"/g, '""')}"\n`;
+                out += `"${puzzle}";"${session.name.replace(/"/g, '""')}";"${timeMs}";"${ts}";"${(s.scramble || '').replace(/"/g, '""')}";"${penaltyCode}";"${SolveTags.withNote(s).replace(/"/g, '""')}"\n`;
             }
         }
 

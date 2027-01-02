@@ -454,7 +454,8 @@ extendClass(CubeTimer, class {
             const scramble = `"${String(solve.scramble || '').replace(/"/g, '""')}"`;
 
             // A table program must not take a note like "=1+1" for a formula
-            const note = solve.note ? `"${solve.note.replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""')}"` : '';
+            const words = SolveTags.withNote(solve);
+            const note = words ? `"${words.replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""')}"` : '';
 
             csv += `${solveNum},${finalTime},${rawTime},${penalty},${scramble},${timestamp},${note}\n`;
         });

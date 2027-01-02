@@ -446,6 +446,11 @@ class HotkeyManager {
                 window.timer?.addPenalty();
                 return;
             }
+            // What went wrong: the marks under the digits
+            if (/^[1-9]$/.test(key) && SolveTags.press(Number(key))) {
+                e.preventDefault();
+                return;
+            }
             if (letter === 'e') {
                 e.preventDefault();
                 window.timer?.editSolve();

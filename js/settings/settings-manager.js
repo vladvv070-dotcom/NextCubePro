@@ -39,6 +39,9 @@ class SettingsManager {
             autoExportEnabled: false,
             autoExportEvery: 10,      // export every N solves
             autoExportFormat: 'firecube',
+            solveTags: true,          // what went wrong: asked after a solve (timer/solve-tags.js)
+            ownTags: [],              // own marks, "#text"
+            cubeVoice: false,         // a smart cube without looking at the screen (bluetooth/cube-voice.js)
             voiceInspectionEnabled: false, // speaks "8 seconds"/"12 seconds" during inspection, like a WCA judge
             commentaryLanguage: null // null = follow UI language; 'ru'/'en' = pinned independent of it
         };

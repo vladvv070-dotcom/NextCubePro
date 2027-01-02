@@ -287,6 +287,7 @@ class CubeTimer {
     }
 
     updateUI() {
+        SolveTags.render();
         // Update last 5 solves
         const last5 = this.solves.slice(0, 5);
         const solvesHTML = [];

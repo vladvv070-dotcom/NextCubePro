@@ -93,6 +93,7 @@ extendClass(CubeTimer, class {
         this.timerDisplay.classList.add('running');
         this.hideNewBestIndicator();
         AnalysisWindow.forget();
+        SolveTags.forget();
         document.addEventListener('touchstart', this._stopOnAnyTouch, { capture: true, passive: false });
 
         // Reset Target Time beeper state for the new solve
@@ -129,6 +130,7 @@ extendClass(CubeTimer, class {
     startInspection(at = performance.now()) {
         this.isInspecting = true;
         KeepAwake.solve(true);
+        SolveTags.forget();
         this._inspectionStartedAt = at;
         this._inspectionCalled = 0;
         this._solveScramble = this.currentScramble;
@@ -206,6 +208,8 @@ extendClass(CubeTimer, class {
         this._startPenalty = null;
         if (turns) AnalysisWindow.solved(solve);
         CameraSwitch.solved(solve);
+        SolveTags.solved(solve);
+        CubeVoice.solved(solve, this.previousBest !== null && CubeStats.result(solve) < this.previousBest);
 
         // Target Time: flash the timer green (goal met) or red (goal missed)
         this.timerDisplay.classList.remove('target-met', 'target-missed');

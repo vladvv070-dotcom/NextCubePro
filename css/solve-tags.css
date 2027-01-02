@@ -1,0 +1,58 @@
+/* ============================================================
+   Next Cube Pro -- marks of solves and the voice of the smart cube
+   ============================================================ */
+
+.tag-chip { --tag: #fb7185; min-height: 34px; padding: 0.3rem 0.75rem; border: 1px solid var(--window-line-strong, rgba(120, 130, 160, 0.35)); border-radius: 999px; background: var(--window-field, rgba(120, 130, 160, 0.1)); color: var(--text-secondary); font: 600 0.84rem/1.2 var(--font-ui); white-space: nowrap; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.tag-chip.is-luck { --tag: #34d399; }
+.tag-chip:hover { border-color: var(--tag); color: var(--text-primary); }
+.tag-chip[aria-pressed="true"] { border-color: var(--tag); background: color-mix(in srgb, var(--tag) 20%, transparent); color: var(--text-primary); }
+.tag-chip:focus-visible, .tag-remove:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.tag-chip.is-new { border-style: dashed; }
+
+/* ===== Under the digits ===== */
+.solve-tags { position: absolute; z-index: 3; right: 0.5rem; bottom: 0.7rem; left: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 0.6rem; color: var(--text-secondary); font: 600 0.84rem var(--font-ui); pointer-events: none; animation: solve-tags-in 0.25s ease-out; }
+.solve-tags.hidden, .solve-focus-mode .solve-tags { display: none; }
+.solve-tags-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+.solve-tags button { pointer-events: auto; }
+#timerBox:has(.solve-tags:not(.hidden)) :is(.timer-hint, .target-time-goal-label) { visibility: hidden; }
+@keyframes solve-tags-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ===== The card of a solve, the history ===== */
+.solve-card-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tag-own { display: inline-flex; align-items: center; }
+.tag-own .tag-chip { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+.tag-remove { width: 30px; height: 34px; padding: 0; border: 0; background: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; }
+.tag-remove:hover { color: var(--text-primary); }
+.solve-tag-labels { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.3rem; }
+.tag-label { --tag: #fb7185; padding: 0.1rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--tag) 16%, transparent); color: var(--text-primary); font: 600 0.72rem/1.5 var(--font-ui); }
+.tag-label.is-luck { --tag: #34d399; }
+
+/* ===== Statistics ===== */
+#tagsBody > * + * { margin-top: 1rem; }
+#tagsBody .is-better .stat-card-value { color: #34d399; }
+body.light-theme #tagsBody .is-better .stat-card-value { color: #047857; }
+#tagsBody .stats-summary { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+.tags-advice { color: var(--text-primary); font-weight: 600; }
+.tag-row { --tag: #fb7185; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.35rem 0.8rem; padding: 0.7rem 0; border-bottom: 1px solid var(--window-line); color: var(--text-primary); font: 500 0.92rem var(--font-ui); font-variant-numeric: tabular-nums; }
+.tag-row.is-luck { --tag: #34d399; }
+.tag-row:last-child { border-bottom: 0; }
+.tag-row > b { overflow-wrap: anywhere; }
+.tag-row small { color: var(--text-muted); font-size: 0.8rem; }
+.tag-row > strong { text-align: right; font: 700 1.1rem var(--font-digits); }
+.tag-row > i { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 3px; background: var(--window-field); }
+.tag-row > i u { display: block; height: 100%; border-radius: 3px; background: var(--tag); }
+.tag-row > small:last-child { text-align: right; }
+
+/* ===== The switch of the voice ===== */
+.bt-voice { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.4rem 1rem; margin-top: 0.9rem; padding: 0.8rem; border: 1px solid var(--window-line); border-radius: var(--border-radius-sm); background: var(--window-field); }
+.bt-voice .setting-description { margin-top: 0.25rem; }
+.bt-voice .toggle-switch { padding: 0; border: 0; }
+.bt-voice .bt-message { grid-column: 1 / -1; margin: 0.2rem 0 0; }
+
+@media (max-width: 760px) {
+    .solve-tags { right: 0.25rem; bottom: 0.45rem; left: 0.25rem; gap: 0.25rem; }
+    .solve-tags > span { width: 100%; font-size: 0.72rem; line-height: 1; text-align: center; }
+    .solve-tags-list { gap: 0.25rem; }
+    .solve-tags .tag-chip { min-height: 36px; padding-inline: 0.65rem; font-size: 0.8rem; }
+    .window-tabs:has([data-stats-tab="mistakes"]) .window-tab { padding-inline: 0.25rem; font-size: 0.78rem; }
+}

@@ -52,7 +52,9 @@ extendClass(CubeTimer, class {
 
     // Inspection expired (WCA mode): the attempt is a DNF.
     saveSolveDNF() {
-        this._storeSolve(this._newSolve({ dnf: true }));
+        const solve = this._newSolve({ dnf: true });
+        this._storeSolve(solve);
+        CubeVoice.solved(solve, false);
         this.timerDisplay.textContent = 'DNF';
         this.updateUI();
 
