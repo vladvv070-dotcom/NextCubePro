@@ -45,7 +45,7 @@ extendClass(CubeTimer, class {
             penalty: null,
             dnf: false,
             ...Competition.tag(),
-            ...(camera && { camera: true }), // measured by a camera: not for the leaderboard
+            ...(camera && { camera: true }), // measured by a camera: shown with its icon
             ...fields
         };
     }
