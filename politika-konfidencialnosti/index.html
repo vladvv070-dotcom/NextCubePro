@@ -90,7 +90,7 @@
     <link rel="stylesheet" href="css/mobile.css?v=b2be4ba6fb">
     <link rel="stylesheet" href="css/account.css?v=0f7954c9eb">
     <link rel="stylesheet" href="css/progression.css?v=e315749f2b">
-    <link rel="stylesheet" href="css/skins.css?v=659cf6e937">
+    <link rel="stylesheet" href="css/skins.css?v=1da930cdf4">
     <link rel="stylesheet" href="css/items-shop.css?v=ace6c9aa8b">
     <link rel="stylesheet" href="css/effects.css?v=50a3aa3ea2">
     <link rel="stylesheet" href="css/streak-rewards.css?v=11853b1a84">
@@ -117,7 +117,7 @@
           "name": "Политика конфиденциальности",
           "description": "Какие данные хранит Next Cube Pro и зачем: сборки, аккаунт, таблица лидеров, камера. Где они лежат, как их удалить и куда написать с вопросом.",
           "inLanguage": "ru",
-          "dateModified": "2027-01-01",
+          "dateModified": "2027-01-02",
           "primaryImageOfPage": "https://nextcubepro.com/images/share-ru.jpg",
           "isPartOf": {
             "@type": "WebSite",
@@ -588,7 +588,7 @@
                     <a class="site-footer-language" data-language href="en/privacy-policy/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -653,7 +653,7 @@
                     <a class="site-footer-language" data-language href="en/privacy-policy/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -688,7 +688,7 @@
                     <a class="site-footer-language" data-language href="en/privacy-policy/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -760,7 +760,7 @@
                     <a class="site-footer-language" data-language href="en/privacy-policy/" hreflang="en" lang="en">English</a>
                 </div>
             </div>
-            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.47.2 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-01">1 января 2027</time></small>
+            <small>© 2027 Next Cube Pro · <span data-tr="siteVersion">Версия</span> 2.48.0 · <span data-tr="siteUpdated">Обновлено</span> <time datetime="2027-01-02">2 января 2027</time></small>
         </footer>
     </section>
 
@@ -960,7 +960,7 @@
             <div class="auth-buttons">
                 <button class="export-btn auth-profile-btn" id="authBtn"><span class="auth-profile-icon"><span class="ui-icon icon-user-circle" aria-hidden="true"></span></span><span class="auth-profile-copy"><strong>Log in</strong><small class="hidden"></small></span></button>
             </div>
-            <div class="version-display">2.47.2</div>
+            <div class="version-display">2.48.0</div>
         </div>
 
         <!-- Hidden: the scripts still write to it, no longer shown -->
@@ -1587,13 +1587,9 @@
                         <div role="heading" aria-level="3" class="section-title" id="shopSkinsTitle">Скины</div>
                         <div class="window-tabs skin-kinds" id="shopSkinsKinds">
                             <button type="button" class="window-tab active" data-skin-kind="digits" data-tr="shopSkinsDigits">Цифры таймера</button>
-                            <button type="button" class="window-tab" data-skin-kind="cube"><span data-tr="shopSkinsCube">3D-куб</span> <small data-tr="soon">Скоро</small></button>
+                            <button type="button" class="window-tab" data-skin-kind="cube"><span data-tr="shopSkinsCube">3D-куб</span></button>
                         </div>
-                        <div class="skin-cube-soon hidden" id="shopSkinsCube">
-                            <canvas id="shopCubeCanvas" aria-hidden="true"></canvas>
-                            <div role="heading" aria-level="4" data-tr="shopCubeTitle">Скины для 3D-куба</div>
-                            <p class="setting-description" data-tr="shopCubeText">Новые цвета и материалы для живого куба. Скоро появятся.</p>
-                        </div>
+                        <p class="setting-description hidden" id="shopCubeNote" data-tr="shopCubeText">Скин виден на живом кубе, когда подключён умный куб, и в повторе сборки.</p>
                         <div class="skin-now" id="shopSkinsCurrent"></div>
                         <div class="skin-chips" id="shopSkinsFilter"></div>
                         <div class="skin-tiers" id="shopSkinsTiers"></div>
@@ -2634,7 +2630,7 @@
     <script type="text/plain" data-start src="js/core/dom-cache.js?v=dd534f9c07"></script>
     <script type="text/plain" data-start src="js/core/lang-utils.js?v=fdc861372d"></script>
     <script type="text/plain" data-start src="js/core/stats.js?v=5d5835c2df"></script>
-    <script type="text/plain" data-start src="js/core/translations.js?v=62ddac0d5e"></script>
+    <script type="text/plain" data-start src="js/core/translations.js?v=d9fcf45d9e"></script>
     <script type="text/plain" data-start src="js/core/windows.js?v=dd7283ea23"></script>
     <script type="text/plain" data-start src="js/core/keep-awake.js?v=b657c14a1d"></script>
     <script type="text/plain" data-start src="js/core/offline.js?v=48134fab8d"></script>
@@ -2643,7 +2639,7 @@
     <script type="text/plain" data-start src="js/bluetooth/solve-analysis.js?v=53c30fa53d"></script>
     <script type="text/plain" data-start src="js/bluetooth/solve-replay.js?v=8724d7a122"></script>
     <script type="text/plain" data-start src="js/bluetooth/analysis-window.js?v=7665bacbc7"></script>
-    <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=8b5d353b4c"></script>
+    <script type="text/plain" data-start src="js/bluetooth/live-cube.js?v=956c09daaf"></script>
     <script type="text/plain" data-start src="js/bluetooth/smart-devices.js?v=598d30dfe9"></script>
     <script type="text/plain" data-start src="js/camera/camera-switch.js?v=89055e6cad"></script>
     <script type="text/plain" data-start src="js/cloud/sync.js?v=91e8251812"></script>
@@ -2654,13 +2650,14 @@
     <script type="text/plain" data-start src="js/settings/settings-phrases.js?v=74e9a6c81f"></script>
     <script type="text/plain" data-start src="js/settings/settings-sounds.js?v=09a265b83d"></script>
     <script type="text/plain" data-start src="js/progression/daily-tasks.js?v=3b36de9204"></script>
-    <script type="text/plain" data-start src="js/progression/achievements.js?v=9bdfe5e9d9"></script>
-    <script type="text/plain" data-start src="js/progression/progression-data.js?v=ccf1ee249e"></script>
+    <script type="text/plain" data-start src="js/progression/achievements.js?v=6aee3a6e0b"></script>
+    <script type="text/plain" data-start src="js/progression/progression-data.js?v=b0da9316f1"></script>
     <script type="text/plain" data-start src="js/progression/titles-data.js?v=c8f214c126"></script>
     <script type="text/plain" data-start src="js/progression/skins-data.js?v=325f505d94"></script>
+    <script type="text/plain" data-start src="js/progression/cube-skins.js?v=97ba650895"></script>
     <script type="text/plain" data-start src="js/progression/legendary-metal-presets.js?v=43f60262bb"></script>
     <script type="text/plain" data-start src="js/progression/legendary-metal-fx.js?v=9bf6e4b135"></script>
-    <script type="text/plain" data-start src="js/progression/timer-skin-effects.js?v=b0810672b0"></script>
+    <script type="text/plain" data-start src="js/progression/timer-skin-effects.js?v=154e972ce8"></script>
     <script type="text/plain" data-start src="js/effects/effects-data.js?v=76b78d6859"></script>
     <script type="text/plain" data-start src="js/effects/fx-engine.js?v=f832730810"></script>
     <script type="text/plain" data-start src="js/effects/fx-shaders.js?v=ff65abb7ae"></script>
@@ -2670,10 +2667,10 @@
     <script type="text/plain" data-start src="js/effects/fx-start.js?v=081b3bbb10"></script>
     <script type="text/plain" data-start src="js/effects/fx-finish.js?v=fd562ad6e3"></script>
     <script type="text/plain" data-start src="js/effects/fx-background.js?v=ebaab9110f"></script>
-    <script type="text/plain" data-start src="js/progression/progression-system.js?v=6c7e56d8b6"></script>
+    <script type="text/plain" data-start src="js/progression/progression-system.js?v=8f68e9f684"></script>
     <script type="text/plain" data-start src="js/progression/progress-window.js?v=1fa3ea503a"></script>
     <script type="text/plain" data-start src="js/progression/streak-rewards.js?v=c7fb19ddd3"></script>
-    <script type="text/plain" data-start src="js/progression/skins-shop.js?v=f56e897bbb"></script>
+    <script type="text/plain" data-start src="js/progression/skins-shop.js?v=b40adf41c3"></script>
     <script type="text/plain" data-start src="js/progression/items-shop.js?v=1d5f56783f"></script>
     <script type="text/plain" data-start src="js/progression/effects-shop.js?v=b4ea99724f"></script>
     <script type="text/plain" data-start src="js/cloud/leaderboard.js?v=b6b11f61ea"></script>

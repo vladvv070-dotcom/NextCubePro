@@ -20,7 +20,7 @@
         layoutChanged: ['Сменить вид интерфейса в настройках.', 'Change the interface layout in the settings.'],
         imageSaved: ['Сохранить картинку со статистикой.', 'Save a picture with your statistics.']
     };
-    const DATES = { '1-1': ['Сделать сборку 1 января.', 'Solve on January 1.'], '2-29': ['Сделать сборку 29 февраля.', 'Solve on February 29.'] };
+    const DATES = { '2-29': ['Сделать сборку 29 февраля.', 'Solve on February 29.'] };
 
     const simple = (group, ru, en, check) => ({
         group, check,

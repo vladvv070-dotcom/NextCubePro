@@ -49,6 +49,7 @@ const LiveCube = (() => {
     let reading = null, base = null, held = REST; // gyroscope: now, when it was aligned, on the screen
     let view = { ...VIEW };
     let demo = null, inPlace = false, running = 0, last = 0;
+    let worn = null, asked = true, drawn = 0; // a skin of js/progression/cube-skins.js; when the last picture was made
 
     const overlay = () => DOM('liveCubeOverlay');
     const isOpen = () => overlay().classList.contains('visible');
@@ -108,15 +109,15 @@ const LiveCube = (() => {
         return places[size] ||= Object.entries(SIDES).flatMap(([side, [normal, right, down]]) =>
             Array.from({ length: size * size }, (_, i) => {
                 const u = i % size - (size - 1) / 2, v = Math.floor(i / size) - (size - 1) / 2;
-                return { side, normal, right, down, centre: normal.map((n, k) => n * size / 2 + right[k] * u + down[k] * v) };
+                return { side, normal, right, down, at: [u, v], centre: normal.map((n, k) => n * size / 2 + right[k] * u + down[k] * v) };
             }));
     }
 
     const shade = (color, dark) => `rgb(${[1, 3, 5].map(at => Math.round(parseInt(color.slice(at, at + 2), 16) * (1 - dark))).join()})`;
 
     // One picture. `state`: letters of the stickers, `move` with `part`: a turn on its way.
-    // The replay of a solve and the shop draw with it too.
-    function draw(canvas, { size = 3, state, move = null, part = 0, pose }) {
+    // The replay of a solve and the shop draw with it too. `time` in seconds moves the animated skins.
+    function draw(canvas, { size = 3, state, move = null, part = 0, pose, skin = worn, time = performance.now() / 1000 }) {
         const width = canvas.clientWidth, height = canvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
         if (!width || !height || !state) return;
         const w = Math.round(width * dpr), h = Math.round(height * dpr);
@@ -129,19 +130,21 @@ const LiveCube = (() => {
 
         const axis = move && SIDES[move[0]][0], cut = size / 2 - 1;
         const quarter = move && Math.PI / 2 * (move.includes('2') ? 2 : 1) * (move.endsWith("'") ? 1 : -1);
+        const plastic = skin?.edge || '#0b0f1a';
         const inLayer = sticker => !!move && dot(sticker.centre, axis) > cut + 0.1;
         // Two bodies, the turning layer and the rest: the far one is drawn first
         const bodies = !move ? [false] : dot(eye, axis) > cut ? [false, true] : [true, false];
         for (const layer of bodies) {
             const own = layer ? about(axis, quarter * part * part * (3 - 2 * part)) : REST;
             const whole = mul(pose, own), seenFrom = turned(back(own), eye);
+            const corners = (centre, right, down, half) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+                const [x, y, z] = turned(whole, centre.map((value, k) => value + (right[k] * i + down[k] * j) * half));
+                const near = scale * EYE / (EYE - z);
+                return [w / 2 + x * near, h / 2 - y * near];
+            });
             const quad = (centre, right, down, half, color, round = 0) => {
                 c.beginPath();
-                for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-                    const [x, y, z] = turned(whole, centre.map((value, k) => value + (right[k] * i + down[k] * j) * half));
-                    const near = scale * EYE / (EYE - z);
-                    c.lineTo(w / 2 + x * near, h / 2 - y * near);
-                }
+                for (const [x, y] of corners(centre, right, down, half)) c.lineTo(x, y);
                 c.closePath();
                 c.fillStyle = c.strokeStyle = color;
                 c.fill();
@@ -151,14 +154,28 @@ const LiveCube = (() => {
             if (move) {
                 const normal = layer ? axis.map(value => -value) : axis, centre = axis.map(value => value * cut);
                 const [, right, down] = SIDES[move[0]];
-                if (faces(normal, centre)) quad(centre, right, down, size / 2, '#0b0f1a');
+                if (faces(normal, centre)) quad(centre, right, down, size / 2, plastic);
             }
-            stickers(size).forEach((sticker, i) => {
-                if (inLayer(sticker) !== layer || !faces(sticker.normal, sticker.centre)) return;
-                const { centre, right, down } = sticker;
-                const dark = (1 - Math.max(0, dot(turned(whole, sticker.normal), LIGHT))) * 0.42;
-                quad(centre, right, down, 0.5, '#0b0f1a', 0.02);
-                quad(centre, right, down, 0.36, shade(FxCube.colors[FX_ORDER.indexOf(state[i])], dark), 0.12);
+            // The far sides of a clear cube are seen too, and come first
+            for (const front of skin?.clear ? [false, true] : [true]) stickers(size).forEach((sticker, i) => {
+                if (inLayer(sticker) !== layer || faces(sticker.normal, sticker.centre) !== front) return;
+                const { centre, right, down } = sticker, normal = turned(whole, sticker.normal);
+                const dark = (1 - Math.max(0, dot(normal, LIGHT))) * 0.42, color = FxCube.colors[FX_ORDER.indexOf(state[i])];
+                if (!skin?.clear) quad(centre, right, down, 0.5, plastic, 0.02);
+                if (!skin) return quad(centre, right, down, 0.36, shade(color, dark), 0.12);
+                // The canvas is laid on the side: a tile is 0..1 in both directions
+                const [a, b, e, f] = corners(centre, right, down, 0.5);
+                const across = [0, 1].map(k => (b[k] - a[k] + e[k] - f[k]) / 2), along = [0, 1].map(k => (f[k] - a[k] + e[k] - b[k]) / 2);
+                const from = [0, 1].map(k => (a[k] + b[k] + e[k] + f[k]) / 4 - (across[k] + along[k]) / 2);
+                c.save();
+                c.setTransform(...across, ...along, ...from);
+                if (!front) c.globalAlpha = 0.4;
+                CubeSkins.paint(c, front ? skin : { ...skin, over: null }, state[i], color, i, time, sticker.at, normal[0] * 0.5 + normal[1] * 0.3);
+                if (!skin.clear) {
+                    c.fillStyle = `rgba(4,8,20,${dark * (skin.flat ?? 1)})`;
+                    c.fillRect(0, 0, 1, 1);
+                }
+                c.restore();
             });
         }
     }
@@ -184,6 +201,7 @@ const LiveCube = (() => {
     }
 
     function wake() {
+        asked = true;
         if (running || document.hidden || !(inPlace || isOpen())) return;
         last = performance.now();
         running = requestAnimationFrame(frame);
@@ -205,13 +223,22 @@ const LiveCube = (() => {
         if (!moving) held = goal;
 
         const open = isOpen();
+        // An animated skin lives on without turns, but not during a solve: nothing may hold up the timer
+        const alive = !!worn?.over && (inPlace || open) && !CubeSkins.calm();
+        const seen = alive && !timer.isRunning && document.documentElement.dataset.section === 'home';
+        if (!(asked || queue.length || moving || open || (seen && now - drawn > 30))) {
+            if (alive) running = requestAnimationFrame(frame);
+            return;
+        }
+        asked = false;
+        drawn = now;
         if (inPlace) document.querySelectorAll('.live-cube-open canvas').forEach(paint);
         if (open) {
             paint(DOM('liveCubeCanvas'));
             const digits = DOM('liveCubeTime'), text = timer.timerDisplay.textContent;
             if (digits.textContent !== text) digits.textContent = text;
         } else if (demo) stopDemo();
-        if (queue.length || moving || open) running = requestAnimationFrame(frame);
+        if (queue.length || moving || open || alive) running = requestAnimationFrame(frame);
     }
 
     // ── Example for those who have no such cube ──
@@ -245,6 +272,12 @@ const LiveCube = (() => {
     }
 
     // ── The page ──
+
+    function wear(skin) {
+        if (worn === skin) return;
+        worn = skin;
+        wake();
+    }
 
     // Called by SmartDevices after every change. `fits`: the session is about this cube
     let connected = false, fitting = false;
@@ -320,5 +353,5 @@ const LiveCube = (() => {
     // The window with a real cube does not stand in the way of a solve
     const allowsSolve = () => connected && fitting && !demo;
 
-    return { sync, gyro, update, allowsSolve, draw, poseOf, dragging, VIEW };
+    return { sync, gyro, update, wear, allowsSolve, draw, poseOf, dragging, VIEW };
 })();

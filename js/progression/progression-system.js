@@ -31,6 +31,8 @@
                 ownedSkins: {},
                 equippedSkin: null,
                 skinUpdatedAt: 0,
+                equippedCubeSkin: null, // the skins of both kinds are bought into ownedSkins
+                cubeSkinUpdatedAt: 0,
                 ownedEffects: {},
                 equippedEffects: {},
                 effectsUpdatedAt: 0,
@@ -114,6 +116,9 @@
                 merged.equippedSkin = local.equippedSkin || null;
                 merged.skinUpdatedAt = Number(local.skinUpdatedAt || 0);
             }
+            const cube = Number(remote.cubeSkinUpdatedAt || 0) > Number(local.cubeSkinUpdatedAt || 0) ? remote : local;
+            merged.equippedCubeSkin = cube.equippedCubeSkin || null;
+            merged.cubeSkinUpdatedAt = Number(cube.cubeSkinUpdatedAt || 0);
             if (Number(remote.skinGradient?.updatedAt || 0) > Number(local.skinGradient?.updatedAt || 0))
                 merged.skinGradient = remote.skinGradient;
             else merged.skinGradient = local.skinGradient || this._defaultState().skinGradient;

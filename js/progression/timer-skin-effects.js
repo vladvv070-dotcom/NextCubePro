@@ -201,6 +201,7 @@
     const SkinPreview = {
         // options: { text, gradient, metal }
         markup(skin, { text = '12.34', gradient = '', metal = null } = {}) {
+            if (skin.kind === 'cube') return CubeSkins.markup(skin);
             const isMetal = skin.id === 'legendary-metal-fx';
             const style = [];
             if (skin.asset) style.push(`--skin-image:url('${skin.asset}')`);
@@ -212,6 +213,7 @@
         },
         // Previews drawn on a canvas; they stop by themselves once removed from the page.
         start(host) {
+            CubeSkins.start(host);
             host?.querySelectorAll('.skin-digits[data-paint="gl"]').forEach(digits => {
                 if (digits.dataset.metal) LegendaryMetalFx.attach(digits, JSON.parse(digits.dataset.metal));
                 else FluidSkin.attach(digits);

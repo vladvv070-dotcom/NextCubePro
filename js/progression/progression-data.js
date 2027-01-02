@@ -157,7 +157,6 @@
         ['night:5:8:50', 90, 'Жаворонок', 'Early Riser'],
         ['night:22:24:200', 120, 'Сова', 'Night Owl'],
         ['allHours:24', 200, 'Круглые сутки', 'Around the Clock'],
-        ['date:1-1', 100, 'С Новым годом!', 'Happy New Year!'],
         ['date:2-29', 290, 'Раз в четыре года', 'Once in Four Years'],
         // Accuracy and luck
         ['cleanStreak:25', 50, 'Чистая работа', 'Clean Work'],

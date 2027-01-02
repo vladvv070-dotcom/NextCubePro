@@ -1,10 +1,10 @@
 /* ============================================================
-   Next Cube Pro -- shop: the "Skins" tab and the liquid metal workshop
+   Next Cube Pro -- shop: the "Skins" tab (the digits and the 3D cube) and the liquid metal workshop
    (continues ProgressionSystem)
    ============================================================ */
 extendClass(ProgressionSystem, class {
     _skins() { return window.TIMER_SKIN_CATALOG.skins; }
-    _skin(id) { return this._skins().find(skin => skin.id === id) || null; }
+    _skin(id) { return [...this._skins(), ...CubeSkins.list].find(skin => skin.id === id) || null; }
     _formatCoins(value) { return value.toLocaleString(this._lang() === 'ru' ? 'ru-RU' : 'en-US'); }
     _coinIcon() { return this._assetIcon('coins', 'inline-economy-icon'); }
 
@@ -17,6 +17,12 @@ extendClass(ProgressionSystem, class {
         return this._skin(id);
     }
 
+    // What the 3D cube wears
+    cubeSkin() {
+        const id = this.state.equippedCubeSkin;
+        return this.state.ownedSkins?.[id] ? CubeSkins.list.find(skin => skin.id === id) || null : null;
+    }
+
     _skinOptions(skin) {
         if (skin?.id === 'custom-gradient') return { gradient: this._gradientCss() };
         if (skin?.id === 'legendary-metal-fx') return { metal: this._metalSlot()?.config || this._defaultMetalConfig() };
@@ -26,13 +32,19 @@ extendClass(ProgressionSystem, class {
     _applyTimerSkin() {
         const skin = this._equippedSkin();
         TimerSkin.apply(DOM('timerDisplay'), skin, this._skinOptions(skin));
+        LiveCube.wear(this.cubeSkin());
     }
 
     equipSkin(id) {
         const skin = this._skin(id);
         if (!skin || skin.multiPurchase || !this.state.ownedSkins?.[id]) return false;
-        this.state.equippedSkin = id;
-        this.state.skinUpdatedAt = Date.now();
+        if (skin.kind === 'cube') {
+            this.state.equippedCubeSkin = id;
+            this.state.cubeSkinUpdatedAt = Date.now();
+        } else {
+            this.state.equippedSkin = id;
+            this.state.skinUpdatedAt = Date.now();
+        }
         this._save();
         this._toast(this._metalLabel(`Скин «${skin.name.ru}» используется`, `“${skin.name.en}” is now in use`), 'success');
         return true;
@@ -46,6 +58,14 @@ extendClass(ProgressionSystem, class {
         this.renderLegendaryMetalSlots();
         this._toast(this._metalLabel('Скин снят', 'Skin taken off'), 'success');
         return true;
+    }
+
+    unequipCubeSkin() {
+        if (!this.state.equippedCubeSkin) return;
+        this.state.equippedCubeSkin = null;
+        this.state.cubeSkinUpdatedAt = Date.now();
+        this._save();
+        this._toast(this._metalLabel('Скин снят', 'Skin taken off'), 'success');
     }
 
     // ── My gradient ──
@@ -135,30 +155,34 @@ extendClass(ProgressionSystem, class {
         if (!host) return;
         // Previews are written with the font of the timer
         document.documentElement.style.setProperty('--timer-skin-font-family', getComputedStyle(DOM('timerDisplay')).fontFamily);
-        DOM('shopSkinsTitle').textContent = ru ? 'Скины таймера' : 'Timer Skins';
-        const equipped = this._equippedSkin(), owned = this.state.ownedSkins || {};
-        const mine = this._skins().filter(skin => owned[skin.id]).length;
+        const cube = this.skinKind === 'cube', list = cube ? CubeSkins.list : this._skins();
+        DOM('shopSkinsTitle').textContent = cube ? (ru ? 'Скины 3D-куба' : '3D Cube Skins') : ru ? 'Скины таймера' : 'Timer Skins';
+        for (const tab of DOM('shopSkinsKinds').children) tab.classList.toggle('active', (tab.dataset.skinKind === 'cube') === cube);
+        DOM('shopCubeNote').classList.toggle('hidden', !cube);
+        const equipped = cube ? this.cubeSkin() : this._equippedSkin(), owned = this.state.ownedSkins || {};
+        const mine = list.filter(skin => owned[skin.id]).length;
         if (!mine) this.skinFilter = 'all';
         const filter = this.skinFilter || 'all';
 
-        const now = equipped
+        const now = cube ? CubeSkins.markup(equipped, true) : equipped
             ? `${SkinPreview.markup(equipped, this._skinOptions(equipped))}`
             : '<span class="skin-demo"><span class="skin-digits">12.34</span></span>';
-        const name = !equipped ? (ru ? 'Обычные цифры' : 'Ordinary digits')
+        const name = !equipped ? (cube ? (ru ? 'Обычный кубик' : 'Ordinary cube') : ru ? 'Обычные цифры' : 'Ordinary digits')
             : equipped.multiPurchase ? this._metalName(this._metalSlot().config.presetName) : this._text(equipped.name);
         this._draw(DOM('shopSkinsCurrent'), `<div class="skin-stage">${now}</div>
-            <div class="skin-now-copy"><span>${ru ? 'Сейчас на таймере' : 'On the timer now'}</span><strong>${escapeHtml(name)}</strong>
-            ${equipped ? `<button class="skin-btn quiet" type="button" data-unequip-skin>${ru ? 'Снять скин' : 'Take off'}</button>` : `<small>${ru ? 'Выбери скин ниже' : 'Choose a skin below'}</small>`}</div>`);
-        this._draw(DOM('shopSkinsFilter'), [['all', ru ? 'Все' : 'All', this._skins().length], ['mine', ru ? 'Мои' : 'Mine', mine]]
+            <div class="skin-now-copy"><span>${cube ? (ru ? 'Сейчас на кубике' : 'On the cube now') : ru ? 'Сейчас на таймере' : 'On the timer now'}</span><strong>${escapeHtml(name)}</strong>
+            ${equipped ? `<button class="skin-btn quiet" type="button" data-unequip-skin="${equipped.kind || ''}">${ru ? 'Снять скин' : 'Take off'}</button>` : `<small>${ru ? 'Выбери скин ниже' : 'Choose a skin below'}</small>`}</div>`);
+        this._draw(DOM('shopSkinsFilter'), [['all', ru ? 'Все' : 'All', list.length], ['mine', ru ? 'Мои' : 'Mine', mine]]
             .map(([id, label, count]) => `<button type="button" class="skin-chip${filter === id ? ' active' : ''}" data-skin-filter="${id}" ${count ? '' : 'disabled'}>${label}<small>${count}</small></button>`).join(''));
 
         const tiers = window.TIMER_SKIN_CATALOG.tiers.map(tier => {
-            const items = this._skins().filter(skin => skin.tier === tier.id && (filter === 'all' || owned[skin.id])).sort((a, b) => a.price - b.price);
+            const items = list.filter(skin => skin.tier === tier.id && (filter === 'all' || owned[skin.id])).sort((a, b) => a.price - b.price);
             if (!items.length) return '';
             return `<section class="skin-tier" data-skin-tier="${tier.id}"><h4 class="skin-tier-title">${this._text(tier.name)}</h4>
                 <div class="skin-grid">${items.map(skin => this._skinCard(skin, equipped, ru)).join('')}</div></section>`;
         }).join('');
         this._draw(host, tiers);
+        CubeSkins.start(); // the window was closed, and the cubes stood still
         const slider = host.querySelector('[data-gradient-direction]');
         if (slider) this.settingsManager._fillSlider(slider);
     }
@@ -182,9 +206,10 @@ extendClass(ProgressionSystem, class {
         const { id } = skin, owned = !!this.state.ownedSkins?.[id], active = equipped?.id === id;
         const price = `<span class="skin-price">${this._formatCoins(skin.price)} ${this._coinIcon()}</span>`;
         if (skin.multiPurchase) return this._metalCard(skin, active, price, ru);
-        const status = active ? `<span class="skin-status active">${uiIcon('check-circle')}${ru ? 'На таймере' : 'On the timer'}</span>`
+        const worn = skin.kind === 'cube' ? (ru ? 'На кубике' : 'On the cube') : ru ? 'На таймере' : 'On the timer';
+        const status = active ? `<span class="skin-status active">${uiIcon('check-circle')}${worn}</span>`
             : owned ? `<span class="skin-status">${ru ? 'Куплен' : 'Owned'}</span>` : price;
-        const button = active ? `<button class="skin-btn quiet" type="button" data-unequip-skin>${ru ? 'Снять' : 'Take off'}</button>`
+        const button = active ? `<button class="skin-btn quiet" type="button" data-unequip-skin="${skin.kind || ''}">${ru ? 'Снять' : 'Take off'}</button>`
             : owned ? `<button class="skin-btn" type="button" data-use-skin="${id}">${ru ? 'Использовать' : 'Use'}</button>`
                 : this._priceButton(skin.price, `data-buy-skin="${id}"`, ru);
         const editor = id === 'custom-gradient' && owned ? this._gradientEditor(ru) : '';
@@ -428,17 +453,15 @@ extendClass(ProgressionSystem, class {
             if (buySkin) this.requestSkinPurchase(buySkin);
             else if (useSkin) this.equipSkin(useSkin);
             else if (skinFilter) { this.skinFilter = skinFilter; this.renderSkinsCatalog(); }
-            else if ('unequipSkin' in button.dataset) this.unequipSkin();
+            else if ('unequipSkin' in button.dataset) { if (button.dataset.unequipSkin === 'cube') this.unequipCubeSkin(); else this.unequipSkin(); }
             else if ('openMetalLibrary' in button.dataset) this.openLegendaryMetal();
         });
-        // Skins for the 3D cube are still to come: only a place for them
         DOM('shopSkinsKinds').addEventListener('click', event => {
             const kind = event.target.closest('[data-skin-kind]')?.dataset.skinKind;
-            if (!kind) return;
-            section.classList.toggle('is-cube', kind === 'cube');
-            DOM('shopSkinsCube').classList.toggle('hidden', kind !== 'cube');
-            for (const tab of DOM('shopSkinsKinds').children) tab.classList.toggle('active', tab.dataset.skinKind === kind);
-            if (kind === 'cube') LiveCube.draw(DOM('shopCubeCanvas'), { state: [...'ULFRBD'].flatMap(face => Array(9).fill(face)), pose: LiveCube.poseOf(LiveCube.VIEW) });
+            if (!kind || kind === this.skinKind) return;
+            this.skinKind = kind;
+            this.skinFilter = 'all';
+            this.renderSkinsCatalog();
         });
         section.addEventListener('input', event => {
             if (event.target.matches('[data-gradient-color], [data-gradient-direction]')) this._saveGradientFromControls();
